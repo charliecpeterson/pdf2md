@@ -307,6 +307,84 @@ def _retrieval_text(
     return "\n".join([*context, "", text])
 
 
+def check_passage_budget(tokenizer: PassageTokenizer, max_tokens: int) -> None:
+    """Refuse a budget this tokenizer cannot honour.
+
+    Its own function so the run can ask before the engine starts: the answer
+    depends only on the configuration, and learning it after a parse costs the
+    parse."""
+    if max_tokens < 1:
+        raise ValueError("max_tokens must be positive")
+    model_max_tokens = getattr(tokenizer, "model_max_tokens", None)
+    if model_max_tokens is not None and max_tokens > model_max_tokens:
+        raise ValueError(
+            f"passage_max_tokens {max_tokens} exceeds tokenizer model_max_length "
+            f"{model_max_tokens}"
+        )
+
+
+def _context_metadata(
+    metadata: dict, tokenizer: PassageTokenizer, max_tokens: int
+) -> dict | None:
+    """The document identity every passage's retrieval context opens with, cut
+    back until it leaves room for a passage, or None when nothing does.
+
+    The splitter cannot split a context: one that fills the budget on its own
+    leaves it no fragment of text that fits, and it raised -- after the engine had
+    finished, so the whole conversion was lost to a property of the title page. A
+    collaboration's author list does it, and so does a title the metadata pass
+    misread from a page of running text. The author list goes first because the
+    title is what identifies the document; `document.authors` on each record
+    still carries every name. Same threshold as the section path below: a context
+    is cut only when it fills the budget by itself."""
+    if tokenizer.count(_retrieval_text(metadata, [], "", "")) < max_tokens:
+        return metadata
+    titled = {**metadata, "authors": []}
+    if metadata["authors"] and tokenizer.count(_retrieval_text(titled, [], "", "")) < max_tokens:
+        log.warning(
+            "document author list exceeds passage_max_tokens (%d); passages omit the "
+            "Authors line from their retrieval context", max_tokens,
+        )
+        return titled
+    log.warning(
+        "document title exceeds passage_max_tokens (%d); passages carry no document "
+        "context in their retrieval text", max_tokens,
+    )
+    return None
+
+
+def _split_within_budget(
+    text: str,
+    block: Block,
+    contextualize,
+    tokenizer: PassageTokenizer,
+    max_tokens: int,
+) -> tuple[list[str], bool]:
+    """The block's passages, and whether they kept their retrieval context.
+
+    Never raises. A context that fits can still leave less room than the next
+    character needs, and what the splitter does with that is refuse; the refusal
+    used to end the conversion. The context is dropped for that block instead,
+    and where even a bare character is over the budget the block is kept whole
+    and over it, with its real count on the record -- a passage a consumer can
+    see is too long, against a document that is not there."""
+    try:
+        return split_passage_text(text, block.type, contextualize, tokenizer, max_tokens), True
+    except ValueError:
+        log.warning(
+            "retrieval context leaves no room for block %s within passage_max_tokens "
+            "(%d); its passages carry no context", block.id, max_tokens,
+        )
+    try:
+        return split_passage_text(text, block.type, lambda part: part, tokenizer, max_tokens), False
+    except ValueError:
+        log.warning(
+            "block %s cannot be split within passage_max_tokens (%d); it is kept as "
+            "one passage over the budget", block.id, max_tokens,
+        )
+        return [text.strip()], False
+
+
 def load_passage_schema() -> dict:
     schema_path = files("pdf2md").joinpath("passages-v2.schema.json")
     return json.loads(schema_path.read_text())
@@ -326,20 +404,14 @@ def build_passages(
     """Build block-stable records; editing one block cannot renumber later passages."""
     tokenizer = tokenizer or load_passage_tokenizer(DEFAULT_TOKENIZER)
     section_roles = section_roles or {}
-    if max_tokens < 1:
-        raise ValueError("max_tokens must be positive")
-    model_max_tokens = getattr(tokenizer, "model_max_tokens", None)
-    if model_max_tokens is not None and max_tokens > model_max_tokens:
-        raise ValueError(
-            f"passage_max_tokens {max_tokens} exceeds tokenizer model_max_length "
-            f"{model_max_tokens}"
-        )
+    check_passage_budget(tokenizer, max_tokens)
 
     metadata = {
         "title": meta.get("title") or Path(doc.source_path).stem,
         "authors": meta.get("authors") or [],
         "language": meta.get("language") or "und",
     }
+    context_metadata = _context_metadata(metadata, tokenizer, max_tokens)
     source_name = Path(doc.source_path).name
     document = {
         "id": doc.doc_id,
@@ -382,8 +454,8 @@ def build_passages(
         ), None)
         context_breadcrumb = breadcrumb
         context_alone = _retrieval_text(
-            metadata, breadcrumb, block.type.value, "", semantic_role=semantic_role
-        )
+            context_metadata, breadcrumb, block.type.value, "", semantic_role=semantic_role
+        ) if context_metadata else ""
         if tokenizer.count(context_alone) >= max_tokens:
             # A section path filling the whole budget is a misread heading, not a title:
             # Docling promoted 1,700 characters of a scanned Critical Stability Constants
@@ -407,15 +479,17 @@ def build_passages(
             block_type: str = block.type.value,
             semantic_role: str | None = semantic_role,
         ) -> str:
+            if context_metadata is None:
+                return part
             return _retrieval_text(
-                metadata, breadcrumb, block_type, part, semantic_role=semantic_role
+                context_metadata, breadcrumb, block_type, part, semantic_role=semantic_role
             )
 
-        parts = split_passage_text(
-            text, block.type, contextualize, tokenizer, max_tokens
+        parts, in_context = _split_within_budget(
+            text, block, contextualize, tokenizer, max_tokens
         )
         for split_index, part in enumerate(parts):
-            retrieval_text = contextualize(part)
+            retrieval_text = contextualize(part) if in_context else part
             passage_id = _passage_id(source_name, block.id, split_index)
             passages.append({
                 "schema_version": PASSAGES_SCHEMA_VERSION,

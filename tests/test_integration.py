@@ -1,8 +1,11 @@
-"""Opt-in integration test: runs real Docling end-to-end. Skipped unless
-`PDF2MD_TEST_PDF` points at a real PDF and `-m integration` is selected.
+"""Opt-in integration tests: real Docling end-to-end, selected with `-m integration`.
 
-This is the engine-validation harness: point it at a representative document and
-assert every engine-detected block receives a recorded disposition.
+This is the engine-validation harness. It converts the PDF `PDF2MD_TEST_PDF` names,
+or every committed fixture when that is unset, and asserts every engine-detected
+block receives a recorded disposition. The fixtures are charts and degraded tables,
+so this says the engine still runs and the adapter still translates what it returns;
+whether a dependency bump changed what the corpus reads as is `scripts/qa.py --check`,
+which needs the corpus.
 """
 
 from __future__ import annotations
@@ -19,12 +22,17 @@ import pytest
 from pdf2md.config import Config
 from pdf2md.pipeline import convert_file
 
+_FIXTURES = sorted((Path(__file__).parent / "fixtures").rglob("*.pdf"))
+
+
+def _sources() -> list[Path]:
+    named = os.environ.get("PDF2MD_TEST_PDF")
+    return [Path(named)] if named else _FIXTURES
+
 
 @pytest.mark.integration
-def test_real_convert_accounts_for_every_block(tmp_path, monkeypatch):
-    pdf = os.environ.get("PDF2MD_TEST_PDF")
-    if not pdf:
-        pytest.skip("set PDF2MD_TEST_PDF to a real PDF to run this")
+@pytest.mark.parametrize("pdf", _sources(), ids=lambda path: path.name)
+def test_real_convert_accounts_for_every_block(pdf, tmp_path, monkeypatch):
     monkeypatch.setenv("PDF2MD_OUT", str(tmp_path))
 
     result = convert_file(pdf, config=Config(do_formula_enrichment=False))
@@ -32,6 +40,7 @@ def test_real_convert_accounts_for_every_block(tmp_path, monkeypatch):
     assert not result.failed
     assert result.md_files
     assert result.coverage is not None and result.coverage.accounted_for
+    assert result.coverage.total_blocks > 0
 
 
 @pytest.mark.integration

@@ -5,6 +5,7 @@ what) that used to live untested inside the Docling adapter."""
 from __future__ import annotations
 
 from pdf2md.enrich import _cell_read_boxes, enrich_blocks, enrich_figures, enrich_tables
+from pdf2md.plus_minus import plus_minus_flags
 from pdf2md.recall import recall_review_flags, record_recall
 from pdf2md.schema import BBox, Block, BlockType, FigureRef, RawCell, RawTable, TableData
 
@@ -14,12 +15,14 @@ _BB = BBox(x0=0, y0=10, x1=10, y1=0)
 class _FakePC:
     empty = False
 
-    def __init__(self, text: str = "", scored=None, disorder: float = 0.0, lines: str = "") -> None:
+    def __init__(self, text: str = "", scored=None, disorder: float = 0.0, lines: str = "",
+                 chars=None, underlined_plus=frozenset()) -> None:
         self._text, self._scored, self._disorder, self._lines = text, scored or [], disorder, lines
+        self._chars, self.underlined_plus = chars or [], underlined_plus
 
     def region_chars(self, bbox) -> list:
-        # These fixtures carry no glyph geometry; cell verification sees none.
-        return []
+        # Most fixtures carry no glyph geometry; cell verification sees none.
+        return self._chars
 
     def text_region(self, bbox) -> str:
         return self._text
@@ -873,3 +876,48 @@ def test_dropped_symbols_are_raised_apart_from_recall():
     assert "symbols dropped" in marked[0].reason and "Δ χ" in marked[0].reason
     assert marked[0].severity == "medium"
     assert "source page 7" in marked[0].marker_text
+
+
+# A `±` printed as an underlined plus (plus_minus.py). The geometry is tested in
+# test_plus_minus.py; these pin what enrichment does with the glyphs it marks.
+_PLUS = ("+", 450.7, 670.8, 454.9, 675.4)
+
+
+def test_prose_carries_the_repair_and_records_it():
+    block = Block("#/p", BlockType.PARAGRAPH, "found 9.3 + 0.2 kJ", 1, BBox(0, 10, 10, 0))
+    pc = _FakePC("found 9.3 + 0.2 kJ", chars=[_PLUS], underlined_plus=frozenset({_PLUS}))
+
+    enrich_blocks([block], _FakeGlyphs({1: pc}))
+
+    assert block.text == "found 9.3 ± 0.2 kJ"
+    assert block.extra["plus_minus"] == {"repaired": 1, "unrepaired": 0}
+    assert plus_minus_flags([block], []) == []
+
+
+def test_a_table_cell_is_repaired_without_any_script_to_rebuild_for():
+    # One cell, because the fake returns the same glyphs for every region.
+    box = BBox(0, 10, 10, 0)
+    raw = RawTable(cells=[RawCell("0.9034 + 0.0005", box, 0, 0, 1, 1, False)],
+                   num_rows=1, num_cols=1)
+    table = TableData("#/t", 1, box, gfm="| 0.9034 + 0.0005 |\n|---|")
+    pc = _FakePC(chars=[_PLUS], underlined_plus=frozenset({_PLUS}))
+
+    enrich_tables([table], {"#/t": raw}, _FakeGlyphs({1: pc}))
+
+    assert table.gfm == "| 0.9034 ± 0.0005 |\n|---|"
+    assert table.plus_minus == {"repaired": 1, "unrepaired": 0}
+
+
+def test_an_underlined_plus_that_was_not_written_is_a_high_review_item():
+    block = Block("#/p", BlockType.PARAGRAPH, "Na+ at 0.5 + 0.1", 3, BBox(0, 10, 10, 0))
+    other = ("+", 420.0, 672.0, 423.0, 675.0)
+    pc = _FakePC("Na+ at 0.5 + 0.1", chars=[other, _PLUS], underlined_plus=frozenset({_PLUS}))
+
+    enrich_blocks([block], _FakeGlyphs({3: pc}))
+    (flag,) = plus_minus_flags([block], [])
+
+    assert block.text == "Na+ at 0.5 + 0.1"
+    assert (flag.block_id, flag.page, flag.severity, flag.disposition) == (
+        "#/p", 3, "high", "action_required",
+    )
+    assert flag.reason.startswith("± printed as an underlined +: 1 here")

@@ -19,6 +19,8 @@ from __future__ import annotations
 import statistics as st
 from typing import TYPE_CHECKING
 
+from pdf2md.plus_minus import underlined_plus
+
 if TYPE_CHECKING:
     import pypdfium2 as pdfium
 
@@ -224,6 +226,10 @@ class PageChars:
             (full[i] if full is not None else tp.get_text_range(i, 1), *tp.get_charbox(i))
             for i in range(n)
         ]
+        # The `+` glyphs drawn with a rule beneath them: a `±` the text layer
+        # cannot say, because its minus is a path. Read here because this is the
+        # only place the page and its characters are in hand together.
+        self.underlined_plus = underlined_plus(page, self._chars)
 
     @property
     def empty(self) -> bool:

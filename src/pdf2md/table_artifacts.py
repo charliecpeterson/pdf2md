@@ -17,7 +17,7 @@ from pdf2md.schema import CoverageFlag, Document, TableData
 from pdf2md.table_panels import _write_normalized_panels
 from pdf2md.table_resolution import enrich_normalized_datasets
 from pdf2md.table_verify import write_cell_evidence
-from pdf2md.tables import gfm_rows, render_table, table_has_content
+from pdf2md.tables import render_table, table_has_content, table_rows
 
 
 def write_table_artifacts(
@@ -76,7 +76,7 @@ def write_table_artifacts(
         if lines_path is not None:
             lines_path.write_text(_lines_header(table) + table.printed_lines + "\n")
 
-        rows = gfm_rows(table.gfm) if table.gfm else []
+        rows, expanded_spans = table_rows(table)
         artifact_rows[table.block_id] = rows
         if rows:
             csv_path = table_dir / f"{stem}.csv"
@@ -99,8 +99,12 @@ def write_table_artifacts(
             "candidate": table.candidate_path,
             "csv": table.data_path or None,
             "rows": rows,
+            # Present only when `rows` came from HTML: each span whose text was
+            # repeated across the positions it covers, at its top-left cell.
+            **({"expanded_spans": expanded_spans} if expanded_spans else {}),
             "grid_audit": table.grid_audit,
             "cell_glyph_check": table.cell_glyph_check,
+            **({"plus_minus": table.plus_minus} if table.plus_minus else {}),
         }
         json_path = table_dir / f"{stem}.json"
         json_path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")

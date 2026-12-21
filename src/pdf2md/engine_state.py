@@ -14,7 +14,9 @@ from dataclasses import asdict, fields
 from pathlib import Path
 from typing import Any
 
+from pdf2md.cache import crashed_versions
 from pdf2md.engines.base import EngineResult
+from pdf2md.logging import get_logger
 from pdf2md.schema import (
     BBox,
     Block,
@@ -28,6 +30,8 @@ from pdf2md.schema import (
     SourceSpan,
     TableData,
 )
+
+log = get_logger("engine_state")
 
 ENGINE_STATE_SCHEMA_VERSION = 1
 ENGINE_STATE_NAME = "base-state.json"
@@ -214,3 +218,60 @@ class StoredEngine:
         finally:
             pdf.close()
         return result
+
+
+class ResumedEngine:
+    """The engine state an interrupted run of this same conversion had already saved.
+
+    Named `stored` like `StoredEngine` because the pipeline treats the two alike:
+    the state was normalized before it was written and must not be shifted again.
+    Unlike an enrichment this is still a base conversion -- the same source, read
+    by the same engine under the same configuration -- so the bundle it produces
+    carries the run fingerprint an uninterrupted run would have, and says in
+    `derivation.resumed` that it was finished in two sittings."""
+
+    name = "stored"
+
+    def __init__(self, result: EngineResult, version: str, resumed: dict) -> None:
+        self._result = result
+        self.version = version
+        self.derivation = {"kind": "base", "resumed": resumed}
+
+    def convert(self, pdf_path: Path) -> EngineResult:
+        return self._result
+
+
+def resumable_engine(
+    doc_dir_path: Path, parse_fingerprint: str, implementation_sha256: str
+) -> ResumedEngine | None:
+    """The saved state of a run that died after its engine finished, if this run
+    would have parsed the same thing.
+
+    Loaded here, whole, and not on `convert`: allocating this run's version reuses
+    the crashed run's number and clears its directory first.
+    """
+    for vdir, claim in crashed_versions(doc_dir_path):
+        state_path = vdir / ENGINE_STATE_NAME
+        if claim.get("parse_fingerprint") != parse_fingerprint or not state_path.is_file():
+            continue
+        try:
+            result = load_engine_state(vdir)
+            native = vdir / NATIVE_OUTPUT_DIR
+            result.native_output = {
+                path.name.removesuffix(".gz"): gzip.decompress(path.read_bytes())
+                for path in sorted(native.glob("*.gz"))
+            } if native.is_dir() else {}
+            state_hash = state_sha256(vdir)
+        except (OSError, ValueError) as exc:
+            log.warning("saved engine state in %s is unreadable (%s); reading the "
+                        "source again", vdir, exc)
+            continue
+        return ResumedEngine(result, vdir.name, {
+            "claimed_at": claim.get("claimed_at"),
+            "base_state_sha256": state_hash,
+            "parse_fingerprint": parse_fingerprint,
+            "parsed_by_this_implementation": (
+                claim.get("implementation_sha256") == implementation_sha256
+            ),
+        })
+    return None

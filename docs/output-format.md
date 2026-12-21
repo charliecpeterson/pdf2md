@@ -48,6 +48,17 @@ out/<source-name>-<doc_id[:8]>/
   and findings elsewhere on its page become a pointer into `review.md`. Each table also
   gets a crop of its printed region under `assets/`, so the source can be checked
   without opening the PDF.
+- `<block>.json` and `<block>.csv` hold the table's cells as rows. A table with spanning
+  cells renders as HTML, and when that is its only markup the rows are read from the HTML
+  with each spanning cell's text repeated at every position it covers, so every row is as
+  wide as the table and a value sits under its own header. `expanded_spans` in the JSON
+  lists each such span at its top-left cell (`row`, `col`, `row_span`, `col_span`); it is
+  absent when the rows came from GFM.
+- `plus_minus` on a block's `extra` in `provenance.json`, on a table there, and in a
+  table's `<block>.json` counts the `±` that the page prints as an underlined `+`:
+  `repaired` were written as `±` from the drawn rule, `unrepaired` were seen and left
+  as `+` because they could not be told from another `+` beside them. The key is
+  absent where none was found.
 - `<block>.glyph.md` is the table region read straight out of the glyph layer, in the
   engine's columns: measured rows against a modelled grid. It is never the emitted
   table, and exists so a suspect row can be diffed rather than trusted.
@@ -73,6 +84,14 @@ out/<source-name>-<doc_id[:8]>/
   `provenance.json` replaces it as the completion marker, so a finished bundle carries
   no claim. A directory with a claim whose process is gone is a crashed run, and the
   next conversion of that document reuses the number after clearing it.
+- A crashed run that got as far as `base-state.json` is finished from it. The claim also
+  records a parse fingerprint: the run fingerprint with the whole implementation's hash
+  replaced by the hash of the adapters and the state serializer, so a build that fixes a
+  later stage still matches. When the next conversion of that document has the same
+  parse fingerprint it loads the saved state and does not run the engine. The bundle
+  carries the run fingerprint an uninterrupted run would have, and `derivation.resumed`
+  records the crashed run's claim time, the state's hash, and
+  `parsed_by_this_implementation`. `--force` always reads the source again.
 - The readable source-name prefix is for navigation; the `doc_id` suffix prevents files
   with the same name or changed contents from sharing a version tree. It is normally eight
   characters and extends automatically if that name already belongs to different content.
@@ -206,7 +225,8 @@ out/<source-name>-<doc_id[:8]>/
 - Front-matter carries `format_version`, bibliographic metadata, and the engine +
   model versions that produced the file.
 - `provenance.json` records the effective configuration and the complete inputs used
-  to compute the run fingerprint. Base runs record `derivation.kind: base`; enrichment
+  to compute the run fingerprint. Base runs record `derivation.kind: base`, with a
+  `resumed` entry when the run was finished from a crashed run's engine state; enrichment
   versions record their parent evidence and selected stages. API credentials are never
   written there.
 - Every run reports **text-sufficiency**: how many elements are usable from the

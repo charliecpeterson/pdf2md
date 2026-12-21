@@ -41,6 +41,44 @@ here.
 
 ### Fixed
 
+- A `±` printed as an underlined `+` is emitted as `±`. A word processor without the
+  character draws the minus as a path, so the text layer says `+` and every check that
+  compares against it agrees: a table of `0.9034 ± 0.0005` came out as
+  `0.9034 + 0.0005` with no review item. The rule is now read off the page. Over 163
+  documents and 29,964 `+` glyphs it is found under 60, all in the one file set this
+  way. A `+` is rewritten only where every `+` in its block or table cell is underlined
+  and the text holds as many as the region; anything else is left as `+` and raised as
+  a high review item. Repairs are counted in `plus_minus` on the block or table.
+- A conversion that dies after its engine finished is resumed from the engine state it
+  had already saved. `base-state.json` is written straight after the parse, but only
+  `pdf2md enrich` read it, and only from a completed bundle, so a failure in any later
+  stage threw the parse away: 95 minutes of one and 33 of another, both lost in passage
+  splitting. The next conversion of the document now loads that state when its parse
+  fingerprint matches (the source, configuration, engine, device and dependency versions,
+  and the adapter code, but not the rest of the implementation, so the build that fixes
+  the failure can finish the run). The bundle records `derivation.resumed`; `--force`
+  reads the source again.
+- Building passages cannot end a conversion. An author list or a title that filled
+  `passage_max_tokens` by itself left the splitter no fragment that fits, and it raised
+  after everything else had run. The author list is now dropped from the retrieval
+  context, then the document context altogether, each with a warning; a block the
+  context leaves no room for loses its context, and one that cannot be split at all is
+  kept as one passage with its real token count on the record. A budget the chosen
+  Hugging Face tokenizer cannot honour is refused before the engine starts.
+- A spanning table that `enrich` rebuilt has rows, a CSV and cell evidence. Such a table
+  keeps only its HTML, because GFM cannot express a span, and the artifact writer read
+  rows from GFM alone: `data/tables/<block>.json` said `"rows": []` and `"csv": null` while
+  the cells sat correct in the HTML beside it. Over 176 converted documents that was 748 of
+  4,379 tables. Rows now come from the HTML with each spanning cell's text written at every
+  position it covers, as Docling's own Markdown export does, and `expanded_spans` lists the
+  spans so a repeat written there can be told from one the page printed. The HTML stays the
+  rendered form.
+- The grid audit reads a spanning table with its columns aligned. It read the HTML one
+  `<tr>` at a time, so all 748 of those tables reached it ragged, with values under the
+  wrong header on every row a span reached; a spanning sub-heading read as
+  `shifted_values`, a lone value that lost its row. Cells also keep their `<sub>` and
+  `<sup>` markup now, as the same cells do when a table ships as GFM. Text-only findings on
+  those tables go from 655 to 591, 6 of that from alignment and 58 from the markup.
 - The MinerU adapter no longer drops table footnotes, second captions, or block kinds it
   has no mapping for. It read a table's first caption and its HTML and nothing else, so a
   Critical Stability Constants table lost the footnotes that define its value markers

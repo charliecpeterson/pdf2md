@@ -4,6 +4,23 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    # Each of these is capped in pyproject.toml for a reason written beside the cap.
+    # A bump past it is a deliberate change with its own verification, so a weekly
+    # PR proposing one is noise. Patch releases inside the cap still come through.
+    # Remove an entry when its cap goes.
+    ignore:
+      # Capped <3.9: 3.9 changed the default detection model to PP-OCRv6.
+      - dependency-name: "rapidocr"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # Capped <2.109: 2.109 raised its RapidOCR floor to 3.9.1.
+      - dependency-name: "docling"
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # Capped <5: 5.x rewrote the TOC API that chapter splitting reads.
+      - dependency-name: "pypdfium2"
+        update-types: ["version-update:semver-major"]
+      # Capped <5: 5.x breaks surya-ocr at model load.
+      - dependency-name: "transformers"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:

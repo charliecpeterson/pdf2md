@@ -19,7 +19,7 @@ from importlib.metadata import version as package_version
 from pathlib import Path
 
 from pdf2md import __version__
-from pdf2md.cache import content_hash
+from pdf2md.cache import content_hash, run_fingerprint
 from pdf2md.config import Config
 from pdf2md.describe import VISION_CACHE_SCHEMA_VERSION, VISION_PROMPT_SHA256
 from pdf2md.engines.base import Engine
@@ -79,17 +79,51 @@ def _installed_versions(config: Config, engine: Engine | None) -> dict[str, str]
     return versions
 
 
-@cache
-def _implementation_sha256() -> str:
-    """Fingerprint the installed pdf2md Python implementation, not only its version."""
+def _sources_sha256(paths: list[Path]) -> str:
     package_root = Path(__file__).parent
     digest = hashlib.sha256()
-    for path in sorted(package_root.rglob("*.py")):
+    for path in sorted(paths):
         digest.update(path.relative_to(package_root).as_posix().encode())
         digest.update(b"\0")
         digest.update(path.read_bytes())
         digest.update(b"\0")
     return digest.hexdigest()
+
+
+@cache
+def _implementation_sha256() -> str:
+    """Fingerprint the installed pdf2md Python implementation, not only its version."""
+    return _sources_sha256(list(Path(__file__).parent.rglob("*.py")))
+
+
+@cache
+def _engine_implementation_sha256() -> str:
+    """The adapters, and the module that writes an engine state and reads it back."""
+    package_root = Path(__file__).parent
+    return _sources_sha256(
+        [*(package_root / "engines").rglob("*.py"), package_root / "engine_state.py"]
+    )
+
+
+def parse_fingerprint(run_inputs: dict) -> str:
+    """Whether a saved engine state can stand in for reading the source again.
+
+    The run fingerprint with one substitution: the whole implementation's hash is
+    replaced by the hash of the code that produces and stores an engine state. A
+    run that died after the engine finished is usually rerun on a build that fixes
+    what killed it, and under the full fingerprint that fix alone would discard a
+    parse it never touched -- 95 minutes of one, the first time this happened.
+    Everything else still has to match: the source, the configuration, the engine
+    and its device, and every dependency version.
+
+    The substitution is not exact. An adapter calls into `normalize` and `tables`
+    on its way to an `EngineResult`, and an edit there does not change this hash;
+    that is why a resumed bundle records that it was resumed and whether the build
+    that parsed it is this one, and why `--force` always reads the source again.
+    """
+    inputs = {key: value for key, value in run_inputs.items() if key != "implementation_sha256"}
+    inputs["engine_implementation_sha256"] = _engine_implementation_sha256()
+    return run_fingerprint(inputs)
 
 
 def _engine_identity(engine: Engine | None, config: Config) -> dict[str, str]:
