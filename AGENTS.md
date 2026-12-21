@@ -1,7 +1,8 @@
 # pdf2md
 
 Auditable PDF-to-Markdown bundle converter (library + CLI), using Docling by
-default and MinerU for measured high-risk cases. It adds logical-section splitting,
+default, MinerU for scans (`--engine auto` picks it), and Marker as a second
+external-CLI engine. It adds logical-section splitting,
 bibliographic front-matter, figure crops, and a per-document coverage audit that
 enforces "nothing silently dropped." The README is the user-facing tour; this
 file is for working *on* the code.
@@ -25,8 +26,12 @@ uv run pytest -m integration                  # opt-in: runs real Docling (slow)
 
 The fast test suite never invokes Docling or downloads models; it drives the
 pipeline stages with synthetic `EngineResult`/`Document` fixtures. The
-`integration` tests run real Docling and are skipped unless selected (and need
-`PDF2MD_TEST_PDF` set to a real PDF).
+`integration` tests run real Docling and are skipped unless selected. They convert
+the PDF `PDF2MD_TEST_PDF` names, or the nine committed fixtures when it is unset;
+`.github/workflows/engine-smoke.yml` runs them weekly and on any change to the
+lockfile or an adapter. That is a smoke test, not the upgrade gate: only one of the
+nine fixtures is in `tests/qa_baseline.json`, so whether a dependency bump changed
+what the corpus reads as is still `scripts/qa.py --check` on a machine that has it.
 
 ## Module map
 
@@ -66,10 +71,10 @@ src/pdf2md/
                 is where a resume looks.
   config.py     frozen Config dataclass loaded from TOML (no Pydantic).
   logging.py    NullHandler in the library; CLI installs the only handler.
-  run_metrics.py sequential stage timings and work counts stored with provenance.
-  logging.py    ... `Progress.heartbeat` takes a callable, so a long blocking stage that can
+                `Progress.heartbeat` takes a callable, so a long blocking stage that can
                 count its own progress reports the count instead of only that it is alive.
                 Where the count saturates, `stages._cpu_seconds` is what still moves.
+  run_metrics.py sequential stage timings and work counts stored with provenance.
   cli.py        the two commands that write: convert and enrich, plus the Typer app.
   cli_inspect.py the ones that read: coverage / compare-runs / list / find / review-tables /
                 prune / version / doctor / models / line-reader. Registered by import —
@@ -78,7 +83,8 @@ src/pdf2md/
   cli_report.py the last line of a run — accounting first, then the worst outstanding item,
                 then where to look. That order is the point: it is the only part of the
                 audit most people read.
-  models.py     model warm-up and offline/reproducible local snapshots.
+  models.py     model warm-up and offline/reproducible local snapshots. Imports Docling's
+                model downloader, the one Docling import outside `engines/`.
 
   engines/
     base.py     Engine Protocol + EngineResult (the swap seam; carries raw_tables for enrich).
@@ -86,11 +92,19 @@ src/pdf2md/
                 and Docling otherwise, asking `GlyphIndex` rather than pdfium's text presence
                 — an OCR-overlay scan has invisible text on every page and reads as 0%
                 scanned otherwise. The batch path cannot share one engine under `auto`.
-    docling.py  the ONLY module that imports docling. PURE translation → schema (no
+    docling.py  the only module that runs Docling. PURE translation → schema (no
                 pdfium, no verification); tables ship RawTable cells for enrich to rebuild.
                 Also `resolved_device`, the only place that can answer what `auto` meant.
+    docling_probe.py parses the PDF one page at a time in a throwaway process, because
+                docling-parse traps (SIGTRAP) on some pages instead of raising and takes
+                the interpreter with it. Turns a dead process into a page number.
     mineru.py   external-CLI adapter for scans and difficult tables/equations. Reads native
                 middle JSON only; pdf2md re-renders crops and ignores MinerU chart tables.
+    marker.py   external-CLI adapter for Marker. Tables arrive as HTML, not positioned
+                cells, so it supplies no `raw_tables`; the only engine here that emits
+                inline mathematics as LaTeX.
+    streaming.py reads an engine subprocess's output as it comes, so a long MinerU or
+                Marker run reports progress and a silent stage still beats.
 
   enrich.py     engine-agnostic verification (GlyphIndex + enrich_blocks/tables/figures):
                 ligature/diacritic repair, inline scripts, equation text-layer cross-check, OCR
@@ -224,8 +238,10 @@ src/pdf2md/
   doi_metadata.py optional DOI registry enrichment via CSL-JSON content negotiation; the raw
                 response stays in the bundle and conflicts are recorded, not resolved.
   table_verify.py attaches independent-reader and external-reference evidence to extracted table
-                cells. The OCR candidate is never rewritten; each JSONL record keeps the raw
-                engine value beside the second reading.
+                cells. The independent reader is Tesseract (`--table-ocr`), run over the
+                table's crop and aligned to the engine's rows. The OCR candidate is never
+                rewritten; each JSONL record keeps the raw engine value beside the second
+                reading.
   table_artifacts.py writes the inspectable table candidates and their audit headers
                 (candidate/CSV/JSON/glyph-grid/printed-lines files).
   table_panels.py the machine-readable form of a repeated-panel table: one record per printed
@@ -288,6 +304,8 @@ src/pdf2md/
   review.py     action/source-dependence classification plus sorted review.md and review.json.
   conservation.py block-to-Markdown word and number conservation, with source-dependent
                 and expected-normalization categories kept separate from unexplained drift.
+  run_readme.py the run summary a person reads, `README.md` inside the bundle. `profile.py`
+                builds the numbers; this says what each one does and does not mean.
   plus_minus.py a `±` typeset as an underlined `+`: finds the `+` glyphs with a drawn rule
                 of their own beneath them, and writes `±` only where every `+` in the
                 region has one. The one repair here that reads a path instead of a glyph.
@@ -307,7 +325,7 @@ src/pdf2md/
   document_map.py outline.json hierarchy, file/passage ranges, hotspots, and source map.
   symbol_index.py conservative, section-local symbol definitions quoted from the source.
 
-scripts/        72 dev harnesses (not shipped), 22.9k lines. `scripts/README.md` is the tour and
+scripts/        87 dev harnesses (not shipped), 25.2k lines. `scripts/README.md` is the tour and
                 the gate-vs-probe convention; the ones worth knowing by name:
                 qa.py (labels-free regression vs tests/qa_baseline.json, and the staleness report),
                 eval_table_audit.py (row/grid findings vs tests/table_audit_labels.json; --check
@@ -355,8 +373,9 @@ scripts/        72 dev harnesses (not shipped), 22.9k lines. `scripts/README.md`
   lands in the output as text, table, LaTeX, crop, or a visible marker. `emit.py`
   sets each block's `coverage_status`; `CoverageReport.accounted_for` is the
   check. Completeness, review status, and text sufficiency are separate signals.
-- The engine seam is load-bearing: only `engines/docling.py` may import Docling,
-  and MinerU stays behind its external CLI adapter. Everything downstream sees
+- The engine seam is load-bearing: only `engines/docling.py` and its crash probe
+  may run Docling (`models.py` imports its model downloader and nothing else), and
+  MinerU and Marker stay behind their external CLI adapters. Everything downstream sees
   pdf2md types, so parser dependencies remain contained.
 - Dataclasses + `asdict` everywhere; no Pydantic. New schema → `schema.py`.
 - stdlib `logging` under `pdf2md.*`, never `print`. NullHandler in the library.

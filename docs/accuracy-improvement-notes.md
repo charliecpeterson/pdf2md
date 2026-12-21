@@ -751,6 +751,9 @@ diagnostic. The next work, if its prerequisite evidence appears, is:
   engine would vary per document. An explicit `--engine auto` that records its
   choice in provenance is the shape that keeps the contract; whether that is
   wanted is a product decision, not an implementation detail.
+  **Since built in that shape:** `--engine auto` (`engines/select.py`) picks MinerU
+  when at least half the pages have no usable text layer and Docling otherwise. It
+  is opt-in, and the default engine is still Docling.
 - ~~**MinerU on scanned subsets.** Staged and blocked on installation.~~ Done;
   results in `olmocr-bench-predictions.md`. Superseded by the routing question
   above. `old_scans`
