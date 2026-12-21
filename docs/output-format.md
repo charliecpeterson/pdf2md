@@ -48,6 +48,12 @@ out/<source-name>-<doc_id[:8]>/
   and findings elsewhere on its page become a pointer into `review.md`. Each table also
   gets a crop of its printed region under `assets/`, so the source can be checked
   without opening the PDF.
+- `<block>.json` and `<block>.csv` hold the table's cells as rows. A table with spanning
+  cells renders as HTML, and when that is its only markup the rows are read from the HTML
+  with each spanning cell's text repeated at every position it covers, so every row is as
+  wide as the table and a value sits under its own header. `expanded_spans` in the JSON
+  lists each such span at its top-left cell (`row`, `col`, `row_span`, `col_span`); it is
+  absent when the rows came from GFM.
 - `<block>.glyph.md` is the table region read straight out of the glyph layer, in the
   engine's columns: measured rows against a modelled grid. It is never the emitted
   table, and exists so a suspect row can be diffed rather than trusted.

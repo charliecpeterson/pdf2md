@@ -41,6 +41,20 @@ here.
 
 ### Fixed
 
+- A spanning table that `enrich` rebuilt has rows, a CSV and cell evidence. Such a table
+  keeps only its HTML, because GFM cannot express a span, and the artifact writer read
+  rows from GFM alone: `data/tables/<block>.json` said `"rows": []` and `"csv": null` while
+  the cells sat correct in the HTML beside it. Over 176 converted documents that was 748 of
+  4,379 tables. Rows now come from the HTML with each spanning cell's text written at every
+  position it covers, as Docling's own Markdown export does, and `expanded_spans` lists the
+  spans so a repeat written there can be told from one the page printed. The HTML stays the
+  rendered form.
+- The grid audit reads a spanning table with its columns aligned. It read the HTML one
+  `<tr>` at a time, so all 748 of those tables reached it ragged, with values under the
+  wrong header on every row a span reached; a spanning sub-heading read as
+  `shifted_values`, a lone value that lost its row. Cells also keep their `<sub>` and
+  `<sup>` markup now, as the same cells do when a table ships as GFM. Text-only findings on
+  those tables go from 655 to 591, 6 of that from alignment and 58 from the markup.
 - The MinerU adapter no longer drops table footnotes, second captions, or block kinds it
   has no mapping for. It read a table's first caption and its HTML and nothing else, so a
   Critical Stability Constants table lost the footnotes that define its value markers

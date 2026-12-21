@@ -184,7 +184,10 @@ src/pdf2md/
   emit_math.py  making an engine's LaTeX safe to emit — closing what it left open, dropping
                 spacing-command walls, carrying the printed equation number in as a `\tag`.
                 Judges nothing; `confidence.assess_equation` and `--render-check` do that.
-  tables.py     GFM table render, HTML fallback for spanning cells.
+  tables.py     GFM table render, HTML fallback for spanning cells. `table_rows` is the
+                one way to read a table's cells as rows: GFM where there is any, otherwise
+                the HTML with its spans expanded (`html_rows`). `html_tables` reads one
+                `<tr>` at a time and is only right for a table without spans.
   table_rebuild.py  born-digital glyph-truth for tables: grid rebuild from whitespace corridors
                 (zero-crossing lanes, whole printed tokens per lane) plus row_bands (the same projection over y, so a subscript
                 stays on its baseline) and engine_lane_bounds. glyph_grid/grid_markdown read a
@@ -444,6 +447,24 @@ Which parser reads what, and the one page shape that inverts every check.
 ### Tables
 
 The largest surface here, and the one the field reports care about most.
+
+- **A spanning table that `enrich` rebuilt has HTML and no GFM, and everything that
+  read rows from GFM saw an empty table.** GFM cannot express a span, so
+  `_rebuilt_table` leaves it empty on purpose, and `table_artifacts` then wrote
+  `"rows": []` and no CSV for a table whose cells sat correct in the HTML beside it:
+  748 of 4,379 tables over 176 converted documents. `tables.table_rows` reads the HTML
+  with each spanning cell's text at every position it covers -- what Docling's own
+  Markdown export does with a spanning table `enrich` did not rebuild, so the two read
+  alike -- and `expanded_spans` in the table JSON says which repeats were written, not
+  printed. **`html_tables` is not a substitute**: it returns the cells each `<tr>`
+  holds, so every row a span reaches is short and its values sit under the wrong
+  header. The grid audit was reading all 748 that way; aligned, text-only findings on
+  them go from 655 to 649, and keeping `<sub>`/`<sup>` in the cell text as the GFM path
+  does takes them to 591. **`audit_running_text_rows` stays GFM-only, measured**:
+  including the HTML-only tables takes its findings from 34 to 70, and the new ones
+  are spanning sub-headings a series of tables shares (`Nonrelativistic, valence
+  correlation`, `P = 10 MPa (100 bar)`), which three distinct pages does not separate
+  from a running line. `audit_scanned_tables` would newly reach none of them.
 
 - **A sign the engine detached still belongs to its number, and a range does not.**
   `merged_cells` skips a cell whose whitespace-separated parts are not all numbers,

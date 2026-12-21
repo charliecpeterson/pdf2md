@@ -59,7 +59,7 @@ from pdf2md.table_rebuild import (
     glyph_grid,
     grid_markdown,
 )
-from pdf2md.tables import GridCell, build_gfm, build_html, gfm_rows, html_tables
+from pdf2md.tables import GridCell, build_gfm, build_html, table_rows
 
 log = get_logger("enrich")
 
@@ -368,11 +368,14 @@ def _printed_region(pc: PageChars, bbox: BBox) -> str:
 
 
 def _rendered_rows(t: TableData) -> list[list[str]]:
-    """The table's cells as the reader gets them, whichever markup it ships in."""
-    if (t.gfm or "").strip():
-        return gfm_rows(t.gfm)
-    tables = html_tables(t.html) if t.html else []
-    return tables[0] if tables else []
+    """The table's cells as the reader gets them, whichever markup it ships in.
+
+    A spanning table's HTML is read with its spans expanded. Read one `<tr>` at a
+    time, every row a span reaches is shorter than the rest and its values sit
+    under the wrong header: all 748 HTML-only tables in 176 converted documents
+    were ragged that way, and a spanning sub-heading read as `shifted_values`, a
+    lone value that lost its row."""
+    return table_rows(t)[0]
 
 
 def enrich_figures(figures: list[FigureRef], glyphs) -> None:

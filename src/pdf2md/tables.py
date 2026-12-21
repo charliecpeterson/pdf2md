@@ -455,8 +455,13 @@ def _span(value: str | None) -> int:
     return max(1, int(match.group(1))) if match else 1
 
 
+# The inline markup a GFM cell carries as literal text, so a cell read back out of
+# HTML says the same thing as the same cell read out of GFM.
+_CELL_SCRIPTS = {"sub", "sup"}
+
+
 class _SpanningTableParser(HTMLParser):
-    def __init__(self) -> None:
+    def __init__(self, keep_scripts: bool = False) -> None:
         super().__init__()
         self.rows: list[list[tuple[str, int, int, bool]]] = []
         self._row: list[tuple[str, int, int, bool]] | None = None
@@ -464,6 +469,7 @@ class _SpanningTableParser(HTMLParser):
         self._row_span = 1
         self._col_span = 1
         self._header = False
+        self._keep_scripts = keep_scripts
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         if tag == "tr":
@@ -476,6 +482,8 @@ class _SpanningTableParser(HTMLParser):
             self._header = tag == "th"
         elif tag in _CELL_MATH and self._text is not None:
             self._text.append("$")
+        elif tag in _CELL_SCRIPTS and self._keep_scripts and self._text is not None:
+            self._text.append(f"<{tag}>")
 
     def handle_data(self, data: str) -> None:
         if self._text is not None:
@@ -484,6 +492,8 @@ class _SpanningTableParser(HTMLParser):
     def handle_endtag(self, tag: str) -> None:
         if tag in _CELL_MATH and self._text is not None:
             self._text.append("$")
+        elif tag in _CELL_SCRIPTS and self._keep_scripts and self._text is not None:
+            self._text.append(f"</{tag}>")
         elif tag in {"td", "th"} and self._text is not None and self._row is not None:
             text = " ".join("".join(self._text).split()).replace("|", r"\|")
             self._row.append((text, self._row_span, self._col_span, self._header))
@@ -493,14 +503,12 @@ class _SpanningTableParser(HTMLParser):
             self._row = None
 
 
-def html_to_gfm(html: str) -> tuple[str, bool]:
-    """Render an engine's table HTML as GFM, and say whether any cell spans.
+def _html_grid(html: str, keep_scripts: bool = False) -> tuple[list[GridCell], int, int]:
+    """The cells of a table's HTML at their grid positions, with the grid's size.
 
-    Shared by every adapter whose engine hands back a table as markup rather than
-    positioned cells (MinerU, Marker). Spans are resolved by walking an occupancy
-    set, because a rowspan pushes later cells right on the rows it covers.
-    """
-    parser = _SpanningTableParser()
+    Spans are resolved by walking an occupancy set, because a rowspan pushes later
+    cells right on the rows it covers."""
+    parser = _SpanningTableParser(keep_scripts)
     parser.feed(html)
     occupied: set[tuple[int, int]] = set()
     cells: list[GridCell] = []
@@ -517,5 +525,56 @@ def html_to_gfm(html: str) -> tuple[str, bool]:
                         occupied.add((covered_row, covered_col))
             col += col_span
         max_col = max(max_col, col)
+    return cells, len(parser.rows), max_col
+
+
+def html_to_gfm(html: str) -> tuple[str, bool]:
+    """Render an engine's table HTML as GFM, and say whether any cell spans.
+
+    Shared by every adapter whose engine hands back a table as markup rather than
+    positioned cells (MinerU, Marker).
+    """
+    cells, nrows, ncols = _html_grid(html)
     spanning = any(cell.row_span > 1 or cell.col_span > 1 for cell in cells)
-    return build_gfm(cells, len(parser.rows), max_col), spanning
+    return build_gfm(cells, nrows, ncols), spanning
+
+
+def html_rows(html: str) -> tuple[list[list[str]], list[dict[str, int]]]:
+    """A table's HTML as a rectangular grid of cell strings, and the spans in it.
+
+    A spanning cell's text is written at every position it covers, which is what
+    Docling's own Markdown export does with the same table, so a spanning table's
+    rows read the same whether or not `enrich` rebuilt it. The second value lists
+    each span at its top-left position: it is what tells a repeat written here from
+    one the page printed. Rows keep the HTML's order, header rows first.
+
+    `html_tables` is not this: it returns the cells each `<tr>` holds and nothing
+    for the ones a span covers, so a column sits under a different header on every
+    row a rowspan reaches.
+    """
+    cells, nrows, ncols = _html_grid(html, keep_scripts=True)
+    grid = [[""] * ncols for _ in range(nrows)]
+    spans = []
+    for cell in cells:
+        # `_SpanningTableParser` escapes the pipe for GFM; rows are not GFM.
+        text = cell.text.replace(r"\|", "|")
+        for row in range(cell.row, min(cell.row + cell.row_span, nrows)):
+            for col in range(cell.col, cell.col + cell.col_span):
+                grid[row][col] = text
+        if cell.row_span > 1 or cell.col_span > 1:
+            spans.append({"row": cell.row, "col": cell.col,
+                          "row_span": cell.row_span, "col_span": cell.col_span})
+    return grid, spans
+
+
+def table_rows(table: TableData) -> tuple[list[list[str]], list[dict[str, int]]]:
+    """The table's cells as rows, whichever markup it ships in, and any spans that
+    were expanded to make them.
+
+    GFM is read first because it is what most tables have. A spanning table that
+    `enrich` rebuilt has only HTML -- GFM cannot express a span -- and reading rows
+    from GFM alone left it with no rows, no CSV and no cell evidence while its cells
+    sat correct in the HTML."""
+    if (table.gfm or "").strip():
+        return gfm_rows(table.gfm), []
+    return html_rows(table.html) if table.html else ([], [])
