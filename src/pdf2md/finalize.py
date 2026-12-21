@@ -23,6 +23,7 @@ from pdf2md.document_map import write_document_map
 from pdf2md.logging import get_logger
 from pdf2md.passage_tokenizer import load_passage_tokenizer
 from pdf2md.passages import write_passages
+from pdf2md.plus_minus import plus_minus_flags
 from pdf2md.profile import build_profile, write_manifest, write_profile
 from pdf2md.reading_order import reading_order_flags
 from pdf2md.recall import recall_review_flags
@@ -48,6 +49,7 @@ def _finalize_bundle(run: _Run) -> ConvertResult:
     )
     conservation_flags = conservation_review_flags(consistency)
     recall_flags, diacritic_flags = recall_review_flags(run.result.blocks)
+    recall_flags += plus_minus_flags(run.result.blocks, run.result.tables)
     order_flags, order_pages = reading_order_flags(
         run.result.blocks, run.emission_index, pdf_path=run.pdf_path, force_ocr=run.config.force_ocr
     )

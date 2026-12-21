@@ -104,6 +104,7 @@ def write_table_artifacts(
             **({"expanded_spans": expanded_spans} if expanded_spans else {}),
             "grid_audit": table.grid_audit,
             "cell_glyph_check": table.cell_glyph_check,
+            **({"plus_minus": table.plus_minus} if table.plus_minus else {}),
         }
         json_path = table_dir / f"{stem}.json"
         json_path.write_text(json.dumps(record, indent=2, ensure_ascii=False) + "\n")

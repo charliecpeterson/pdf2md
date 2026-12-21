@@ -54,6 +54,11 @@ out/<source-name>-<doc_id[:8]>/
   wide as the table and a value sits under its own header. `expanded_spans` in the JSON
   lists each such span at its top-left cell (`row`, `col`, `row_span`, `col_span`); it is
   absent when the rows came from GFM.
+- `plus_minus` on a block's `extra` in `provenance.json`, on a table there, and in a
+  table's `<block>.json` counts the `±` that the page prints as an underlined `+`:
+  `repaired` were written as `±` from the drawn rule, `unrepaired` were seen and left
+  as `+` because they could not be told from another `+` beside them. The key is
+  absent where none was found.
 - `<block>.glyph.md` is the table region read straight out of the glyph layer, in the
   engine's columns: measured rows against a modelled grid. It is never the emitted
   table, and exists so a suspect row can be diffed rather than trusted.

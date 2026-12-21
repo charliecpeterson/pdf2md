@@ -288,6 +288,9 @@ src/pdf2md/
   review.py     action/source-dependence classification plus sorted review.md and review.json.
   conservation.py block-to-Markdown word and number conservation, with source-dependent
                 and expected-normalization categories kept separate from unexplained drift.
+  plus_minus.py a `±` typeset as an underlined `+`: finds the `+` glyphs with a drawn rule
+                of their own beneath them, and writes `±` only where every `+` in the
+                region has one. The one repair here that reads a path instead of a glyph.
   profile.py    DocumentProfile (inventory + independent evidence-backed quality scorecard +
                 text-sufficiency split, orthogonal to accounting; deprecated confidence field
                 retained for compatibility) → profile.json (AI) + README.md (human run summary).
@@ -992,6 +995,24 @@ The defect the rest of the audit is blind to by construction.
 ### Text & Fonts
 
 Characters the engine loses, and what is worth repairing versus reporting.
+
+- **A `±` can be a `+` with a line drawn under it, and then no glyph check can see
+  it.** A word processor without the character draws the minus as a path. The text
+  layer says `+` and is right, the engine emits `0.9034 + 0.0005`, and word recall,
+  symbol loss and the table cell check all compare against that same `+` and agree.
+  `plus_minus.underlined_plus` reads the path instead: a rule at most 1.5 points tall,
+  0.8 to 2.0 glyph widths wide, whose top is within one glyph height below the ink,
+  covering the glyph, and not continued by another rule on the same line. Over 163
+  documents (5,470 pages, 29,964 `+` glyphs) it fires on 60, all in the one supporting
+  information file that sets its uncertainties this way, at 1.31-1.33 widths and 0.51
+  heights every time. That clean a result is what makes this a repair and not a
+  report -- but only where no choice is involved: every `+` in the block or cell is
+  underlined and the text holds as many `+` as the region. Anything else is counted
+  and raised as a high review item, since which `+` in the text is which glyph is an
+  alignment. Other glyphs carry an own-width rule all the time (53 times under a `1`
+  and 37 under a `Z` in a 47-document subset, by a looser form of the same test), so
+  nothing is concluded about any character but `+`. Top-level page objects only: a path inside a form XObject reports
+  bounds in the form's coordinates.
 
 - **Broken-font text (dingbat mojibake) is repaired from pdfium, not the engine.**
   A font with no usable ToUnicode CMap makes Docling's default backend emit symbol-

@@ -41,6 +41,14 @@ here.
 
 ### Fixed
 
+- A `±` printed as an underlined `+` is emitted as `±`. A word processor without the
+  character draws the minus as a path, so the text layer says `+` and every check that
+  compares against it agrees: a table of `0.9034 ± 0.0005` came out as
+  `0.9034 + 0.0005` with no review item. The rule is now read off the page. Over 163
+  documents and 29,964 `+` glyphs it is found under 60, all in the one file set this
+  way. A `+` is rewritten only where every `+` in its block or table cell is underlined
+  and the text holds as many as the region; anything else is left as `+` and raised as
+  a high review item. Repairs are counted in `plus_minus` on the block or table.
 - A conversion that dies after its engine finished is resumed from the engine state it
   had already saved. `base-state.json` is written straight after the parse, but only
   `pdf2md enrich` read it, and only from a completed bundle, so a failure in any later

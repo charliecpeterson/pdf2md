@@ -129,6 +129,9 @@ class TableData:
     # verdict counts plus uncovered-ink and bounded mismatch samples. Read-only
     # evidence; a mismatch flags review, it never rewrites the cell.
     cell_glyph_check: dict[str, Any] = field(default_factory=dict)
+    # `±` printed as an underlined `+` (plus_minus.py): how many of this table's
+    # were written as `±`, and how many were seen and left as `+`.
+    plus_minus: dict[str, int] = field(default_factory=dict)
     # Row- and grid-level audit (table_audit.audit_table): dropped, merged, and
     # shifted rows the per-cell check cannot see, because a row the engine never
     # created has no cell to verify. Read-only evidence like the above.

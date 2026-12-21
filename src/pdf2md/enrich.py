@@ -40,6 +40,7 @@ from pdf2md.normalize import (
     space_after_punct,
     vocabulary,
 )
+from pdf2md.plus_minus import record_block, repair_plus_minus, unplaced_in_table
 from pdf2md.preformat import is_preformatted
 from pdf2md.schema import (
     PROSE_TYPES,
@@ -263,6 +264,9 @@ def enrich_blocks(blocks: list[Block], glyphs) -> None:
             # Only engines that emit inline mathematics reach this (Docling does not).
             if not _INLINE_MATH.search(b.text):
                 b.text = apply_scripts(b.text, pc.scored_region(b.bbox))
+            # After the script overlay, which aligns the text to the glyphs
+            # character by character and would lose its place at a changed one.
+            record_block(b, pc.region_chars(b.bbox), pc.underlined_plus)
         elif b.type is BlockType.EQUATION and b.bbox is not None:
             # Before the cross-check, or it scores the padding rather than the formula.
             b.text, runaway = trim_runaway_repetition(b.text)
@@ -332,11 +336,15 @@ def enrich_tables(tables: list[TableData], raw_tables: dict[str, RawTable], glyp
             else None
         )
         if rebuilt is not None:  # scripts helped -> diverge from the engine markup
-            t.gfm, t.html = rebuilt
+            t.gfm, t.html, t.plus_minus = rebuilt
         else:
             t.gfm = religatured(t.gfm, glyphs.vocab)
             if t.html is not None:
                 t.html = religatured(t.html, glyphs.vocab)
+        if pc is not None and t.bbox is not None:
+            t.plus_minus = unplaced_in_table(
+                t.plus_minus, pc.region_chars(t.bbox), pc.underlined_plus
+            )
         if pc is not None and raw is not None and raw.cells:
             t.cell_glyph_check = check_table_cells(raw, pc, region_bbox=t.bbox)
         # Row-level audit and the glyph-truth reconstruction, after the markup is
@@ -396,12 +404,15 @@ def _rebuilt_table(raw: RawTable, pc: PageChars, vocab, spanning: bool):
     spanning table keeps only the HTML and leaves GFM empty rather than a misleading
     flattening."""
     refill = any(c.bbox is not None and is_garbage(c.text) for c in raw.cells)
-    rebuilt = build_html(_table_grid(raw, pc, vocab, escape=True), raw.num_rows, raw.num_cols)
-    if not refill and "<sub>" not in rebuilt and "<sup>" not in rebuilt:
+    signs: dict[str, int] = {}
+    rebuilt = build_html(
+        _table_grid(raw, pc, vocab, escape=True, signs=signs), raw.num_rows, raw.num_cols
+    )
+    if not refill and not signs and "<sub>" not in rebuilt and "<sup>" not in rebuilt:
         return None
     html = rebuilt if spanning else None
     gfm = "" if spanning else build_gfm(_table_grid(raw, pc, vocab, escape=False), raw.num_rows, raw.num_cols)
-    return gfm, html
+    return gfm, html, signs
 
 
 # A '|' fenced by spaces or a cell edge is a column-rule glyph this PDF draws as a
@@ -469,7 +480,11 @@ def _cell_read_boxes(raw: RawTable) -> dict[int, BBox]:
     return boxes
 
 
-def _table_grid(raw: RawTable, pc: PageChars, vocab, *, escape: bool) -> list[GridCell]:
+def _table_grid(
+    raw: RawTable, pc: PageChars, vocab, *, escape: bool, signs: dict[str, int] | None = None
+) -> list[GridCell]:
+    """The table's cells with their text finished. `signs`, when given, collects how
+    many underlined pluses were written as `±` and how many were seen and left."""
     out = []
     read_boxes = _cell_read_boxes(raw)
     for i, c in enumerate(raw.cells):
@@ -479,6 +494,14 @@ def _table_grid(raw: RawTable, pc: PageChars, vocab, *, escape: bool) -> list[Gr
         text = apply_scripts(religatured(cell, vocab),
                              pc.scored_region(c.bbox) if c.bbox is not None else [],
                              escape=escape)
+        box = read_boxes.get(i, c.bbox)
+        if box is not None:
+            text, repaired, unrepaired = repair_plus_minus(
+                text, pc.region_chars(box), pc.underlined_plus
+            )
+            if signs is not None and (repaired or unrepaired):
+                signs["repaired"] = signs.get("repaired", 0) + repaired
+                signs["unrepaired"] = signs.get("unrepaired", 0) + unrepaired
         if not escape:
             text = text.replace("|", r"\|").replace("\n", " ")
         out.append(GridCell(text=text, row=c.row, col=c.col,
