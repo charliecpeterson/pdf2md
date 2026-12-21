@@ -173,14 +173,38 @@ def live_claim(version_dir: Path) -> dict | None:
     return claim if _pid_alive(int(claim.get("pid", 0))) else None
 
 
-def claim_version(doc_dir_path: Path) -> tuple[int, Path]:
+def crashed_versions(doc_dir_path: Path) -> list[tuple[Path, dict]]:
+    """Version directories a run on this host claimed and then died in, newest
+    first, each with the claim it left.
+
+    Narrower than "not live": a directory with no claim, or an unreadable one, says
+    nothing about what was running in it, and a claim from another host cannot be
+    told from a live one. Only a claim naming a pid that is gone here is evidence
+    that whatever the directory holds is finished being written."""
+    crashed = []
+    for version in sorted(_versions(doc_dir_path), reverse=True):
+        vdir = doc_dir_path / f"v{version}"
+        if (vdir / "provenance.json").exists():
+            continue
+        try:
+            claim = json.loads((vdir / _CLAIM_FILE).read_text())
+        except (OSError, ValueError):
+            continue
+        if (isinstance(claim, dict) and claim.get("host") == socket.gethostname()
+                and not _pid_alive(int(claim.get("pid", 0)))):
+            crashed.append((vdir, claim))
+    return crashed
+
+
+def claim_version(doc_dir_path: Path, record: dict | None = None) -> tuple[int, Path]:
     """Allocate this run's `v<n>` directory, atomically.
 
     Creating the directory *is* the allocation: `mkdir` either succeeds or reports
     that somebody else got there first, so two converts of the same document running
     at once cannot both write into one version. A crashed run's number is reused (its
     claim names a pid that is gone, so its leftovers are cleared first); a completed
-    or live one is stepped over.
+    or live one is stepped over. `record` rides in the claim: what a later run needs
+    to know about this one if it dies here.
     """
     version = next_version(doc_dir_path)
     while True:
@@ -197,6 +221,7 @@ def claim_version(doc_dir_path: Path) -> tuple[int, Path]:
                 pass
             continue
         vdir.joinpath(_CLAIM_FILE).write_text(json.dumps({
+            **(record or {}),
             "host": socket.gethostname(),
             "pid": os.getpid(),
             "claimed_at": datetime.now(UTC).isoformat(),

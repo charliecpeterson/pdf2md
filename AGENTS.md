@@ -43,6 +43,9 @@ src/pdf2md/
                 presence is what marks a version complete.
   run_identity.py what makes this run this run — the inputs `cache.run_fingerprint`
                 hashes. Above cache.py because naming the engine means importing engines.
+                Also `parse_fingerprint`: the same inputs with the implementation hash
+                narrowed to the adapters and the state serializer, which is what a saved
+                engine state has to match to be resumed from.
   scan_ocr.py   whole-page VLM transcription for scanned pages, including cache reuse and
                 visible failure markers.
   visual.py     what *is* a figure: panel merging, journal-furniture removal, continued-
@@ -59,6 +62,8 @@ src/pdf2md/
                 completed-version lookup, and version allocation. `claim_version` allocates
                 by *creating* the directory, so the number is exclusive; the `claim.json` it
                 leaves is what tells a crashed run apart from one happening right now.
+                `crashed_versions` lists the ones a dead process on this host left, which
+                is where a resume looks.
   config.py     frozen Config dataclass loaded from TOML (no Pydantic).
   logging.py    NullHandler in the library; CLI installs the only handler.
   run_metrics.py sequential stage timings and work counts stored with provenance.
@@ -288,7 +293,8 @@ src/pdf2md/
                 retained for compatibility) → profile.json (AI) + README.md (human run summary).
                 build_profile / _sufficiency / write_profile / write_readme.
   engine_state.py serializes the engine-neutral pre-postprocessing state and reloads it
-                through StoredEngine for parser-free derived versions.
+                through StoredEngine for parser-free derived versions, or through
+                ResumedEngine to finish a run that died after its engine did.
   enrichment.py resolves completed bundles, reports cost-aware preflight counts, overlays
                 source configuration, and runs selected optional stages.
   passages.py   stable block-addressed retrieval records with source, context, authority,
@@ -642,6 +648,32 @@ The largest surface here, and the one the field reports care about most.
 ### Running a conversion
 
 Which hardware it lands on, and what two runs at once do to each other.
+
+- **The run fingerprint is the wrong key for resuming a parse, because the fix that
+  makes a rerun worth doing changes it.** `base-state.json` is written straight after
+  the engine returns, and for a long time only `pdf2md enrich` read it, from completed
+  bundles: a conversion that died in a later stage threw the parse away, 95 minutes of
+  one and 33 of another, both in passage splitting. A resume keyed on
+  `run_fingerprint` would have saved neither, since that hashes every `.py` in the
+  package and the rerun is on the build that fixes the failure.
+  `run_identity.parse_fingerprint` keeps every other input and narrows the
+  implementation hash to `engines/` and `engine_state.py`. It rides in `claim.json`,
+  not in `base-state.json`, so a completed bundle is byte-for-byte what it was. The
+  narrowing is not exact -- an adapter calls into `normalize` and `tables` -- which is
+  why a resumed bundle records `derivation.resumed.parsed_by_this_implementation` and
+  `--force` never resumes. A resumed bundle carries the run fingerprint an
+  uninterrupted run would have and is what an identical later run is served from. The
+  state is loaded before `claim_version` runs, because allocating reuses the crashed
+  run's number and clears its directory.
+- **Nothing in `build_passages` may raise on a property of the document.** Passages
+  are built last, so a raise there costs the parse. The splitter cannot split a
+  context: a section path that fills `passage_max_tokens` was the first case (handled
+  by dropping the Section line), and an author list or a misread title is the same
+  failure one level up. `_context_metadata` drops the author list, then all document
+  context; `_split_within_budget` drops a block's context when what is left has no
+  room, and keeps a block whole and over budget, counted, when not even one character
+  fits. The two things that still raise there are properties of the configuration,
+  and `_open_run` asks about them before the engine starts.
 
 - **A partial version directory and a running one are indistinguishable from outside, and
   allocation used to delete the difference.** `next_version` returns `max(complete) + 1`,

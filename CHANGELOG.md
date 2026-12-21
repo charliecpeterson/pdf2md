@@ -41,6 +41,22 @@ here.
 
 ### Fixed
 
+- A conversion that dies after its engine finished is resumed from the engine state it
+  had already saved. `base-state.json` is written straight after the parse, but only
+  `pdf2md enrich` read it, and only from a completed bundle, so a failure in any later
+  stage threw the parse away: 95 minutes of one and 33 of another, both lost in passage
+  splitting. The next conversion of the document now loads that state when its parse
+  fingerprint matches (the source, configuration, engine, device and dependency versions,
+  and the adapter code, but not the rest of the implementation, so the build that fixes
+  the failure can finish the run). The bundle records `derivation.resumed`; `--force`
+  reads the source again.
+- Building passages cannot end a conversion. An author list or a title that filled
+  `passage_max_tokens` by itself left the splitter no fragment that fits, and it raised
+  after everything else had run. The author list is now dropped from the retrieval
+  context, then the document context altogether, each with a warning; a block the
+  context leaves no room for loses its context, and one that cannot be split at all is
+  kept as one passage with its real token count on the record. A budget the chosen
+  Hugging Face tokenizer cannot honour is refused before the engine starts.
 - A spanning table that `enrich` rebuilt has rows, a CSV and cell evidence. Such a table
   keeps only its HTML, because GFM cannot express a span, and the artifact writer read
   rows from GFM alone: `data/tables/<block>.json` said `"rows": []` and `"csv": null` while

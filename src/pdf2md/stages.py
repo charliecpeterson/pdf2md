@@ -36,7 +36,7 @@ from pdf2md.describe import Describer, get_describer
 from pdf2md.document_metadata import build_document_metadata, write_document_metadata
 from pdf2md.doi_metadata import DOI_METADATA_NAME, fetch_doi_metadata, merge_doi_metadata
 from pdf2md.emit import emit_document
-from pdf2md.engine_state import write_engine_state, write_native_output
+from pdf2md.engine_state import resumable_engine, write_engine_state, write_native_output
 from pdf2md.engines.base import Engine, normalize_page_origin
 from pdf2md.engines.select import select_engine
 from pdf2md.enrich import (
@@ -55,8 +55,10 @@ from pdf2md.figure_passes import (
 )
 from pdf2md.logging import Progress, collapse_repeated_warnings, get_logger
 from pdf2md.metadata import extract_metadata
+from pdf2md.passage_tokenizer import load_passage_tokenizer
+from pdf2md.passages import check_passage_budget
 from pdf2md.recall import record_recall
-from pdf2md.run_identity import _run_inputs, _store_source
+from pdf2md.run_identity import _run_inputs, _store_source, parse_fingerprint
 from pdf2md.run_metrics import RunMetrics, failed_optional_calls
 from pdf2md.scan_ocr import _vlm_ocr_pages
 from pdf2md.schema import BlockType, ConvertResult, Document
@@ -302,6 +304,26 @@ def _open_run(
             or config.figure_labels) and describer is None:
         describer = get_describer(config)
 
+    # Likewise a passage budget the chosen tokenizer cannot honour: the answer is in
+    # the configuration, and passages are built after everything else has run.
+    if config.passage_tokenizer != "lexical":
+        check_passage_budget(
+            load_passage_tokenizer(config.passage_tokenizer), config.passage_max_tokens
+        )
+
+    # A run that died after its engine finished left the parse on disk. Replaying a
+    # stored state is already parser-free, so there is nothing to resume there.
+    parse_id = parse_fingerprint(run_inputs)
+    resumed = None
+    if not force and getattr(engine, "name", None) != "stored":
+        resumed = resumable_engine(dd, parse_id, run_inputs["implementation_sha256"])
+    if resumed is not None:
+        engine = resumed
+        progress.stage(
+            "resuming %s from the engine state an interrupted run saved in %s; "
+            "--force reads the source again", pdf_path.name, resumed.version,
+        )
+
     started = datetime.now(UTC)
     metrics = RunMetrics()
     try:
@@ -360,7 +382,10 @@ def _open_run(
 
     # Creating the directory is the allocation, so a second convert of this document
     # running right now takes the next number instead of writing into this one.
-    version, vdir = claim_version(dd)
+    version, vdir = claim_version(dd, {
+        "parse_fingerprint": parse_id,
+        "implementation_sha256": run_inputs["implementation_sha256"],
+    })
     write_engine_state(vdir, doc_id, result)
     write_native_output(vdir, result)
     return _Run(

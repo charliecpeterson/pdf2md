@@ -79,6 +79,14 @@ out/<source-name>-<doc_id[:8]>/
   `provenance.json` replaces it as the completion marker, so a finished bundle carries
   no claim. A directory with a claim whose process is gone is a crashed run, and the
   next conversion of that document reuses the number after clearing it.
+- A crashed run that got as far as `base-state.json` is finished from it. The claim also
+  records a parse fingerprint: the run fingerprint with the whole implementation's hash
+  replaced by the hash of the adapters and the state serializer, so a build that fixes a
+  later stage still matches. When the next conversion of that document has the same
+  parse fingerprint it loads the saved state and does not run the engine. The bundle
+  carries the run fingerprint an uninterrupted run would have, and `derivation.resumed`
+  records the crashed run's claim time, the state's hash, and
+  `parsed_by_this_implementation`. `--force` always reads the source again.
 - The readable source-name prefix is for navigation; the `doc_id` suffix prevents files
   with the same name or changed contents from sharing a version tree. It is normally eight
   characters and extends automatically if that name already belongs to different content.
@@ -212,7 +220,8 @@ out/<source-name>-<doc_id[:8]>/
 - Front-matter carries `format_version`, bibliographic metadata, and the engine +
   model versions that produced the file.
 - `provenance.json` records the effective configuration and the complete inputs used
-  to compute the run fingerprint. Base runs record `derivation.kind: base`; enrichment
+  to compute the run fingerprint. Base runs record `derivation.kind: base`, with a
+  `resumed` entry when the run was finished from a crashed run's engine state; enrichment
   versions record their parent evidence and selected stages. API credentials are never
   written there.
 - Every run reports **text-sufficiency**: how many elements are usable from the

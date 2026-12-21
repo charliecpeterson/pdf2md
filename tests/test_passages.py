@@ -233,6 +233,91 @@ def test_a_section_title_over_the_budget_drops_from_context_not_the_document(cap
     assert caplog.text.count("section path exceeds passage_max_tokens (20)") == 1
 
 
+def test_an_author_list_over_the_budget_drops_from_context_not_the_document(caplog):
+    """The splitter cannot split a context, so one that fills the budget alone used
+    to raise from `_split_oversized` and take the finished parse with it."""
+    blocks = [
+        Block("#/p1", BlockType.PARAGRAPH, "Log K values follow.", 1),
+        Block("#/p2", BlockType.PARAGRAPH, "More values follow.", 1),
+    ]
+    authors = [f"Author {index}" for index in range(40)]
+
+    with caplog.at_level("WARNING", logger="pdf2md"):
+        records = build_passages(
+            _document(blocks), {"title": "Book", "authors": authors}, [], {},
+            tokenizer=_WordTokenizer(), max_tokens=20,
+        )
+
+    assert [record["display_text"] for record in records] == [
+        "Log K values follow.", "More values follow.",
+    ]
+    assert all(record["retrieval_text"].startswith("Document: Book\nSection:")
+               for record in records)
+    assert all(record["tokenizer"]["count"] <= 20 for record in records)
+    assert records[0]["document"]["authors"] == authors
+    assert caplog.text.count("document author list exceeds passage_max_tokens (20)") == 1
+
+
+def test_a_title_over_the_budget_leaves_passages_without_context(caplog):
+    blocks = [Block("#/p1", BlockType.PARAGRAPH, "Log K values follow.", 1)]
+    misread = "running text read as a title " * 10
+
+    with caplog.at_level("WARNING", logger="pdf2md"):
+        records = build_passages(
+            _document(blocks), {"title": misread, "authors": []}, [], {},
+            tokenizer=_WordTokenizer(), max_tokens=20,
+        )
+
+    assert [record["retrieval_text"] for record in records] == ["Log K values follow."]
+    assert records[0]["document"]["title"] == misread
+    assert caplog.text.count("document title exceeds passage_max_tokens (20)") == 1
+
+
+class _CharTokenizer:
+    """Every character is a token, so a context of N characters leaves the budget
+    minus N for the passage: the near-miss, where a context fits and nothing else does."""
+
+    id = "test-char-v1"
+    model_max_tokens = None
+
+    def count(self, text: str) -> int:
+        return len(text)
+
+
+def test_passages_are_built_whatever_the_block_sizes(caplog):
+    """No block, table, title or budget ends the conversion. The engine has already
+    run by the time passages are built, so a raise here costs the whole parse."""
+    table = "| Element | Value |\n|---|---|\n" + "\n".join(
+        f"| X{index} | {index}.{index} |" for index in range(60)
+    )
+    blocks = [
+        Block("#/p0", BlockType.PARAGRAPH, "x", 1),
+        Block("#/p1", BlockType.PARAGRAPH, "word " * 2000, 1),
+        Block("#/p2", BlockType.PARAGRAPH, "a" * 5000, 1),
+        Block("#/l1", BlockType.LIST, "\n".join(f"- item {index}" for index in range(300)), 1),
+        Block("#/c1", BlockType.CODE, "print(1)\n" * 400, 1),
+        Block("#/t1", BlockType.TABLE, "", 1),
+    ]
+    sizes = {}
+    for tokenizer in (_WordTokenizer(), _CharTokenizer()):
+        for max_tokens in (1, 2, 20, 60, 512):
+            doc = _document(blocks)
+            doc.tables = [TableData("#/t1", 1, None, gfm=table)]
+            records = build_passages(
+                doc, {"title": "A Title Of Five Words", "authors": ["A. Author"]}, [], {},
+                tokenizer=tokenizer, max_tokens=max_tokens,
+            )
+            assert {record["sources"][0]["block_id"] for record in records} == {
+                block.id for block in blocks
+            }
+            sizes[tokenizer.id, max_tokens] = max(
+                record["tokenizer"]["count"] for record in records
+            )
+
+    assert all(size <= max_tokens for (_, max_tokens), size in sizes.items()), sizes
+    assert len(sizes) == 10
+
+
 def test_passage_schema_validates_docling_and_mineru_records(tmp_path):
     schema = load_passage_schema()
     Draft202012Validator.check_schema(schema)
