@@ -11,6 +11,7 @@
 | [answer-support.md](answer-support.md) | how to check quoted text and numbered excerpts, with two local models compared on identical passages |
 | [visual-and-paired.md](visual-and-paired.md) | when source images help, how to retrieve evidence for two claims and what happens when a passage is missing |
 | [linked-evidence.md](linked-evidence.md) | retrieving a figure or equation and its discussion together on six new papers |
+| [reference-validation.md](reference-validation.md) | checking section numbers, conflicting references and retrieval on six more papers |
 | [reader-study.md](reader-study.md) | timed reader comparison, task orders, offline recorder and scoring key |
 | [methods.md](methods.md) | how each behaviour is measured, and against what |
 | [known-limits.md](known-limits.md) | what this does not do well |

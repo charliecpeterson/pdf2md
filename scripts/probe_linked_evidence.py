@@ -29,21 +29,25 @@ def primary(passage):
     return next(s["block_id"] for s in passage["sources"] if s["role"] == "primary")
 
 
-def index_links(doc, passages):
+def index_links(doc, passages, *, reject_conflicts=False):
     """Only resolve a printed number if it names one object of its kind."""
     numbers = defaultdict(set)
     for fig in doc["figures"]:
         match = FIGURE.match((fig["caption"] or "").strip())
         if match:
             numbers["figure", match[1]].add(fig["block_id"])
+    conflicts = set()
     for block in doc["blocks"]:
         if block["type"] == "equation":
             labels = TAG.findall(block["text"])
             if number := block["extra"].get("equation_number"):
-                labels.append(number)
+                labels.append(str(number))
+            if reject_conflicts and len({label.lower() for label in labels}) > 1:
+                conflicts.add(block["id"])
             for label in labels:
                 numbers["equation", label.lower()].add(block["id"])
-    labels = {key: next(iter(ids)) for key, ids in numbers.items() if len(ids) == 1}
+    labels = {key: next(iter(ids)) for key, ids in numbers.items()
+              if len(ids) == 1 and ids.isdisjoint(conflicts)}
     related = defaultdict(set)
     for passage in passages:
         kind = passage["content_types"][0]
@@ -129,11 +133,11 @@ def questions(task):
         yield style, f"Find the {task['kind']}{number} and the discussion of {task['topic']}."
 
 
-def evaluate(root, bank, pins):
+def snapshots(root, bank, pins):
     tasks = {t["id"]: t for t in bank}
     if len(tasks) != len(bank) or tasks.keys() != pins["targets"].keys():
         raise ValueError("missing or duplicate task")
-    results = {}
+    seen = set()
     for path in sorted(root.glob("*/v1/passages.jsonl")):
         doc = json.loads(path.with_name("provenance.json").read_text())
         key = doc["source_sha256"]
@@ -149,10 +153,11 @@ def evaluate(root, bank, pins):
         links = index_links(doc, passages)
         if link_digest(links) != pins["links"][key]:
             raise ValueError(f"reference links changed at {path}")
+        subset = []
         for name, task in tasks.items():
             if task["source_sha256"] != key:
                 continue
-            if name in results:
+            if name in seen:
                 raise ValueError(f"duplicate document for {name}")
             targets = pins["targets"][name]
             for target, page, kind in zip(targets, [task["visual_page"], task["discussion_page"]],
@@ -164,13 +169,24 @@ def evaluate(root, bank, pins):
                     s["role"] == "primary" and s["page"] == page for s in p["sources"]
                 ):
                     raise ValueError(f"incorrect target for {name}")
-            results[name] = {
+            seen.add(name)
+            subset.append(task)
+        if subset:
+            yield doc, passages, links, subset
+    if seen != tasks.keys():
+        raise ValueError("incomplete corpus")
+
+
+def evaluate(root, bank, pins):
+    results = {}
+    for _, passages, links, tasks in snapshots(root, bank, pins):
+        for task in tasks:
+            targets = pins["targets"][task["id"]]
+            results[task["id"]] = {
                 style: {arm: score(selected, targets)
                         for arm, selected in selections(query, passages, links).items()}
                 for style, query in questions(task)
             }
-    if results.keys() != tasks.keys():
-        raise ValueError("incomplete corpus")
     return results
 
 

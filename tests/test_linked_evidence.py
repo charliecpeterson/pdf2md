@@ -99,3 +99,33 @@ def test_evaluation_pins_passage_bytes_and_provenance_links(tmp_path):
     path.write_text("")
     with pytest.raises(ValueError, match="snapshot changed"):
         evaluate(tmp_path, bank, pins)
+
+
+def test_contradictory_labels_do_not_free_a_duplicate_number():
+    from probe_linked_evidence import index_links
+
+    doc = dict(figures=[], blocks=[
+        dict(id="a", type="equation", text=r"x \tag{2.1}", extra=dict(equation_number="2.2")),
+        dict(id="b", type="equation", text=r"y \tag{2.1}", extra={}),
+        dict(id="c", type="equation", text=r"z \tag{2.3}", extra=dict(equation_number="2.3")),
+    ])
+    refs = [passage("p", "Eq. (2.1), Eq. (2.2) and Eq. (2.3)")]
+    labels, related = index_links(doc, refs, reject_conflicts=True)
+    assert labels == {("equation", "2.3"): "c"}
+    assert related == {"c": {"p"}}
+
+
+def test_protected_selection_respects_unknown_or_conflicting_references():
+    from probe_reference_validation import protected
+
+    a, b, c = [passage(letter, letter) for letter in "abc"]
+    fig = passage("f", "diagram", "figure")
+    eq = passage("e", "equation", "equation")
+    arms = dict(lexical=[a, b, fig], preserve=[eq, a, c])
+    labels = {("equation", "2.1"): "e", ("figure", "1"): "f"}
+    assert protected("equation 2.1", arms, labels) == ([eq, a, b], "named")
+    assert protected("the equation", arms, labels) == ([eq, a, b], "topic")
+    for query in ("equation 2.10", "equation 2.1 and figure 1", "figure 1"):
+        assert protected(query, arms, labels) == (arms["lexical"], "unresolved")
+    arms["lexical"] = [a, b, c]
+    assert protected("equation 2.1", arms, labels) == ([a, b, c], "full")

@@ -67,8 +67,35 @@ log = get_logger("enrich")
 # Inline mathematics an engine emitted as LaTeX, which the script overlay must
 # leave alone. Deliberately narrow: a lone `$` in prose (a price) is not maths.
 _INLINE_MATH = re.compile(r"\$[^$\n]+\$")
-# A printed equation number, trailing its equation: (1), (2), (6a).
+# Simple trailing numbers retain the existing text-only check. A dotted
+# label can also be a decimal argument, so it needs a separate ink check.
 _EQUATION_NUMBER = re.compile(r"\(\s*(\d{1,3}[a-z]?)\s*\)\s*\Z")
+_SECTION_NUMBER = re.compile(r"\(\s*(\d{1,3}\.\d{1,3}[a-z]?)\s*\)\s*\Z")
+
+
+def section_equation_number(pc: PageChars, bbox: BBox, layer: str, latex: str) -> str | None:
+    """Recover a right-hand section label only when separate from the formula."""
+    label = _SECTION_NUMBER.search(layer)
+    if not label or r"\tag" in latex:
+        return None
+    number = label[1]
+    if number in re.sub(r"\s+", "", latex):
+        return None
+    chars = pc.region_chars(bbox)
+    # Formula glyphs can decode to empty strings. Walk back over just the
+    # label, keeping even undecodable ink in the preceding formula's extent.
+    start = len(chars)
+    length = 0
+    while start and length < len(label[0]):
+        start -= 1
+        length += len(chars[start][0])
+    if length != len(label[0]) or chars[start][0] != "(":
+        return None
+    _, left, bottom, _, top = chars[start]
+    right = max((c[3] for c in chars[:start] if not c[0].isspace()), default=None)
+    if right is None or top <= bottom or left - right < top - bottom:
+        return None
+    return number
 
 
 def religatured(text: str, vocab) -> str:
@@ -286,6 +313,8 @@ def enrich_blocks(blocks: list[Block], glyphs) -> None:
                 number = _EQUATION_NUMBER.search(tl.strip())
                 if number and number.group(1) not in b.text:
                     b.extra["equation_number"] = number.group(1)
+                elif section := section_equation_number(pc, b.bbox, tl, b.text):
+                    b.extra["equation_number"] = section
                 assessed = assess_equation(b.text, tl)
                 if assessed is not None:
                     b.confidence, reading = assessed

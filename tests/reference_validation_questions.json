@@ -1,0 +1,178 @@
+[
+  {
+    "id": "layers",
+    "paper": "2211.03238",
+    "source_sha256": "12530a1c55ed1b8a7580da0ff8e3a4b2e8e5189235903947ca6ee04d4c841450",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 3,
+    "discussion_page": 2,
+    "discussion_cue": "proposed by Popinet",
+    "topic": "layers in the modelling framework and the vertical discretisation"
+  },
+  {
+    "id": "spectrum",
+    "paper": "2211.03238",
+    "source_sha256": "12530a1c55ed1b8a7580da0ff8e3a4b2e8e5189235903947ca6ee04d4c841450",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 5,
+    "discussion_page": 4,
+    "discussion_cue": "time evolution of the wave field",
+    "topic": "evolution of the wave field and the corresponding spectrum"
+  },
+  {
+    "id": "momentum",
+    "paper": "2211.03238",
+    "source_sha256": "12530a1c55ed1b8a7580da0ff8e3a4b2e8e5189235903947ca6ee04d4c841450",
+    "kind": "equation",
+    "number": "2.2",
+    "visual_page": 2,
+    "discussion_page": 3,
+    "discussion_cue": "metric",
+    "topic": "horizontal momentum balance and why metric terms appear in breaking waves"
+  },
+  {
+    "id": "current",
+    "paper": "2305.11983",
+    "source_sha256": "ed14e346e8e5d24b2249ba9b34f772412b1406f5ebd0616628dc0fc599826c5f",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 5,
+    "discussion_page": 4,
+    "discussion_cue": "wind wave facility",
+    "topic": "current velocity measurements and the exponential fit from the wind wave facility"
+  },
+  {
+    "id": "continuity",
+    "paper": "2305.11983",
+    "source_sha256": "ed14e346e8e5d24b2249ba9b34f772412b1406f5ebd0616628dc0fc599826c5f",
+    "kind": "equation",
+    "number": "2.1",
+    "visual_page": 3,
+    "discussion_page": 3,
+    "discussion_cue": "mass conservation",
+    "topic": "velocity divergence constraint and its connection to conservation of mass"
+  },
+  {
+    "id": "boundary",
+    "paper": "2305.11983",
+    "source_sha256": "ed14e346e8e5d24b2249ba9b34f772412b1406f5ebd0616628dc0fc599826c5f",
+    "kind": "equation",
+    "number": "2.3",
+    "visual_page": 3,
+    "discussion_page": 3,
+    "discussion_cue": "kinematic boundary condition",
+    "topic": "surface velocity and the kinematic boundary condition"
+  },
+  {
+    "id": "growth",
+    "paper": "2310.20304",
+    "source_sha256": "67402c4c88798767477f719624dec63517f1bed7999b0a3fbb903df4ca926444",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 10,
+    "discussion_page": 8,
+    "discussion_cue": "linear part of the dynamical system",
+    "topic": "generalized kinetic energy growth as excitation magnitude varies and what dominates at low excitation"
+  },
+  {
+    "id": "quadratic",
+    "paper": "2310.20304",
+    "source_sha256": "67402c4c88798767477f719624dec63517f1bed7999b0a3fbb903df4ca926444",
+    "kind": "equation",
+    "number": "2.1",
+    "visual_page": 4,
+    "discussion_page": 4,
+    "discussion_cue": "Einstein summation notation",
+    "topic": "dynamical system and rewriting the last term in summation notation"
+  },
+  {
+    "id": "energy",
+    "paper": "2310.20304",
+    "source_sha256": "67402c4c88798767477f719624dec63517f1bed7999b0a3fbb903df4ca926444",
+    "kind": "equation",
+    "number": "2.4",
+    "visual_page": 4,
+    "discussion_page": 4,
+    "discussion_cue": "inner product of the state vector",
+    "topic": "kinetic energy of perturbations and its expression as an inner product of the state vector"
+  },
+  {
+    "id": "shock",
+    "paper": "2502.08095",
+    "source_sha256": "c821f3123eac5e70e9b287a74e59b06cfa47c27d93cbad8b7a83e70520dcadee",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 12,
+    "discussion_page": 11,
+    "discussion_cue": "after a shock develops",
+    "topic": "numerical convergence of velocity after shock formation and the order near the shock"
+  },
+  {
+    "id": "metric",
+    "paper": "2502.08095",
+    "source_sha256": "c821f3123eac5e70e9b287a74e59b06cfa47c27d93cbad8b7a83e70520dcadee",
+    "kind": "equation",
+    "number": "1.1",
+    "visual_page": 1,
+    "discussion_page": 1,
+    "discussion_cue": "classify the rate of expansion",
+    "topic": "spacetime metric and the classification of expansion rates"
+  },
+  {
+    "id": "waves",
+    "paper": "2502.08095",
+    "source_sha256": "c821f3123eac5e70e9b287a74e59b06cfa47c27d93cbad8b7a83e70520dcadee",
+    "kind": "equation",
+    "number": "2.1",
+    "visual_page": 4,
+    "discussion_page": 5,
+    "discussion_cue": "three wave equations",
+    "topic": "Einstein field equation and its decomposition into wave equations in Gowdy symmetry"
+  },
+  {
+    "id": "modes",
+    "paper": "2507.10058",
+    "source_sha256": "5bbfa3e3d5801883af3db36fcb3c36e9ad53d4b38c5a8dde2b6338c90ce7fcda",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 4,
+    "discussion_page": 3,
+    "discussion_cue": "quadrupole Mie modes",
+    "topic": "hopping versus stable trapping of particles with different Mie modes"
+  },
+  {
+    "id": "torque",
+    "paper": "2507.10058",
+    "source_sha256": "5bbfa3e3d5801883af3db36fcb3c36e9ad53d4b38c5a8dde2b6338c90ce7fcda",
+    "kind": "equation",
+    "number": "2",
+    "visual_page": 2,
+    "discussion_page": 2,
+    "discussion_cue": "capture the essential physics",
+    "topic": "azimuthal scattering force and how the two force laws explain polarization effects"
+  },
+  {
+    "id": "janus",
+    "paper": "2509.21088",
+    "source_sha256": "d4e6dbf6f2352171d2d0b43ed96cc93650ab308b8a91a1fc78de7534ddd9f44b",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 5,
+    "discussion_page": 6,
+    "discussion_cue": "annular region",
+    "topic": "delocalized optical confinement of colloids and motion in an annular region"
+  },
+  {
+    "id": "motion",
+    "paper": "2509.21088",
+    "source_sha256": "d4e6dbf6f2352171d2d0b43ed96cc93650ab308b8a91a1fc78de7534ddd9f44b",
+    "kind": "equation",
+    "number": "1",
+    "visual_page": 4,
+    "discussion_page": 4,
+    "discussion_cue": "modeled as that of an active Brownian particle",
+    "topic": "active Brownian particle model and the Langevin equations for free motion"
+  }
+]

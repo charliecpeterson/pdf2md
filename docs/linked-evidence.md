@@ -43,9 +43,9 @@ the CUDA queries, compared with 22,013 for lexical ranking. The original
 profile discussion was still displaced. The PDF's glyphs in the equation
 region end with `(2.4)`. The [number extractor](../src/pdf2md/enrich.py)
 accepts integer labels with an optional letter and skipped this one in both
-runs. The next test should cover section numbers and conflicting references
-on new papers, with a check for individual lost discussions. The current
-results leave search defaults unchanged.
+runs at revision `ec831de`. The [follow-up study](reference-validation.md)
+checks section numbers, conflicting references and individual lost
+discussions on new papers.
 
 ## What counts as a hit
 

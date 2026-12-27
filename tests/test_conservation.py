@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from collections import Counter
 
+import pytest
+
 from pdf2md.conservation import (
     annotate_conservation_warnings,
     conservation_review_flags,
@@ -172,7 +174,8 @@ def test_inline_script_tags_are_not_lost_words():
     assert delta["source"] == 7  # the, yield, of, Cu, and, Zn, rose — no `sup`
 
 
-def test_a_recovered_equation_number_is_not_an_invented_value():
+@pytest.mark.parametrize("number", [8, "2.4", "12.34a"])
+def test_a_recovered_equation_number_is_not_an_invented_value(number):
     """emit renders it as `\\tag{N}`, and it is the page's own.
 
     The number is read off the printed equation, which is why it was recovered
@@ -182,17 +185,17 @@ def test_a_recovered_equation_number_is_not_an_invented_value():
     equation = Block(
         "#/e", BlockType.EQUATION, "B = \\lambda / R ^ { * }", 1,
         bbox=BBox(0, 10, 10, 0),
-        extra={"equation_number": 8},
+        extra={"equation_number": number},
     )
     emissions = {
         equation.id: {
             "markdown": "document.md",
-            "text": "$$B = \\lambda / R ^ { * } \\tag{8}$$",
+            "text": f"$$B = \\lambda / R ^ {{ * }} \\tag{{{number}}}$$",
         },
     }
 
     report = representation_accounting(
-        _document([equation]), _Glyphs(_PageChars({0: "B = lambda / R (8)"})), emissions,
+        _document([equation]), _Glyphs(_PageChars({0: f"B = lambda / R ({number})"})), emissions,
     )
 
     assert report["categories"]["unexplained_addition"] == {"words": 0, "numbers": 0}

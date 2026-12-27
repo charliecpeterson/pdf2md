@@ -1,0 +1,84 @@
+{
+  "targets": {
+    "layers": [
+      "passage-be0c9020a4b2d73ff95b",
+      "passage-ee8d999afc7f6080ef7f"
+    ],
+    "spectrum": [
+      "passage-a8ad76c81e67d1133e7f",
+      "passage-baeb48464778c0467911"
+    ],
+    "momentum": [
+      "passage-47cc9760a8a34b64e6b9",
+      "passage-38822be68048c455c563"
+    ],
+    "current": [
+      "passage-2f6c58a25fa2508bf605",
+      "passage-e7eab47f7fa52b929a9d"
+    ],
+    "continuity": [
+      "passage-477a900cf852a9b9ea15",
+      "passage-2dfafa5eb8f93e82e7b6"
+    ],
+    "boundary": [
+      "passage-1d1f3cf19dc74d7677a9",
+      "passage-8b598fe8e61a759d7f5e"
+    ],
+    "growth": [
+      "passage-4a88d1f2c04cbf712192",
+      "passage-0fc85dfb6a4589d9772a"
+    ],
+    "quadratic": [
+      "passage-2bac378659378f7690af",
+      "passage-0384253a0dfc374e340b"
+    ],
+    "energy": [
+      "passage-69b21ed0365335e876c9",
+      "passage-8525baf90b3191a26153"
+    ],
+    "shock": [
+      "passage-8ae4d4276da0e799f021",
+      "passage-cc4ecb06686bb34c605f"
+    ],
+    "metric": [
+      "passage-6b6389f0f268211865b4",
+      "passage-2a2707542e2af2ace361"
+    ],
+    "waves": [
+      "passage-d17decc05939372127af",
+      "passage-a4b19fad97a5b06d17e5"
+    ],
+    "modes": [
+      "passage-91de12300c207899833f",
+      "passage-b812d26f2817521223fe"
+    ],
+    "torque": [
+      "passage-ab1fd2f6180a8cb0e3be",
+      "passage-36151df515169c87fdfd"
+    ],
+    "janus": [
+      "passage-3b446b0d4f782d48b9aa",
+      "passage-f992b6ff9379ba5de73f"
+    ],
+    "motion": [
+      "passage-1e146e84d3f8655226e7",
+      "passage-3535d09ba53c046ff6d3"
+    ]
+  },
+  "passages": {
+    "12530a1c55ed1b8a7580da0ff8e3a4b2e8e5189235903947ca6ee04d4c841450": "4561f1d5d8b2827949d0c2996fee78d3fbc5ee0297b205b3ff870f0884a55790",
+    "ed14e346e8e5d24b2249ba9b34f772412b1406f5ebd0616628dc0fc599826c5f": "03dd4d925ef04bfece597bb0949d6b2f1137307a1e4c0bc21f3cbc62d2da1dee",
+    "67402c4c88798767477f719624dec63517f1bed7999b0a3fbb903df4ca926444": "5f2c150b3cfa57f7bb1aa4864d207b6b0c7050a0d21d0fbdc38af51ec116c0ff",
+    "c821f3123eac5e70e9b287a74e59b06cfa47c27d93cbad8b7a83e70520dcadee": "53326886d2cd67d31c5d730d8a613f2715d0e7de8725b857ee8e9f24cdffc941",
+    "5bbfa3e3d5801883af3db36fcb3c36e9ad53d4b38c5a8dde2b6338c90ce7fcda": "df74a8540501157411e9b1d2d111c00538b4884542449eca6e42582623a2a313",
+    "d4e6dbf6f2352171d2d0b43ed96cc93650ab308b8a91a1fc78de7534ddd9f44b": "5f4e0fe632939f540d0d262f61c50b4aeec87140fb67c3b23fa3a5048df10730"
+  },
+  "links": {
+    "12530a1c55ed1b8a7580da0ff8e3a4b2e8e5189235903947ca6ee04d4c841450": "93ae7708b8d8e26d1e61bd2c2b03e48efcc66d35acca2d4009ea6eb2c8b71502",
+    "ed14e346e8e5d24b2249ba9b34f772412b1406f5ebd0616628dc0fc599826c5f": "93173c2efb2d1d862b092d12c10b763a651238413cabd63f0751bfc02497b408",
+    "67402c4c88798767477f719624dec63517f1bed7999b0a3fbb903df4ca926444": "5f74be1df0ec5efa2fcf3c6d161cd7ef6e5708f0abe046a62c7c2a6b622e66a8",
+    "c821f3123eac5e70e9b287a74e59b06cfa47c27d93cbad8b7a83e70520dcadee": "46b70b6437dcb05260579b0a0c36fdfc4647c564683374bf2a8c6a50535b4575",
+    "5bbfa3e3d5801883af3db36fcb3c36e9ad53d4b38c5a8dde2b6338c90ce7fcda": "745914d0f8668c69811737e238971f69a3998b81bc8a8996ead61da8965dbf9e",
+    "d4e6dbf6f2352171d2d0b43ed96cc93650ab308b8a91a1fc78de7534ddd9f44b": "2e28d46a9624905937276fdff88353e74905d07c8b9e4b2e5aa9e8be6723a0b4"
+  }
+}

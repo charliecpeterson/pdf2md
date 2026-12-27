@@ -1,0 +1,305 @@
+{
+  "baseline": "45afeced58f4a3af9944b44ead863f8819c91510",
+  "questions_sha256": "fc7312fdc4e95f35bc55273698c76b565487f523b6db42365dece8f92d04ee4d",
+  "input_sha256": {
+    "tests/reference_validation_targets.json": "af084cf1a317ebe8f12d54f977681c6a802897cf02613d07b3ee6e7b9cad94ad",
+    "src/pdf2md/enrich.py": "3479161b0a37533e346e3226a790bc66b1d304b957a6dd93d13295907360585a",
+    "scripts/probe_linked_evidence.py": "8e2cfb657130ad766f0e124ff27518b79ac6b0820daddbff091b53c8440c71fa",
+    "scripts/probe_reference_validation.py": "9eb9e64d57c61699b43de201de2e442e84126900e596b616606ebab2ff11a0b4"
+  },
+  "raw_sha256": "05021a097d62983b96dcd5639c8172b4c840b3c9086394d1632c136113cfc78b",
+  "decision_rule": "Require >=4 more pairs vs lexical, >=2 vs previous Preserve, no lost lexical discussion or complete pair, no redirection of unresolved numbers and no new false dotted tags against Poppler before considering integration. Assess previous Preserve separately against lexical with same +4 and no individual losses.",
+  "papers": {
+    "2211.03238": {
+      "recovered": 7,
+      "confirmed": 7,
+      "pairs": {
+        "lexical": 2,
+        "preserve": 2,
+        "recovered": 2,
+        "protected": 2
+      }
+    },
+    "2305.11983": {
+      "recovered": 33,
+      "confirmed": 33,
+      "pairs": {
+        "lexical": 2,
+        "preserve": 2,
+        "recovered": 3,
+        "protected": 3
+      }
+    },
+    "2310.20304": {
+      "recovered": 54,
+      "confirmed": 54,
+      "pairs": {
+        "lexical": 3,
+        "preserve": 4,
+        "recovered": 5,
+        "protected": 5
+      }
+    },
+    "2502.08095": {
+      "recovered": 54,
+      "confirmed": 54,
+      "pairs": {
+        "lexical": 0,
+        "preserve": 2,
+        "recovered": 2,
+        "protected": 0
+      }
+    },
+    "2507.10058": {
+      "recovered": 0,
+      "confirmed": 0,
+      "pairs": {
+        "lexical": 0,
+        "preserve": 2,
+        "recovered": 2,
+        "protected": 0
+      }
+    },
+    "2509.21088": {
+      "recovered": 0,
+      "confirmed": 0,
+      "pairs": {
+        "lexical": 3,
+        "preserve": 4,
+        "recovered": 4,
+        "protected": 3
+      }
+    }
+  },
+  "queries": 32,
+  "results": {
+    "all": {
+      "lexical": {
+        "visual": 12,
+        "discussion": 22,
+        "both": 10,
+        "lexical": 19845
+      },
+      "preserve": {
+        "visual": 18,
+        "discussion": 24,
+        "both": 16,
+        "lexical": 19024
+      },
+      "recovered": {
+        "visual": 21,
+        "discussion": 25,
+        "both": 18,
+        "lexical": 19184
+      },
+      "protected": {
+        "visual": 15,
+        "discussion": 24,
+        "both": 13,
+        "lexical": 18873
+      }
+    },
+    "named": {
+      "lexical": {
+        "visual": 6,
+        "discussion": 11,
+        "both": 6,
+        "lexical": 10522
+      },
+      "preserve": {
+        "visual": 9,
+        "discussion": 12,
+        "both": 8,
+        "lexical": 9529
+      },
+      "recovered": {
+        "visual": 12,
+        "discussion": 13,
+        "both": 10,
+        "lexical": 9502
+      },
+      "protected": {
+        "visual": 9,
+        "discussion": 12,
+        "both": 8,
+        "lexical": 9843
+      }
+    },
+    "topic": {
+      "lexical": {
+        "visual": 6,
+        "discussion": 11,
+        "both": 4,
+        "lexical": 9323
+      },
+      "preserve": {
+        "visual": 9,
+        "discussion": 12,
+        "both": 8,
+        "lexical": 9495
+      },
+      "recovered": {
+        "visual": 9,
+        "discussion": 12,
+        "both": 8,
+        "lexical": 9682
+      },
+      "protected": {
+        "visual": 6,
+        "discussion": 12,
+        "both": 5,
+        "lexical": 9030
+      }
+    },
+    "figure": {
+      "lexical": {
+        "visual": 6,
+        "discussion": 14,
+        "both": 6,
+        "lexical": 10660
+      },
+      "preserve": {
+        "visual": 12,
+        "discussion": 14,
+        "both": 12,
+        "lexical": 11022
+      },
+      "recovered": {
+        "visual": 12,
+        "discussion": 14,
+        "both": 12,
+        "lexical": 11022
+      },
+      "protected": {
+        "visual": 7,
+        "discussion": 14,
+        "both": 7,
+        "lexical": 10305
+      }
+    },
+    "equation": {
+      "lexical": {
+        "visual": 6,
+        "discussion": 8,
+        "both": 4,
+        "lexical": 9185
+      },
+      "preserve": {
+        "visual": 6,
+        "discussion": 10,
+        "both": 4,
+        "lexical": 8002
+      },
+      "recovered": {
+        "visual": 9,
+        "discussion": 11,
+        "both": 6,
+        "lexical": 8162
+      },
+      "protected": {
+        "visual": 8,
+        "discussion": 10,
+        "both": 6,
+        "lexical": 8568
+      }
+    },
+    "dotted": {
+      "lexical": {
+        "visual": 3,
+        "discussion": 6,
+        "both": 2,
+        "lexical": 6877
+      },
+      "preserve": {
+        "visual": 4,
+        "discussion": 8,
+        "both": 2,
+        "lexical": 5661
+      },
+      "recovered": {
+        "visual": 7,
+        "discussion": 9,
+        "both": 4,
+        "lexical": 5821
+      },
+      "protected": {
+        "visual": 6,
+        "discussion": 8,
+        "both": 4,
+        "lexical": 6223
+      }
+    }
+  },
+  "versus_lexical": {
+    "preserve": {
+      "discussion_wins": [
+        "waves named",
+        "waves topic"
+      ],
+      "discussion_losses": [],
+      "both_wins": [
+        "growth topic",
+        "shock named",
+        "shock topic",
+        "modes named",
+        "modes topic",
+        "janus topic"
+      ],
+      "both_losses": []
+    },
+    "recovered": {
+      "discussion_wins": [
+        "continuity named",
+        "waves named",
+        "waves topic"
+      ],
+      "discussion_losses": [],
+      "both_wins": [
+        "continuity named",
+        "growth topic",
+        "quadratic named",
+        "shock named",
+        "shock topic",
+        "modes named",
+        "modes topic",
+        "janus topic"
+      ],
+      "both_losses": []
+    },
+    "protected": {
+      "discussion_wins": [
+        "continuity named",
+        "waves topic"
+      ],
+      "discussion_losses": [],
+      "both_wins": [
+        "continuity named",
+        "growth topic",
+        "quadratic named"
+      ],
+      "both_losses": []
+    }
+  },
+  "unknown_controls_declined": 16,
+  "unknown_controls": 16,
+  "decisions": {
+    "unresolved": 5,
+    "full": 9,
+    "named": 8,
+    "topic": 10
+  },
+  "unresolved": [
+    "layers",
+    "momentum",
+    "waves",
+    "torque",
+    "motion"
+  ],
+  "protected_losses_vs_recovered": [
+    "shock named",
+    "shock topic",
+    "modes named",
+    "modes topic",
+    "janus topic"
+  ]
+}

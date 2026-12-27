@@ -231,6 +231,10 @@ out/<source-name>-<doc_id[:8]>/
   Suspect extractions, illegible prose, and missing representations appear first.
   Intentional image-backed equations from `--no-formula` remain searchable without
   making the whole document appear defective.
+- A recovered equation number is stored as `extra.equation_number` on the
+  block in `provenance.json` and emitted as a LaTeX `\tag` when rendering a
+  formula. A dotted label such as `(2.4)` must be separate from the formula
+  on the printed page. See the [section label checks](reference-validation.md).
 - Accepted chart values and plotting code live in `data/` and `code/`. Markdown
   links to both while keeping the source figure beside them.
 - Figure cleanup can join explicitly captioned multipanel and continued figures, and
