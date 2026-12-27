@@ -1,0 +1,347 @@
+{
+  "revision": "fb19634",
+  "sha256": {
+    "tests/caption_retrieval_questions.json": "5c868a1d46af4b16bdba83bc120cba96791a347383353d6743c70fac1117c70a",
+    "tests/caption_retrieval_targets.json": "60bd2dc0d6ed014ba3237446d7ef6c297ae380515cd2be98713fc7b1ef599c38",
+    "scripts/probe_caption_retrieval.py": "9bf7286b34cf7c21f98e5212d35683b2560d52d5d7114468d413de7b04e4d327"
+  },
+  "raw_results_sha256": "7af0c359e379b9542bfb7d20b96de6683ce046f3233967dfbaa16e152735a61f",
+  "thresholds": {
+    "minimum_joint_gain_vs_lexical": 4,
+    "minimum_joint_gain_vs_preserve": 0,
+    "maximum_lost_discussions": 0,
+    "maximum_lost_pairs": 0,
+    "forced_promotions": 0
+  },
+  "retrieval": {
+    "all": {
+      "n": 32,
+      "lexical": {
+        "both": 19,
+        "discussion": 26,
+        "visual": 25,
+        "lexical": 23257
+      },
+      "preserve": {
+        "both": 25,
+        "discussion": 27,
+        "visual": 29,
+        "lexical": 21700
+      },
+      "protected": {
+        "both": 21,
+        "discussion": 28,
+        "visual": 25,
+        "lexical": 22788
+      },
+      "reserved": {
+        "both": 24,
+        "discussion": 27,
+        "visual": 28,
+        "lexical": 22528
+      }
+    },
+    "named": {
+      "n": 16,
+      "lexical": {
+        "both": 10,
+        "discussion": 13,
+        "visual": 13,
+        "lexical": 11525
+      },
+      "preserve": {
+        "both": 13,
+        "discussion": 14,
+        "visual": 15,
+        "lexical": 10500
+      },
+      "protected": {
+        "both": 11,
+        "discussion": 14,
+        "visual": 13,
+        "lexical": 11385
+      },
+      "reserved": {
+        "both": 12,
+        "discussion": 14,
+        "visual": 14,
+        "lexical": 11328
+      }
+    },
+    "topic": {
+      "n": 16,
+      "lexical": {
+        "both": 9,
+        "discussion": 13,
+        "visual": 12,
+        "lexical": 11732
+      },
+      "preserve": {
+        "both": 12,
+        "discussion": 13,
+        "visual": 14,
+        "lexical": 11200
+      },
+      "protected": {
+        "both": 10,
+        "discussion": 14,
+        "visual": 12,
+        "lexical": 11403
+      },
+      "reserved": {
+        "both": 12,
+        "discussion": 13,
+        "visual": 14,
+        "lexical": 11200
+      }
+    },
+    "figure": {
+      "n": 20,
+      "lexical": {
+        "both": 13,
+        "discussion": 16,
+        "visual": 17,
+        "lexical": 15208
+      },
+      "preserve": {
+        "both": 18,
+        "discussion": 18,
+        "visual": 20,
+        "lexical": 14982
+      },
+      "protected": {
+        "both": 15,
+        "discussion": 18,
+        "visual": 17,
+        "lexical": 14927
+      },
+      "reserved": {
+        "both": 18,
+        "discussion": 18,
+        "visual": 20,
+        "lexical": 14982
+      }
+    },
+    "equation": {
+      "n": 12,
+      "lexical": {
+        "both": 6,
+        "discussion": 10,
+        "visual": 8,
+        "lexical": 8049
+      },
+      "preserve": {
+        "both": 7,
+        "discussion": 9,
+        "visual": 9,
+        "lexical": 6718
+      },
+      "protected": {
+        "both": 6,
+        "discussion": 10,
+        "visual": 8,
+        "lexical": 7861
+      },
+      "reserved": {
+        "both": 6,
+        "discussion": 9,
+        "visual": 8,
+        "lexical": 7546
+      }
+    }
+  },
+  "reserved_vs_lexical": {
+    "both": {
+      "gained": [
+        "split/topic",
+        "bearing/named",
+        "bearing/topic",
+        "setup/named",
+        "setup/topic"
+      ],
+      "lost": []
+    },
+    "visual": {
+      "gained": [
+        "split/topic",
+        "bearing/named",
+        "bearing/topic"
+      ],
+      "lost": []
+    },
+    "discussion": {
+      "gained": [
+        "setup/named",
+        "setup/topic"
+      ],
+      "lost": [
+        "mott/topic"
+      ]
+    }
+  },
+  "unresolved": [
+    "mott/named",
+    "plasmon/named",
+    "velocity/named",
+    "fit/named",
+    "pressure/named"
+  ],
+  "controls": {
+    "n": 18,
+    "unchanged": 18
+  },
+  "per_paper": {
+    "1103.4270": {
+      "queries": 6,
+      "both": {
+        "lexical": 3,
+        "preserve": 5,
+        "protected": 3,
+        "reserved": 4
+      },
+      "masked": {
+        "total": 5,
+        "restored": 0,
+        "declined": 5,
+        "wrong": 0
+      }
+    },
+    "1404.2763": {
+      "queries": 6,
+      "both": {
+        "lexical": 4,
+        "preserve": 4,
+        "protected": 4,
+        "reserved": 4
+      },
+      "masked": {
+        "total": 4,
+        "restored": 0,
+        "declined": 4,
+        "wrong": 0
+      }
+    },
+    "1812.09839": {
+      "queries": 6,
+      "both": {
+        "lexical": 4,
+        "preserve": 4,
+        "protected": 4,
+        "reserved": 4
+      },
+      "masked": {
+        "total": 6,
+        "restored": 6,
+        "declined": 0,
+        "wrong": 0
+      }
+    },
+    "2202.05407": {
+      "queries": 6,
+      "both": {
+        "lexical": 4,
+        "preserve": 6,
+        "protected": 4,
+        "reserved": 6
+      },
+      "masked": {
+        "total": 7,
+        "restored": 7,
+        "declined": 0,
+        "wrong": 0
+      }
+    },
+    "2212.07334": {
+      "queries": 2,
+      "both": {
+        "lexical": 0,
+        "preserve": 0,
+        "protected": 0,
+        "reserved": 0
+      },
+      "masked": {
+        "total": 0,
+        "restored": 0,
+        "declined": 0,
+        "wrong": 0
+      }
+    },
+    "2306.10688": {
+      "queries": 6,
+      "both": {
+        "lexical": 4,
+        "preserve": 6,
+        "protected": 6,
+        "reserved": 6
+      },
+      "masked": {
+        "total": 12,
+        "restored": 12,
+        "declined": 0,
+        "wrong": 0
+      }
+    }
+  },
+  "replay": {
+    "dev": {
+      "papers": 6,
+      "blocks": 1609,
+      "pages": 131,
+      "figures": 67,
+      "dropped": 0,
+      "unchanged_flags": 6,
+      "unchanged_passage_files": 4,
+      "attached": {
+        "2211.03238": [
+          {
+            "caption": "#/texts/146",
+            "figure": "#/pictures/0",
+            "page": 3
+          },
+          {
+            "caption": "#/texts/450",
+            "figure": "#/pictures/3",
+            "page": 9
+          }
+        ],
+        "2502.08095": [
+          {
+            "caption": "#/texts/51",
+            "figure": "#/pictures/0",
+            "page": 3
+          },
+          {
+            "caption": "#/texts/395",
+            "figure": "#/pictures/2",
+            "page": 12
+          },
+          {
+            "caption": "#/texts/560",
+            "figure": "#/pictures/5",
+            "page": 15
+          }
+        ]
+      }
+    },
+    "fresh": {
+      "papers": 6,
+      "blocks": 717,
+      "pages": 66,
+      "figures": 34,
+      "dropped": 0,
+      "unchanged_flags": 6,
+      "unchanged_passage_files": 6,
+      "attached": {}
+    }
+  },
+  "layers": {
+    "original": {
+      "named": false,
+      "topic": false
+    },
+    "replay": {
+      "named": true,
+      "topic": true
+    }
+  }
+}

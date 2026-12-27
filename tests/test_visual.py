@@ -2,8 +2,16 @@
 
 from __future__ import annotations
 
-from pdf2md.schema import BBox, Block, BlockType, FigureLabels, FigureRef
-from pdf2md.visual import associate_figure_captions, clean_figure_structure
+from dataclasses import replace
+
+import pytest
+
+from pdf2md.schema import BBox, Block, BlockType, FigureLabels, FigureRef, SourceSpan
+from pdf2md.visual import (
+    associate_figure_captions,
+    clean_figure_structure,
+    recover_detached_captions,
+)
 
 
 def _figure(identifier: str, bbox: BBox, **kwargs) -> FigureRef:
@@ -41,6 +49,65 @@ def test_figure_owns_caption_block_with_the_same_source_bbox():
     assert figure.caption == "FIG. 1. Caption with E<sub>corr</sub> markup."
     assert caption.extra["figure_caption_of"] == "figure"
     assert "figure_caption_of" not in unrelated.extra
+
+
+def test_detached_caption_joins_only_once_even_with_axis_tick_at_edge():
+    figure = _figure("f", BBox(50, 400, 300, 110), asset_path="assets/f.png")
+    caption = Block("c", BlockType.CAPTION, " FIG. 2.1: E<sub>corr</sub>. ", 1,
+                    BBox(60, 95, 290, 70))
+    tick = Block("t", BlockType.PARAGRAPH, "0.5", 1, BBox(75, 118, 90, 106))
+    blocks = [caption, tick, _block("f", figure.bbox)]
+    assert recover_detached_captions(blocks, [figure]) == 1
+    assert figure.caption == "FIG. 2.1: E<sub>corr</sub>."
+    assert figure.caption_bbox == caption.bbox
+    assert caption.extra == {"figure_caption_of": "f", "figure_caption_method": "geometry"}
+    assert recover_detached_captions(blocks, [figure]) == 0
+
+
+@pytest.mark.parametrize("changes", [
+    {"page": 2},
+    {"source_spans": [SourceSpan(1, None), SourceSpan(2, None)]},
+    {"bbox": BBox(150, 95, 400, 70)},  # off center
+    {"bbox": BBox(50, 89, 300, 70)},  # too far below
+    {"bbox": BBox(50, 425, 300, 410)},  # above
+    {"text": "Table 3. Data."},
+    {"type": BlockType.PARAGRAPH},
+    {"extra": {"figure_caption_of": "other"}},
+])
+def test_uncertain_detached_caption_remains_separate(changes):
+    figure = _figure("f", BBox(50, 400, 300, 110), asset_path="assets/f.png")
+    caption = Block("c", BlockType.CAPTION, "Figure 3. Energy.", 1, BBox(50, 95, 300, 70))
+    candidate = replace(caption, **changes)
+    assert recover_detached_captions([candidate, _block("f", figure.bbox)], [figure]) == 0
+    assert (figure.caption, figure.caption_bbox) == (None, None)
+    assert candidate.extra.get("figure_caption_of") != "f"
+
+
+def test_caption_needs_a_rendered_figure_without_an_existing_caption():
+    figure = _figure("f", BBox(50, 400, 300, 110), asset_path="assets/f.png")
+    caption = Block("c", BlockType.CAPTION, "Figure 3. Energy.", 1, BBox(50, 95, 300, 70))
+    assert recover_detached_captions([caption], [figure]) == 0
+    for candidate in (replace(figure, asset_path=""), replace(figure, caption="Figure 2. Other."),
+                      replace(figure, caption_bbox=BBox(50, 420, 300, 410))):
+        before = replace(candidate)
+        assert recover_detached_captions([caption, _block("f", figure.bbox)], [candidate]) == 0
+        assert candidate == before
+        assert caption.extra == {}
+
+
+def test_competing_regions_prevent_caption_recovery():
+    figure = _figure("f", BBox(50, 400, 300, 110), asset_path="assets/f.png")
+    caption = Block("c", BlockType.CAPTION, "Figure 3. Energy.", 1, BBox(50, 95, 300, 70))
+    blocks = [caption, _block("f", figure.bbox)]
+    panel = _figure("other", BBox(290, 400, 400, 111))
+    assert recover_detached_captions(blocks, [figure, panel]) == 0
+    for other in (
+        Block("p", BlockType.PARAGRAPH, "Other.", 1, BBox(55, 107, 200, 97)),
+        Block("d", BlockType.CAPTION, "Fig. 3: Other.", 1, BBox(1, 45, 90, 10)),
+        Block("d", BlockType.CAPTION, "Fig. 4: Other.", 1, caption.bbox),
+    ):
+        assert recover_detached_captions([*blocks, other], [figure]) == 0
+        assert caption.extra == other.extra == {}
 
 
 def test_clean_figure_structure_removes_labelled_journal_furniture():

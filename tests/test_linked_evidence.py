@@ -129,3 +129,47 @@ def test_protected_selection_respects_unknown_or_conflicting_references():
         assert protected(query, arms, labels) == (arms["lexical"], "unresolved")
     arms["lexical"] = [a, b, c]
     assert protected("equation 2.1", arms, labels) == ([a, b, c], "full")
+
+
+def test_reserved_slot_displaces_prose_only_for_resolved_named_queries():
+    from probe_caption_retrieval import trial
+    from probe_linked_evidence import index_links
+
+    doc = dict(figures=[dict(caption="Figure 1. Trap", block_id="f")], blocks=[])
+    passages = [passage(str(i), "optical trap charge") for i in range(3)]
+    passages += [passage("p", "Setup in Fig. 1."), passage("f", "diagram", "figure")]
+    links = index_links(doc, passages)
+    targets = ["f", "p"]
+    query = "Find figure 1 for optical trap charge"
+    result = trial(query, passages, links, targets)
+    assert result["status"] == "full"
+    assert result["protected"]["ids"] == ["0", "1", "2"]
+    assert result["reserved"]["ids"] == ["f", "0", "p"]
+    assert result["reserved"]["both"]
+    for label in ("4", "1 and figure 2"):
+        result = trial(query.replace("1", label), passages, links, targets)
+        assert result["status"] == "unresolved"
+        assert result["reserved"] == result["lexical"]
+
+
+def test_masked_caption_recovery_does_not_reuse_or_mutate_original_links():
+    from copy import deepcopy
+    from dataclasses import asdict
+
+    from probe_caption_retrieval import masked_captions
+
+    from pdf2md.schema import BBox, Block, BlockType, FigureRef
+
+    image = BBox(10, 200, 180, 100)
+    near = BBox(10, 90, 180, 70)
+    far = BBox(10, 60, 180, 30)
+    for box, expected in [(near, "f"), (far, None)]:
+        caption = Block("c", BlockType.CAPTION, "Figure 3. Energy.", 1, box,
+                        extra={"figure_caption_of": "f"})
+        figure = FigureRef("f", 1, image, caption.text, box, asset_path="assets/f.png")
+        doc = dict(figures=[asdict(figure)], blocks=[
+            asdict(Block("f", BlockType.FIGURE, "", 1, image)), asdict(caption),
+        ])
+        original = deepcopy(doc)
+        assert masked_captions(doc) == [dict(id="c", page=1, expected="f", assigned=expected)]
+        assert doc == original

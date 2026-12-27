@@ -72,6 +72,7 @@ from pdf2md.visual import (
     _svg_figures,
     associate_figure_captions,
     clean_figure_structure,
+    recover_detached_captions,
 )
 
 log = get_logger("pipeline")
@@ -529,6 +530,8 @@ def _render_assets(run: _Run) -> None:
     if crop_count:
         run.progress.stage("rendering %d source crops", crop_count)
     _render_crops(pdf_path, result.figures, crop_blocks, run.assets, config)
+    # Ownership suppresses the standalone caption. Wait for a successful crop.
+    recovered = recover_detached_captions(result.blocks, result.figures)
     _attach_table_crops(result.blocks, result.tables, authoritative_tables)
     audit_scanned_tables(result.tables, vdir)
     audit_running_text_rows(result.tables)
@@ -561,6 +564,7 @@ def _render_assets(run: _Run) -> None:
     run.metrics.finish(
         "render",
         crops_requested=crop_count,
+        detached_captions_recovered=recovered,
         page_images=len(run.page_rasters),
         figure_svg_enabled=config.figure_svg,
         figure_ocr_enabled=config.ocr_figures,

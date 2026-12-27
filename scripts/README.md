@@ -94,6 +94,9 @@ whose derivation has been deleted is worse than no number.
 - `probe_reference_validation.py` replays the ranking on fresh papers,
   checks new dotted numbers with Poppler and measures lost discussion hits.
   [Inputs and results](../docs/reference-validation.md)
+- `probe_caption_retrieval.py` masks caption links to check recovery and
+  scores the unmasked passages with a reserved slot for a figure or equation.
+  [Inputs and results](../docs/caption-retrieval.md)
 - `probe_book_warnings.py` replays saved audit markers through the Markdown
   emitter and checks their target spans.
 - `probe_mineru4.py` checks synthetic native output and scores the controlled

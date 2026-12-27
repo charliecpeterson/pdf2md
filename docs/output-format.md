@@ -241,6 +241,12 @@ out/<source-name>-<doc_id[:8]>/
   can expand a single graphical-abstract image to include tightly adjacent visual
   text/equation components. These rules require layout evidence and preserve the
   component text blocks for search and provenance.
+- A numbered caption directly below one rendered figure can join it when
+  the parser left the two separate. The caption block in `provenance.json`
+  retains its source box, with `extra.figure_caption_of` naming the figure
+  and `extra.figure_caption_method` set to `geometry` for this fallback.
+  The caption appears once under the image and travels with the figure
+  passage. See [caption checks and limits](caption-retrieval.md).
 - Scanned tables keep the crop as the authoritative record. Their structured OCR
   remains searchable as explicitly labelled Markdown, CSV, and JSON candidates.
   Repeated side-by-side panels, unequal-width radial panels, vertical Table I records,

@@ -7,6 +7,7 @@ stage isolates failures per figure and leaves the crop as the audit record.
 from __future__ import annotations
 
 import re
+from collections import Counter, defaultdict
 from dataclasses import replace
 from pathlib import Path
 
@@ -21,6 +22,7 @@ from pdf2md.schema import BBox, Block, BlockType, FigureRef
 log = get_logger("visual")
 
 _MULTIPANEL_CAPTION = re.compile(r"\b(?:left|right|top|bottom|panels?)\b", re.I)
+_NUMBERED_CAPTION = re.compile(r"^\s*fig(?:ure)?\.?\s*(\d+(?:\.\d+)*)[.:]\s+\S", re.I)
 _CONTINUED_FIGURE_CAPTION = re.compile(
     r"\bfig(?:ure)?\.?\s*\d+.*\b(?:contd|continued)\.?\b", re.I
 )
@@ -389,8 +391,69 @@ def associate_figure_captions(blocks: list[Block], figures: list[FigureRef]) -> 
     return associated
 
 
+def recover_detached_captions(blocks: list[Block], figures: list[FigureRef]) -> int:
+    """Attach a numbered caption immediately below a single rendered figure."""
+    pages = defaultdict(list)
+    for block in blocks:
+        if block.bbox is not None:
+            pages[block.page].append(block)
+    pictures = defaultdict(list)
+    for figure in figures:
+        if figure.bbox is not None:
+            pictures[figure.page].append(figure)
 
+    proposals = defaultdict(list)
+    for page, group in pictures.items():
+        labels = Counter(
+            m[1] for b in pages[page]
+            if b.type is BlockType.CAPTION and (m := _NUMBERED_CAPTION.match(b.text))
+        )
+        known = {m[1] for f in group if (m := _NUMBERED_CAPTION.match(f.caption or ""))}
+        for block in pages[page]:
+            if (block.type is not BlockType.CAPTION or block.extra.get("figure_caption_of")
+                    or len(block.source_regions()) != 1):
+                continue
+            label = _NUMBERED_CAPTION.match(block.text)
+            if not label or label[1] in known or labels[label[1]] != 1:
+                continue
+            left, _, right, top = _bounds(block.bbox)
+            # The five detached captions in the development set sit 9–18 pt
+            # below the image. Count competing panels before testing centering.
+            above = []
+            for figure in group:
+                x0, bottom, x1, _ = _bounds(figure.bbox)
+                if 0 <= bottom - top <= 20 and min(x1, right) > max(x0, left):
+                    above.append(figure)
+            if len(above) == 1:
+                proposals[above[0].block_id].append(block)
 
+    recovered = 0
+    for figure in figures:
+        matches = proposals.get(figure.block_id, ())
+        if (len(matches) != 1 or figure.caption or figure.caption_bbox is not None
+                or not figure.asset_path):
+            continue
+        caption, = matches
+        left, _, right, top = _bounds(caption.bbox)
+        x0, bottom, x1, _ = _bounds(figure.bbox)
+        if abs((x0 + x1 - left - right) / 2) > 0.1 * min(x1 - x0, right - left):
+            continue
+        if not any(b.id == figure.block_id and b.type is BlockType.FIGURE
+                   for b in pages[figure.page]):
+            continue
+        # A clipped axis tick may straddle the crop edge. Check the center
+        # of the intervening block so that tick can stay with its figure.
+        if any(
+            top < (b.bbox.y0 + b.bbox.y1) / 2 < bottom
+            and left < (b.bbox.x0 + b.bbox.x1) / 2 < right
+            for b in pages[figure.page]
+        ):
+            continue
+        figure.caption = caption.text.strip()
+        figure.caption_bbox = caption.bbox
+        caption.extra.update(figure_caption_of=figure.block_id, figure_caption_method="geometry")
+        recovered += 1
+    return recovered
 
 
 def _promote_figure_captions(figures) -> None:

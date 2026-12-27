@@ -1,0 +1,178 @@
+[
+  {
+    "id": "bilayer",
+    "paper": "1103.4270",
+    "source_sha256": "1613a99b808f3424815a394daeaabfbfd9cde394a31493be14dedf8835f8686d",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 4,
+    "discussion_page": 3,
+    "discussion_cue": "transverse thermoelectric",
+    "topic": "thermoelectric conductivities and the behavior of the transverse component"
+  },
+  {
+    "id": "split",
+    "paper": "1103.4270",
+    "source_sha256": "1613a99b808f3424815a394daeaabfbfd9cde394a31493be14dedf8835f8686d",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 4,
+    "discussion_page": 5,
+    "discussion_cue": "center of each split",
+    "topic": "split Landau levels and the comparison to the semiclassical Mott prediction"
+  },
+  {
+    "id": "mott",
+    "paper": "1103.4270",
+    "source_sha256": "1613a99b808f3424815a394daeaabfbfd9cde394a31493be14dedf8835f8686d",
+    "kind": "equation",
+    "number": "3",
+    "visual_page": 3,
+    "discussion_page": 4,
+    "discussion_cue": "low-temperature approximation",
+    "topic": "Mott relation and the low temperature approximation for thermoelectric conductivities"
+  },
+  {
+    "id": "transport",
+    "paper": "1404.2763",
+    "source_sha256": "aa8ebf2304f4d453111b3f31d74da05b5facd6858922772b5b6992316eebba1b",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 2,
+    "discussion_page": 1,
+    "discussion_cue": "transport experiment",
+    "topic": "time resolved experiment on epitaxial graphene and current at the detection gate"
+  },
+  {
+    "id": "lower",
+    "paper": "1404.2763",
+    "source_sha256": "aa8ebf2304f4d453111b3f31d74da05b5facd6858922772b5b6992316eebba1b",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 2,
+    "discussion_page": 2,
+    "discussion_cue": "above the solid line",
+    "topic": "lower bound on group velocity and where the actual velocity lies relative to the solid line"
+  },
+  {
+    "id": "plasmon",
+    "paper": "1404.2763",
+    "source_sha256": "aa8ebf2304f4d453111b3f31d74da05b5facd6858922772b5b6992316eebba1b",
+    "kind": "equation",
+    "number": "1",
+    "visual_page": 1,
+    "discussion_page": 1,
+    "discussion_cue": "exists only when",
+    "topic": "dielectric condition for plasmons and the constraint on the real part of the polarization"
+  },
+  {
+    "id": "threshold",
+    "paper": "1812.09839",
+    "source_sha256": "87d2c6acd407f1071243556cf05adfda237bb18e1aa33f7994bc21c20aa4bce0",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 2,
+    "discussion_page": 2,
+    "discussion_cue": "experimentally obtained graphene",
+    "topic": "laser power threshold and its dependence on graphene thickness"
+  },
+  {
+    "id": "raman",
+    "paper": "1812.09839",
+    "source_sha256": "87d2c6acd407f1071243556cf05adfda237bb18e1aa33f7994bc21c20aa4bce0",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 2,
+    "discussion_page": 2,
+    "discussion_cue": "Raman spectrum for",
+    "topic": "Raman spectrum and how single layer graphene was identified"
+  },
+  {
+    "id": "velocity",
+    "paper": "1812.09839",
+    "source_sha256": "87d2c6acd407f1071243556cf05adfda237bb18e1aa33f7994bc21c20aa4bce0",
+    "kind": "equation",
+    "number": "1",
+    "visual_page": 2,
+    "discussion_page": 2,
+    "discussion_cue": "estimate the velocity",
+    "topic": "laser induced surface velocity and its numerical estimate under irradiation"
+  },
+  {
+    "id": "shaker",
+    "paper": "2202.05407",
+    "source_sha256": "fb1a8a4dc499ceb26c85ac892fd2dc037183fe66a293ce2cf8235c4ef4677085",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 4,
+    "discussion_page": 4,
+    "discussion_cue": "accelerometer mount",
+    "topic": "mechanical resonances of the unstabilised shaker and the measured horizontal to vertical acceleration ratio"
+  },
+  {
+    "id": "bearing",
+    "paper": "2202.05407",
+    "source_sha256": "fb1a8a4dc499ceb26c85ac892fd2dc037183fe66a293ce2cf8235c4ef4677085",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 4,
+    "discussion_page": 4,
+    "discussion_cue": "full payload mass",
+    "topic": "air bearing stabilised shaker and the baseline measurement at full payload"
+  },
+  {
+    "id": "fit",
+    "paper": "2202.05407",
+    "source_sha256": "fb1a8a4dc499ceb26c85ac892fd2dc037183fe66a293ce2cf8235c4ef4677085",
+    "kind": "equation",
+    "number": "1",
+    "visual_page": 4,
+    "discussion_page": 4,
+    "discussion_cue": "are fit parameters",
+    "topic": "resonance line shape and the two fit parameters"
+  },
+  {
+    "id": "pressure",
+    "paper": "2212.07334",
+    "source_sha256": "1d1f5a0a6f66a113db69eb31b903dd9a922f62eb4a14f864787d3dc3f71ebd1c",
+    "kind": "equation",
+    "number": "1",
+    "visual_page": 5,
+    "discussion_page": 5,
+    "discussion_cue": "overpressure-induced potential energy",
+    "topic": "vapor bubble expansion and the conversion of potential energy into droplet kinetic energy"
+  },
+  {
+    "id": "setup",
+    "paper": "2306.10688",
+    "source_sha256": "73e0e8f842911955cc086389ca76222d1f0417f131a19e1ea5a00978525d265f",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 4,
+    "discussion_page": 4,
+    "discussion_cue": "experimental setup is shown",
+    "topic": "vibrating substrate and the experimental setup for droplet impact"
+  },
+  {
+    "id": "air",
+    "paper": "2306.10688",
+    "source_sha256": "73e0e8f842911955cc086389ca76222d1f0417f131a19e1ea5a00978525d265f",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 6,
+    "discussion_page": 5,
+    "discussion_cue": "entrapment of air",
+    "topic": "impact snapshots and the entrapment of air between the drop and the surface"
+  },
+  {
+    "id": "weber",
+    "paper": "2306.10688",
+    "source_sha256": "73e0e8f842911955cc086389ca76222d1f0417f131a19e1ea5a00978525d265f",
+    "kind": "equation",
+    "number": "1.1",
+    "visual_page": 2,
+    "discussion_page": 4,
+    "discussion_cue": "defined in Eq. 1.1",
+    "topic": "dimensionless groups and the ranges of Reynolds and Weber numbers in the experiments"
+  }
+]

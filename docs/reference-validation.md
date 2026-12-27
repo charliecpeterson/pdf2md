@@ -74,11 +74,11 @@ In another, the model had included a spaced parenthesized number inside its
 LaTeX, so adding a second one would duplicate it. Conflicting tag behavior
 was also tested with synthetic fixtures.
 
-The next comparison should reserve a slot for a uniquely resolved visual
-and retain the strongest paragraph when the other two results compete.
-Test that combination with separate captions and unknown references before
-adding a search option. These results measure retrieval within individual
-papers. They give no estimate of downstream answer accuracy.
+The [follow-up comparison](caption-retrieval.md) reserved a slot for a
+uniquely resolved visual and retained the strongest paragraph. It also
+tested detached captions and unknown references. These results measure
+retrieval within individual papers. They give no estimate of downstream
+answer accuracy.
 
 ## Inputs and reproduction
 
