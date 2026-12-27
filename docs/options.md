@@ -42,7 +42,10 @@ Grouped by what they touch. All are flags to `convert`.
 - `--ocr-page-vlm` — transcribe each scanned page as one Markdown block (one call/page)
 - `--force-ocr` — ignore a bad embedded text layer and re-OCR page images; every engine
   honours it (Docling full-page OCR, Marker `--strip_existing_ocr`, MinerU `-m ocr`)
-- `--no-deskew` — skip conservative fine-deskewing of textless pages before MinerU
+- `--deskew` / `--no-deskew` controls fine straightening of textless pages before
+  structured OCR. The default is on for MinerU and off for Docling. In TOML set
+  `deskew_scans` to true or false to override it. Marker is unaffected.
+  [Controlled scan comparison](reader-and-scan-checks.md)
 - `--transcribe` — re-transcribe image-backed equations with local math-OCR (Surya; `transcribe` extra)
 - `--render-check` — render each image-backed equation's LaTeX and compare ink layout against its
   source crop as review evidence (`eqrender` extra; targets scanned pages where no text layer exists)

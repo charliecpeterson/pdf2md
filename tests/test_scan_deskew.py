@@ -11,7 +11,16 @@ from PIL import Image, ImageDraw
 from pdf2md.calibrate import scan_deskew_angle
 from pdf2md.engines.base import EngineResult
 from pdf2md.scan_deskew import deskew_scanned_pdf, restore_source_geometry
-from pdf2md.schema import BBox, Block, BlockType, FigureRef, TableData
+from pdf2md.schema import (
+    BBox,
+    Block,
+    BlockType,
+    FigureRef,
+    RawCell,
+    RawTable,
+    SourceSpan,
+    TableData,
+)
 from pdf2md.table_verify import _read_tesseract, _table_layout
 
 
@@ -87,12 +96,14 @@ def test_born_digital_pdf_bypasses_deskew():
 def test_engine_boxes_return_to_original_page_coordinates():
     bbox = BBox(100.0, 400.0, 300.0, 200.0)
     block = Block("#/table/1", BlockType.TABLE, "", 1, bbox=bbox)
+    block.source_spans = [SourceSpan(1, bbox), SourceSpan(2, bbox)]
     table = TableData(block.id, 1, bbox, gfm="| A |\n|---|\n| 1 |")
     figure = FigureRef("#/figure/1", 1, bbox, caption_bbox=bbox)
     result = EngineResult(
         blocks=[block],
         tables=[table],
         figures=[figure],
+        raw_tables={block.id: RawTable([RawCell("A", bbox, 0, 0, 1, 1, False)], 1, 1)},
         page_sizes={1: (400.0, 600.0)},
     )
 
@@ -104,6 +115,8 @@ def test_engine_boxes_return_to_original_page_coordinates():
     assert (restored.x0 + restored.x1) / 2 == 200.0
     assert (restored.y0 + restored.y1) / 2 == 300.0
     assert table.bbox == figure.bbox == figure.caption_bbox == restored
+    assert block.source_spans == [SourceSpan(1, restored), SourceSpan(2, bbox)]
+    assert result.raw_tables[block.id].cells[0].bbox == restored
     assert block.extra["processing_deskew_degrees"] == 2.0
 
 

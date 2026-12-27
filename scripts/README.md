@@ -77,3 +77,11 @@ whose derivation has been deleted is worse than no number.
   already-converted tables. Findings in `provenance.json` were written by whichever
   version ran at conversion time, so this is how a count gets compared across a change
   to the check without reconverting.
+
+## Reading and scan probes
+
+- `eval_reader.py` checks multipage quote location, inspection crops and exact
+  HTML row packing on the seven saved chemistry v2 bundles.
+- `eval_granite_scans.py` runs a local MLX snapshot in a separate environment
+  and scores selected page reads against the same cells as `eval_scan_degradation.py`.
+  [Methods, commands and limits](../docs/reader-and-scan-checks.md)

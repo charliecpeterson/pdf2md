@@ -496,6 +496,7 @@ def test_repeated_table_fragments_emit_stitched_long_form_data(tmp_path):
         "primary_value": "1.5",
         "reader_value": "",
         "best_value": "1.5",
+        "value_for_calculation": "",
         "confidence": "low",
         "resolution_basis": "single_reader_primary_retained",
         "validator_preference": "",

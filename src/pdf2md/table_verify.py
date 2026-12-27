@@ -34,8 +34,8 @@ from pdf2md.table_reference import (
 from pdf2md.table_reference import (
     normalized_semantics as _normalized_semantics,
 )
-from pdf2md.table_resolution import NUMERIC_STATUSES, resolve_cell_records
-from pdf2md.tables import RepeatedPanelLayout, split_repeated_panels
+from pdf2md.table_resolution import NUMERIC_STATUSES, panel_key_column, resolve_cell_records
+from pdf2md.tables import RepeatedPanelLayout, html_header_depth, split_repeated_panels
 
 # A numeric grid whose mapped tokens are mostly nonnumeric is structurally misaligned.
 # This gate does not compare values with the engine, so real disagreements remain visible.
@@ -146,6 +146,30 @@ def _compact_numeric_spacing(value: str) -> str:
     return re.sub(r"\s+", "", candidate) if grouped else value
 
 
+def _sign_conflict(number: str, other: str | None) -> bool:
+    if not number or not other:
+        return False
+    try:
+        primary, alternative = Decimal(number), Decimal(_numeric_read(other))
+        return primary.is_finite() and not primary.is_zero() and primary.copy_negate() == alternative
+    except InvalidOperation:
+        return False
+
+
+def _calculation_value(record: dict, table: TableData) -> str | None:
+    """An exact independent reference can release a plain number for calculation."""
+    if (
+        record["verification_status"] != "externally_verified"
+        or record["value_status"] != "numeric"
+        or record["reader_outcome"] == "disagree"
+        or record["sign_conflicts"]
+        or table.grid_audit.get("findings")
+    ):
+        return None
+    value = record["numeric_value"]
+    return value if value and math.isfinite(float(value)) else None
+
+
 def write_cell_evidence(
     tables: list[TableData],
     rows_by_block: dict[str, list[list[str]]],
@@ -198,8 +222,11 @@ def write_cell_evidence(
         evidence_path = version_dir / "data" / "tables" / f"{stem}.cells.jsonl"
         counts: Counter[str] = Counter()
         records = []
+        depth = html_header_depth(table.html) if table.html and not table.gfm.strip() else 1
+        headers = rows[:depth]
         for row_index, row in enumerate(rows):
             for column_index, raw_value in enumerate(row):
+                key = panel_key_column(column_index, layout)
                 value, numeric_value, value_status = typed_value(raw_value)
                 annotation = annotated_number(raw_value) if value_status == "text" else None
                 if annotation:
@@ -235,9 +262,23 @@ def write_cell_evidence(
                     "source_block_id": table.block_id,
                     "source_row": row_index,
                     "source_column": column_index,
+                    "source_crop": table.source_crop or (
+                        block.extra.get("crop_path") if block else None
+                    ),
+                    "row_label": row[key] if row_index >= depth and column_index != key else None,
+                    "column_path": [
+                        header[column_index] for header in headers
+                        if column_index < len(header) and header[column_index]
+                    ] if row_index >= depth else [],
                     "raw_value": raw_value,
                     "value": value,
                     "numeric_value": numeric_value or None,
+                    "sign_conflicts": [
+                        name for name, other in (
+                            ("reader", reading[0] if reading else reader_value),
+                            ("external_reference", external_value),
+                        ) if _sign_conflict(numeric_value, other)
+                    ],
                     "value_status": value_status,
                     "marker": annotation["marker"] if annotation else None,
                     "uncertainty": annotation["uncertainty"] if annotation else None,
@@ -262,6 +303,7 @@ def write_cell_evidence(
         resolve_cell_records(records, rows, layout)
         with evidence_path.open("w") as stream:
             for record in records:
+                record["value_for_calculation"] = _calculation_value(record, table)
                 stream.write(json.dumps(record, ensure_ascii=False) + "\n")
                 counts[str(record["verification_status"])] += 1
                 totals[str(record["verification_status"])] += 1

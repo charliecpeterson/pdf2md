@@ -127,3 +127,56 @@ def test_find_cli_returns_one_when_nothing_matches(tmp_path):
 
     assert result.exit_code == 1
     assert "no matches for 'missing phrase'" in result.stdout
+
+
+def test_quote_pages_are_narrowed_only_with_support(tmp_path, monkeypatch):
+    from pdf2md import enrich
+
+    class FakePage:
+        def __init__(self, text):
+            self.text = text
+
+        def text_lines(self, box):
+            return self.text
+
+    pages = {1: FakePage("Repeated words. End"), 2: FakePage("Start repeated words. Caption")}
+    monkeypatch.setattr(enrich.GlyphIndex, "__enter__", lambda self: self)
+    monkeypatch.setattr(enrich.GlyphIndex, "__exit__", lambda *args: None)
+    monkeypatch.setattr(enrich.GlyphIndex, "__init__", lambda *args: None)
+    monkeypatch.setattr(enrich.GlyphIndex, "page_chars", lambda self, page: pages[page])
+    passage = _passage("Repeated words. End Start repeated words. Caption", page=1)
+    passage["document"]["id"] = hashlib.sha256(b"paper").hexdigest()
+    passage["sources"] += _passage("", page=2)["sources"]
+    for source in passage["sources"]:
+        source["bbox"] = dict(x0=0, y0=12, x1=2, y1=1)
+    passage["sources"][1]["role"] = "caption"
+    bundle = _bundle(tmp_path, "paper", b"paper", 1, [passage])
+    hit, = find_passages(bundle, "caption")
+    assert (hit.page, hit.matched_roles, hit.location) == (2, ("caption",), "text_layer")
+    assert hit.matched_sources == [passage["sources"][1]]
+    pages[2] = FakePage("Start repeated words. Cap tion")
+    hit, = find_passages(bundle, "words. caption")
+    assert (hit.page, hit.location) == (2, "text_layer_spacing")
+    for query, location in [("repeated words", "text_layer"), ("end start", "block")]:
+        hit, = find_passages(bundle, query)
+        assert (hit.page, hit.source, hit.pages, hit.location) == (None, None, (1, 2), location)
+    pages[1] = None
+    assert find_passages(bundle, "caption")[0].pages == (1, 2)
+    pages[1] = FakePage("Unrelated")
+    (bundle.parent / "source.pdf").write_bytes(b"changed")
+    assert find_passages(bundle, "caption")[0].pages == (1, 2)
+
+
+def test_json_id_lookup_includes_adjacent_evidence(tmp_path):
+    passages = [_passage(word) | {"id": word} for word in ("before", "main", "after")]
+    bundle = _bundle(tmp_path, "paper", b"paper", 1, passages)
+    finding = dict(block_id="another", page=2, disposition="action_required", reason="check")
+    (bundle / "review.json").write_text(json.dumps({"items": [finding]}))
+    result = CliRunner().invoke(app, ["find", str(bundle), "main", "--id", "--neighbors", "1", "--json"])
+    assert result.exit_code == 0
+    match, = json.loads(result.stdout)
+    assert match["passage"] == passages[1]
+    assert match["neighbors"] == [passages[0], passages[2]]
+    assert match["findings"] == [finding]
+    result = CliRunner().invoke(app, ["find", str(bundle), "missing", "--json"])
+    assert result.exit_code == 1 and json.loads(result.stdout) == []

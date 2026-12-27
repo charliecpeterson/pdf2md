@@ -7,8 +7,11 @@ interface instead of inventing a second corpus index or retrieval contract.
 from __future__ import annotations
 
 import json
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
+
+from pypdfium2 import PdfiumError
 
 from pdf2md.cache import (
     content_hash,
@@ -17,19 +20,31 @@ from pdf2md.cache import (
     is_document_dir,
     latest_version,
 )
+from pdf2md.logging import get_logger
+
+log = get_logger("search")
 
 
 @dataclass(frozen=True)
 class SearchMatch:
     version_dir: Path
+    run_fingerprint: str | None
     passage_id: str
     title: str
-    page: int
+    page: int | None
     section: str
     authority: str
     review_dispositions: tuple[str, ...]
     excerpt: str
-    source: str
+    source: str | None
+    pages: tuple[int, ...]
+    links: tuple[str, ...]
+    location: str
+    matched_roles: tuple[str, ...]
+    matched_sources: list[dict]
+    passage: dict
+    findings: list[dict]
+    neighbors: list[dict]
 
 
 def _latest_bundle(document: Path) -> Path:
@@ -101,15 +116,30 @@ def _excerpt(text: str, query: str, *, max_chars: int = 360) -> str:
     return ("…" if start else "") + excerpt + ("…" if end < len(normalized) else "")
 
 
-def _primary_source(passage: dict) -> dict:
-    sources = passage.get("sources") or []
-    primary = next(
-        (source for source in sources if source.get("role") == "primary"),
-        None,
-    )
-    if primary is None:
-        raise ValueError(f"passage has no source: {passage.get('id', '<unknown>')}")
-    return primary
+def _locate(sources: list[dict], needle: str, glyphs) -> tuple[list[dict], str]:
+    """Narrow a block citation only where every alternative could be checked."""
+    from pdf2md.schema import BBox
+
+    if glyphs is not None:
+        found, spacing = [], []
+        for source in sources:
+            page = glyphs.page_chars(source["page"])
+            box = source.get("bbox")
+            if page is None or not box:
+                return sources, "block"
+            text = _normalized(page.text_lines(BBox(**box))).casefold()
+            if not text:
+                return sources, "block"
+            if needle in text:
+                found.append(source)
+            elif (" " in needle and any(c.isalpha() for c in needle)
+                  and needle.replace(" ", "") in text.replace(" ", "")):
+                spacing.append(source)
+        if spacing:
+            return found + spacing, "text_layer_spacing"
+        if found:
+            return found, "text_layer"
+    return sources, "block"
 
 
 def _source_link(version_dir: Path, source: dict) -> str:
@@ -138,6 +168,8 @@ def find_passages(
     *,
     output_root: Path | None = None,
     limit: int = 20,
+    by_id: bool = False,
+    neighbors: int = 0,
 ) -> list[SearchMatch]:
     needle = _normalized(query)
     if not needle:
@@ -145,27 +177,80 @@ def find_passages(
     if limit < 1:
         raise ValueError("limit must be positive")
 
+    if neighbors < 0:
+        raise ValueError("neighbors must be nonnegative")
+    needle = needle.casefold()
     matches = []
     for version_dir in search_bundles(target, output_root=output_root):
-        for passage in _load_passages(version_dir):
-            display_text = passage.get("display_text") or ""
-            if needle.casefold() not in _normalized(display_text).casefold():
-                continue
-            source = _primary_source(passage)
-            breadcrumb = passage.get("section_breadcrumb") or []
-            document = passage.get("document") or {}
-            review = passage.get("review") or {}
-            matches.append(SearchMatch(
-                version_dir=version_dir,
-                passage_id=str(passage.get("id") or ""),
-                title=str(document.get("title") or version_dir.parent.name),
-                page=int(source["page"]),
-                section=str(breadcrumb[-1].get("title") or "") if breadcrumb else "",
-                authority=str(passage.get("authority") or "unknown"),
-                review_dispositions=tuple(review.get("dispositions") or ()),
-                excerpt=_excerpt(display_text, needle),
-                source=_source_link(version_dir, source),
-            ))
-            if len(matches) == limit:
-                return matches
+        passages = _load_passages(version_dir)
+        items = None
+        run_id = None
+        pdf = version_dir.parent / "source.pdf"
+        checked = False
+        glyphs = None
+        with ExitStack() as stack:
+            for i, passage in enumerate(passages):
+                text = passage.get("display_text") or ""
+                if by_id:
+                    if passage.get("id") != query:
+                        continue
+                elif needle not in _normalized(text).casefold():
+                    continue
+                if items is None:
+                    review_path = version_dir / "review.json"
+                    items = json.loads(review_path.read_text())["items"] if review_path.is_file() else []
+                    manifest = version_dir / "manifest.json"
+                    if manifest.is_file():
+                        run_id = json.loads(manifest.read_text()).get("run_fingerprint")
+                sources = passage.get("sources") or []
+                if not any(s.get("role") == "primary" for s in sources):
+                    raise ValueError(f"passage has no source: {passage.get('id', '<unknown>')}")
+                document = passage.get("document") or {}
+                selected, location = sources, "block"
+                if not by_id and len(sources) > 1 and all(s.get("bbox") for s in sources):
+                    if not checked:
+                        from pdf2md.enrich import GlyphIndex
+
+                        checked = True
+                        try:
+                            if pdf.is_file() and content_hash(pdf) == document.get("id"):
+                                glyphs = stack.enter_context(GlyphIndex(pdf))
+                        except (OSError, PdfiumError) as exc:
+                            log.warning("using block citations for %s: %s", pdf, exc)
+                    try:
+                        selected, location = _locate(sources, needle, glyphs)
+                    except PdfiumError as exc:
+                        log.warning("using block citation for %s: %s", passage["id"], exc)
+                citations = {int(s["page"]): _source_link(version_dir, s) for s in selected}
+                pages, links = tuple(citations), tuple(citations.values())
+                breadcrumb = passage.get("section_breadcrumb") or []
+                review = passage.get("review") or {}
+                nearby = passages[max(0, i - neighbors):i] + passages[i + 1:i + 1 + neighbors]
+                blocks = {s["block_id"] for p in [passage, *nearby] for s in p["sources"]}
+                findings = [
+                    item for item in items if item["block_id"] in blocks
+                    or (item["page"] in pages and item["disposition"] == "action_required")
+                ]
+                matches.append(SearchMatch(
+                    version_dir=version_dir,
+                    run_fingerprint=run_id,
+                    passage_id=str(passage.get("id") or ""),
+                    title=str(document.get("title") or version_dir.parent.name),
+                    page=pages[0] if len(pages) == 1 else None,
+                    section=str(breadcrumb[-1].get("title") or "") if breadcrumb else "",
+                    authority=str(passage.get("authority") or "unknown"),
+                    review_dispositions=tuple(review.get("dispositions") or ()),
+                    excerpt=text if by_id else _excerpt(text, needle),
+                    source=links[0] if len(links) == 1 else None,
+                    pages=pages,
+                    links=links,
+                    location=location,
+                    matched_roles=tuple(dict.fromkeys(s["role"] for s in selected)),
+                    matched_sources=selected,
+                    passage=passage,
+                    findings=findings,
+                    neighbors=nearby,
+                ))
+                if len(matches) == limit:
+                    return matches
     return matches

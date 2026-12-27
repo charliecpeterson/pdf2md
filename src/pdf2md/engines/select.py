@@ -76,7 +76,7 @@ def auto_engine(config: Config, pdf_path: Path | None) -> str:
     try:
         from pdf2md.engines.mineru import MinerUEngine
 
-        MinerUEngine(config.mineru_executable, deskew_scans=config.deskew_scans)
+        MinerUEngine(config.mineru_executable, deskew_scans=config.deskew_scans is not False)
     except Exception as exc:  # noqa: BLE001 - an absent optional engine is not an error
         log.warning("engine auto: %.0f%% of pages are scanned and MinerU reads those "
                     "better, but it is unavailable (%s); using docling",
@@ -97,7 +97,7 @@ def select_engine(engine: Engine | None, config: Config,
         from pdf2md.engines.mineru import MinerUEngine
 
         return MinerUEngine(
-            config.mineru_executable, deskew_scans=config.deskew_scans,
+            config.mineru_executable, deskew_scans=config.deskew_scans is not False,
             force_ocr=config.force_ocr,
         )
     if config.engine == "marker":

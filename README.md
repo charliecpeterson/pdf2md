@@ -29,9 +29,17 @@ Checking a claim in a converted paper:
 pdf2md find out/paper-a1b2c3d4/v1 "systematic convergence"
 ```
 
-The result includes the source page, section, authority, review status, and a
-link to the stored PDF at that page. Search an output library instead of one
-version to check the phrase across a corpus.
+Open `reader.html` in the version directory to read offline with source crops,
+PDF links and review findings beside the text. For an older bundle, run
+`pdf2md reader out/paper-a1b2c3d4/v1` to build the view without OCR.
+
+Search reports candidate pages, source roles, authority and review findings.
+For an agent, use `find ... --json --neighbors 1` to include the adjacent passages,
+or `find VERSION PASSAGE_ID --id --json` to inspect one result again. Check
+`location` and `matched_sources` before attributing a quote. A block can span pages.
+For a number, check the cell evidence and printed units. A preferred reading can
+still have a missing sign. See the [output contract](docs/output-format.md)
+and [reader and scan checks](docs/reader-and-scan-checks.md).
 
 ## Design
 
@@ -131,7 +139,7 @@ with Docling's dependencies:
 
 ```bash
 uv venv env/mineru --python 3.11
-uv pip install --python env/mineru/bin/python 'mineru[all]'
+uv pip install --python env/mineru/bin/python 'mineru[all]==3.4.4'
 ```
 
 Marker likewise, and it additionally needs an inference server. Its Surya backend

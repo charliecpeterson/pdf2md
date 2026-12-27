@@ -487,6 +487,7 @@ def test_a_lost_decimal_separator_is_caught_where_structure_checks_cannot_look()
 
     assert "decimal_separator_lost" in kinds
     finding = kinds["decimal_separator_lost"]
+    assert finding.cells == ((1, 1), (14, 1), (15, 1))
     assert finding.severity == "high"
     assert "45" in finding.detail and "-35" in finding.detail
 

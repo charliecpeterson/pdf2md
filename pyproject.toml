@@ -28,6 +28,9 @@ dependencies = [
     "pypdfium2>=4.30,<5",
     "typer>=0.15",
     "pyyaml>=6.0",
+    # The offline reader renders Markdown and display equations locally.
+    "markdown-it-py>=3",
+    "latex2mathml>=3.81",
     # RapidOCR drops the spaces inside a scanned line ("wherethefirst"); wordninja re-splits
     # them from English word frequencies. Tiny (pure Python + a word list), keeps real words
     # and proper nouns whole. English-only by design — `--no-word-split` for non-English scans.

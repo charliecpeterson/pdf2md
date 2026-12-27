@@ -37,6 +37,7 @@ def create_table_review(
     seed: int = 0,
     per_table: int = 3,
     labels_path: Path | None = None,
+    flagged: bool = False,
 ) -> dict[str, object]:
     version_dir = Path(version_dir).resolve()
     provenance_path = version_dir / "provenance.json"
@@ -57,8 +58,20 @@ def create_table_review(
 
     source_sha256 = str(provenance.get("source_sha256") or provenance.get("doc_id") or "")
     source = Path(str(provenance.get("source_path") or "source.pdf")).name
-    known = _load_labels(labels_path, source_sha256) if labels_path else {}
-    selected = _stratified_sample(records, sample_size, seed, per_table, set(known))
+    fingerprint = (provenance.get("provenance") or {}).get("run_fingerprint")
+    known = _load_labels(labels_path, source_sha256, fingerprint) if labels_path else {}
+    if flagged:
+        cells = {
+            (block, row, col)
+            for block, table in tables.items()
+            for finding in table.get("grid_audit", {}).get("findings", [])
+            for row, col in finding.get("cells", [])
+        }
+        selected = [r for r in records if _cell_key(r) in cells or r.get("sign_conflicts")]
+        if not selected:
+            raise ValueError("no numeric cells with decimal or sign warnings in this version")
+    else:
+        selected = _stratified_sample(records, sample_size, seed, per_table, set(known))
     _ensure_source_crops(version_dir, provenance, tables, selected)
     for record in selected:
         label = known.get(_cell_key(record))
@@ -84,6 +97,8 @@ def create_table_review(
             previews,
             seed,
             per_table,
+            fingerprint,
+            flagged,
         )
     )
     return {
@@ -165,11 +180,13 @@ def _load_numeric_records(version_dir: Path) -> list[dict[str, object]]:
     return records
 
 
-def _load_labels(path: Path, source_sha256: str) -> dict[tuple[str, int, int], dict]:
+def _load_labels(path: Path, source_sha256: str, fingerprint: str | None) -> dict[tuple[str, int, int], dict]:
     labels = json.loads(Path(path).read_text())
     for document in labels.get("documents", []):
         if document.get("source_sha256") != source_sha256:
             continue
+        if document.get("run_fingerprint") and document["run_fingerprint"] != fingerprint:
+            raise ValueError("review labels belong to a different conversion run")
         return {
             (cell["block_id"], int(cell["row"]), int(cell["column"])): cell
             for cell in document.get("cells", [])
@@ -288,6 +305,8 @@ def _render_html(
     previews: dict[str, Path],
     seed: int,
     per_table: int,
+    fingerprint: str | None,
+    flagged: bool,
 ) -> str:
     counts = Counter(str(record.get("confidence")) for record in all_records)
     sample_counts = Counter(str(record.get("confidence")) for record in selected)
@@ -316,6 +335,13 @@ def _render_html(
     ]
     export_json = json.dumps(export_records, ensure_ascii=False).replace("</", "<\\/")
     source_link = _relative_uri(version_dir.parent / "source.pdf", output_path.parent)
+    selection = (
+        "Cells with decimal or sign warnings" if flagged else
+        f"deterministic seed {seed} · maximum {per_table} sampled cells per table before fill"
+    )
+    identity = json.dumps({
+        "source_sha256": source_sha256, "run_fingerprint": fingerprint, "source": source,
+    }).replace("<", r"\u003c")
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -362,7 +388,7 @@ textarea {{ min-height:64px; resize:vertical; }}
 <body>
 <header>
   <h1>Numeric table review</h1>
-  <p>{html.escape(source)} · deterministic seed {seed} · maximum {per_table} sampled cells per table before fill</p>
+  <p>{html.escape(source)} · {selection}</p>
   <div class="toolbar">
     <button id="download">Download completed labels JSON</button>
     <span id="completion">0/{len(selected)} labelled</span>
@@ -374,7 +400,7 @@ textarea {{ min-height:64px; resize:vertical; }}
 <main>
   <section class="summary">
     <div class="stat"><strong>{len(all_records):,}</strong>numeric cells available</div>
-    <div class="stat"><strong>{len(selected):,}</strong>cells sampled</div>
+    <div class="stat"><strong>{len(selected):,}</strong>cells selected</div>
     <div class="stat"><strong>{sample_counts.get('low', 0):,} / {counts.get('low', 0):,}</strong>low sampled / available</div>
     <div class="stat"><strong>{sample_counts.get('medium', 0):,} / {counts.get('medium', 0):,}</strong>medium sampled / available</div>
     <div class="stat"><strong>{sample_counts.get('high', 0):,} / {counts.get('high', 0):,}</strong>high sampled / available</div>
@@ -398,8 +424,8 @@ document.getElementById('filter').addEventListener('change', event => {{
 document.getElementById('download').addEventListener('click', () => {{
   sync();
   const cells = records.filter(record => record.expected.trim());
-  const payload = {{schema_version:1, documents:[{{source_sha256:{json.dumps(source_sha256)}, source:{json.dumps(source)}, cells}}]}};
-  const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], {{type:'application/json'}});
+  const payload = {{schema_version:1, documents:[{{...{identity}, cells}}]}};
+  const blob = new Blob([JSON.stringify(payload, null, 2) + '\\n'], {{type:'application/json'}});
   const link = document.createElement('a');
   link.href = URL.createObjectURL(blob); link.download = 'numeric-table-labels.json'; link.click();
   URL.revokeObjectURL(link.href);
@@ -438,8 +464,9 @@ def _card(
     source_uri = _relative_uri(version_dir.parent / "source.pdf", output_path.parent) + f"#page={page}"
     description = " · ".join(filter(None, (
         str(semantic.get("symbol") or ""),
-        str(semantic.get("row_key") or ""),
-        str(semantic.get("column") or ""),
+        str(semantic.get("row_key") or record.get("row_label") or ""),
+        str(semantic.get("column") or " / ".join(record.get("column_path", []))),
+        "Check sign" if record.get("sign_conflicts") else "",
     )))
     return f"""<article class="card {html.escape(confidence)}" data-confidence="{html.escape(confidence)}">
 <div class="card-head"><div><span class="badge">{html.escape(confidence)}</span> {html.escape(description)}</div>

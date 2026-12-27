@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+from dataclasses import asdict
 from pathlib import Path
 
 import typer
@@ -197,7 +198,10 @@ def find_text(
         exists=True,
         help="Source PDF, document directory, completed bundle, or output library.",
     ),
-    query: str = typer.Argument(..., help="Literal phrase to find in passage text."),
+    query: str = typer.Argument(..., help="Literal phrase or, with --id, a passage ID."),
+    by_id: bool = typer.Option(False, "--id", help="Look up an exact passage ID."),
+    json_output: bool = typer.Option(False, "--json", help="Include full evidence as JSON."),
+    neighbors: int = typer.Option(0, "--neighbors", min=0, help="Adjacent passages per side."),
     out: Path = typer.Option(
         None,
         "--out",
@@ -208,26 +212,41 @@ def find_text(
 ) -> None:
     """Find a phrase with page, section, authority, and review status."""
     try:
-        matches = find_passages(target, query, output_root=out, limit=limit)
+        matches = find_passages(
+            target, query, output_root=out, limit=limit, by_id=by_id, neighbors=neighbors
+        )
     except (OSError, ValueError) as exc:
         raise typer.BadParameter(str(exc), param_hint="target") from exc
+    if json_output:
+        typer.echo(json.dumps([asdict(match) for match in matches], default=str, ensure_ascii=False))
     if not matches:
-        typer.echo(f"no matches for {query!r}")
+        if not json_output:
+            typer.echo(f"no matches for {query!r}")
         raise typer.Exit(1)
+    if json_output:
+        return
 
     for match in matches:
         review = (
             ",".join(item.upper() for item in match.review_dispositions)
             if match.review_dispositions
-            else "clear"
+            else "no block flags"
         )
         section = f"  §{match.section}" if match.section else ""
+        pages = ", ".join(f"p{page}" for page in match.pages)
+        links = "\n  ".join(match.links)
         typer.echo(
             f"{match.title}\n"
-            f"  p{match.page}{section}  authority={match.authority}  review={review}\n"
+            f"  {pages}{section}  authority={match.authority}  review={review}\n"
             f"  \"{match.excerpt}\"\n"
-            f"  {match.source}"
+            f"  {match.passage_id}  {match.location} ({', '.join(match.matched_roles)})\n"
+            f"  {links}"
         )
+        for item in match.findings:
+            if item["disposition"] == "action_required":
+                typer.echo(f"  Check p{item['page']}: {item['reason']}")
+        for nearby in match.neighbors:
+            typer.echo(f"  {nearby['id']} ({nearby['authority']}): {nearby['display_text']}")
     typer.echo(f"{len(matches)} match{'es' if len(matches) != 1 else ''}")
 
 @app.command("review-tables")
@@ -243,6 +262,9 @@ def review_tables(
         90, "--sample", min=1, help="Number of numeric cells to sample."
     ),
     seed: int = typer.Option(0, "--seed", help="Deterministic sampling seed."),
+    flagged: bool = typer.Option(
+        False, "--flagged", help="Review only numeric cells with decimal or sign warnings."
+    ),
     per_table: int = typer.Option(
         3, "--per-table", min=1, help="Initial sample cap per source table."
     ),
@@ -254,14 +276,18 @@ def review_tables(
     """Create a local HTML sheet for reviewing and labelling numeric table cells."""
     from pdf2md.table_review import create_table_review
 
-    summary = create_table_review(
-        version_dir,
-        output_path=output,
-        sample_size=sample,
-        seed=seed,
-        per_table=per_table,
-        labels_path=labels,
-    )
+    try:
+        summary = create_table_review(
+            version_dir,
+            output_path=output,
+            sample_size=sample,
+            seed=seed,
+            per_table=per_table,
+            labels_path=labels,
+            flagged=flagged,
+        )
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc), param_hint="version_dir") from exc
     typer.echo(
         f"prepared sample: {summary['sampled']}/{summary['available']} numeric cells, "
         f"{summary['prefilled']} prefilled\n{summary['html']}\n{summary['csv']}"

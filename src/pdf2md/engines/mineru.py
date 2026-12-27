@@ -122,7 +122,7 @@ def _union_bbox(items: list[dict[str, Any]], page_height: float) -> BBox | None:
 
 def _translate_middle(document: dict[str, Any], mineru_version: str = "unknown") -> EngineResult:
     pages = document.get("pdf_info")
-    if not isinstance(pages, list):
+    if not isinstance(pages, list) or not pages:
         # MinerU 4 documents a different output contract; reading it as 3.x would
         # translate to an empty document that the coverage audit calls complete.
         raise RuntimeError(
@@ -151,6 +151,8 @@ def _translate_middle(document: dict[str, Any], mineru_version: str = "unknown")
                 ))
 
     for page_info in pages:
+        if not isinstance(page_info, dict) or not isinstance(page_info.get("preproc_blocks"), list):
+            raise RuntimeError("Expected MinerU 3.x page with a preproc_blocks list")
         page = int(page_info.get("page_idx", 0)) + 1
         width, height = map(float, page_info.get("page_size") or (0, 0))
         page_sizes[page] = (width, height)
@@ -275,6 +277,12 @@ class MinerUEngine:
             [self.executable, "--version"], capture_output=True, text=True, check=False
         )
         self.version = (probe.stdout or probe.stderr).strip() or "unknown"
+        release = re.search(r"(?i)\bmineru[, ]+\s*(?:version\s+)?v?(\d+)\.", self.version)
+        if release and int(release[1]) != 3:
+            raise RuntimeError(
+                f"{self.version} is incompatible with the MinerU 3.x middle JSON adapter. "
+                "Use mineru[all]==3.4.4 in the separate MinerU environment."
+            )
 
     def cache_identity(self) -> str:
         return (

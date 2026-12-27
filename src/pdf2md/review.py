@@ -19,6 +19,7 @@ _IMPACT_ORDER = {"high": 0, "medium": 1, "low": 2}
 def build_review_queue(doc: Document) -> dict:
     blocks = {block.id: block for block in doc.blocks}
     figures = {figure.block_id: figure for figure in doc.figures}
+    table_crops = {t.block_id: t.source_crop for t in doc.tables if t.source_crop}
     items = []
     for flag in doc.coverage.flags if doc.coverage else []:
         block = blocks.get(flag.block_id)
@@ -26,6 +27,8 @@ def build_review_queue(doc: Document) -> dict:
         asset = block.extra.get("crop_path") if block else None
         if not asset and figure:
             asset = figure.asset_path or None
+        if not asset:
+            asset = table_crops.get(flag.block_id)
         items.append({
             "disposition": flag.disposition,
             "severity": flag.severity,

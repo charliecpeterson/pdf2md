@@ -13,6 +13,7 @@ from pdf2md.schema import (
     CoverageFlag,
     CoverageReport,
     Document,
+    TableData,
 )
 from pdf2md.structure import build_structure
 
@@ -30,6 +31,14 @@ def _document(blocks: list[Block], flags: list[CoverageFlag]) -> Document:
     )
     doc.coverage = CoverageReport(doc.doc_id, len(blocks), 0, len(blocks), 0, 0, flags=flags)
     return doc
+
+
+def test_structured_table_review_links_inspection_crop_without_changing_authority():
+    table = Block("t", BlockType.TABLE, "", 1)
+    doc = _document([table], [CoverageFlag("t", 1, "decimal check", "marker")])
+    doc.tables = [TableData("t", 1, None, gfm="", source_crop="assets/t.png")]
+    assert build_review_queue(doc)["items"][0]["asset"] == "assets/t.png"
+    assert "crop_path" not in table.extra
 
 
 def test_intentional_equation_crops_do_not_create_actions():

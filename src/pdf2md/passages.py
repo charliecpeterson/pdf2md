@@ -244,6 +244,7 @@ def _assets(
 
     if table is not None:
         records.extend([
+            _asset(table.source_crop, "source_crop", "source_render"),
             _asset(table.candidate_path, "table_candidate", "engine_derived"),
             _asset(table.data_path, "table_csv", "engine_derived"),
             _asset(table.json_path, "table_json", "engine_derived"),

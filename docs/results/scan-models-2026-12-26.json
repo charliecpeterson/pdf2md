@@ -1,0 +1,223 @@
+{
+  "fixture_sha256": "736ba067f0432a7977b42cae03a72660f07b342a41e10f8fc0d96a8a6a22c3b3",
+  "columns": [
+    "agree",
+    "disagree",
+    "tool_refused"
+  ],
+  "docling_default": {
+    "clean_300dpi": [
+      131,
+      1,
+      30
+    ],
+    "resolution_150dpi": [
+      138,
+      0,
+      24
+    ],
+    "resolution_100dpi": [
+      132,
+      0,
+      30
+    ],
+    "blur_sigma_1_2": [
+      129,
+      3,
+      30
+    ],
+    "blur_sigma_2_0": [
+      119,
+      7,
+      36
+    ],
+    "skew_1_degree": [
+      126,
+      12,
+      24
+    ],
+    "skew_2_degrees": [
+      50,
+      82,
+      30
+    ],
+    "contrast_minus_35": [
+      138,
+      0,
+      24
+    ],
+    "contrast_minus_55": [
+      132,
+      0,
+      30
+    ],
+    "jpeg_quality_25": [
+      138,
+      0,
+      24
+    ],
+    "jpeg_quality_10": [
+      131,
+      1,
+      30
+    ],
+    "combined_hard": [
+      111,
+      21,
+      30
+    ]
+  },
+  "granite_mlx": {
+    "deskew-7": [
+      0,
+      0,
+      162
+    ],
+    "raw-1": [
+      162,
+      0,
+      0
+    ],
+    "raw-12": [
+      32,
+      16,
+      114
+    ],
+    "raw-6": [
+      162,
+      0,
+      0
+    ],
+    "raw-7": [
+      0,
+      0,
+      162
+    ]
+  },
+  "docling_deskew": {
+    "clean_300dpi": [
+      131,
+      1,
+      30
+    ],
+    "resolution_150dpi": [
+      138,
+      0,
+      24
+    ],
+    "resolution_100dpi": [
+      132,
+      0,
+      30
+    ],
+    "blur_sigma_1_2": [
+      129,
+      3,
+      30
+    ],
+    "blur_sigma_2_0": [
+      119,
+      7,
+      36
+    ],
+    "skew_1_degree": [
+      130,
+      2,
+      30
+    ],
+    "skew_2_degrees": [
+      129,
+      3,
+      30
+    ],
+    "contrast_minus_35": [
+      138,
+      0,
+      24
+    ],
+    "contrast_minus_55": [
+      132,
+      0,
+      30
+    ],
+    "jpeg_quality_25": [
+      138,
+      0,
+      24
+    ],
+    "jpeg_quality_10": [
+      131,
+      1,
+      30
+    ],
+    "combined_hard": [
+      131,
+      1,
+      30
+    ]
+  },
+  "docling_sign_disagreements": 15,
+  "mineru_deskew": {
+    "clean_300dpi": [
+      162,
+      0,
+      0
+    ],
+    "resolution_150dpi": [
+      162,
+      0,
+      0
+    ],
+    "resolution_100dpi": [
+      162,
+      0,
+      0
+    ],
+    "blur_sigma_1_2": [
+      162,
+      0,
+      0
+    ],
+    "blur_sigma_2_0": [
+      162,
+      0,
+      0
+    ],
+    "skew_1_degree": [
+      162,
+      0,
+      0
+    ],
+    "skew_2_degrees": [
+      162,
+      0,
+      0
+    ],
+    "contrast_minus_35": [
+      162,
+      0,
+      0
+    ],
+    "contrast_minus_55": [
+      162,
+      0,
+      0
+    ],
+    "jpeg_quality_25": [
+      162,
+      0,
+      0
+    ],
+    "jpeg_quality_10": [
+      162,
+      0,
+      0
+    ],
+    "combined_hard": [
+      144,
+      0,
+      18
+    ]
+  },
+  "mineru_sign_disagreements": 0
+}

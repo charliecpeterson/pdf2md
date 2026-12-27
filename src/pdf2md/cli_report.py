@@ -63,6 +63,8 @@ def _report(results: list[ConvertResult]) -> None:
                 )
             else:
                 typer.echo(f"  work: {stage_count} stage(s) in {duration}")
+        if (r.out_dir / "reader.html").is_file():
+            typer.echo(f"  reader: {r.out_dir / 'reader.html'}")
         if sum(review_counts.values()):
             typer.echo(f"  review details: {r.out_dir / 'review.md'}")
         if optional_failures:

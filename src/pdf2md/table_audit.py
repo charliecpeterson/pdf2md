@@ -23,7 +23,7 @@ from __future__ import annotations
 import re
 import statistics
 from collections import Counter
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any
 
@@ -567,7 +567,7 @@ def audit_table(
 
     if not corroborated:
         findings = [
-            TableFinding(f.kind, "medium", f.detail, f.rows)
+            replace(f, severity="medium")
             if f.severity == "high" and f.kind in _TEXT_ONLY_KINDS else f
             for f in findings
         ]
@@ -579,6 +579,7 @@ def audit_table(
                 "severity": finding.severity,
                 "detail": finding.detail,
                 **({"rows": list(finding.rows)} if finding.rows else {}),
+                **({"cells": [list(cell) for cell in finding.cells]} if finding.cells else {}),
             }
             for finding in findings
         ]

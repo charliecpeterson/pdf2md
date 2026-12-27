@@ -166,7 +166,7 @@ def test_convert_keeps_the_native_middle_json_and_what_produced_it(tmp_path):
         "#!/usr/bin/env python3\n"
         "import json, pathlib, sys\n"
         "if sys.argv[1] == '--version':\n"
-        "    print('mineru, version 9.9.9'); raise SystemExit(0)\n"
+        "    print('mineru, version 3.4.4'); raise SystemExit(0)\n"
         "out = pathlib.Path(sys.argv[sys.argv.index('-o') + 1]) / 'book' / 'hybrid_ocr'\n"
         "out.mkdir(parents=True)\n"
         f"(out / 'book_middle.json').write_text({json.dumps(middle)!r})\n",
@@ -182,7 +182,7 @@ def test_convert_keeps_the_native_middle_json_and_what_produced_it(tmp_path):
     assert [block.text for block in result.blocks] == ["Hello"]
     assert json.loads(result.native_output["mineru-middle.json"]) == middle
     assert json.loads(result.native_output["mineru-run.json"]) == {
-        "mineru_version": "mineru, version 9.9.9",
+        "mineru_version": "mineru, version 3.4.4",
         "arguments": ["-b", "hybrid-engine", "--effort", "high", "--image-analysis", "true",
                       "-m", "ocr"],
         "input_sha256": hashlib.sha256(b"%PDF-1.4 stand-in").hexdigest(),
@@ -315,7 +315,7 @@ def test_select_engine_hands_force_ocr_to_mineru(tmp_path):
     from pdf2md.engines.select import select_engine
 
     script = tmp_path / "mineru"
-    script.write_text("#!/bin/sh\necho 'mineru, version 9.9.9'\n", encoding="utf-8")
+    script.write_text("#!/bin/sh\necho 'mineru, version 3.4.4'\n", encoding="utf-8")
     script.chmod(0o755)
 
     engine = select_engine(
@@ -324,7 +324,7 @@ def test_select_engine_hands_force_ocr_to_mineru(tmp_path):
 
     assert engine.force_ocr is True
     assert engine.cache_identity() == (
-        f"{script.resolve()}:mineru, version 9.9.9:deskew=True:force_ocr=True"
+        f"{script.resolve()}:mineru, version 3.4.4:deskew=True:force_ocr=True"
     )
 
 
@@ -366,3 +366,16 @@ def test_capture_output_reports_heartbeat_during_silent_stage(caplog):
 
     assert list(tail) == ["Layout Predict: 1/1", "recognition complete"]
     assert "MinerU still working (no new engine output)" in caplog.text
+
+
+def test_unsupported_mineru_version_fails_before_conversion(tmp_path):
+    script = tmp_path / "mineru"
+    script.write_text("#!/bin/sh\necho 'mineru, version 4.5.6'\n")
+    script.chmod(0o755)
+    with pytest.raises(RuntimeError, match="3.4.4"):
+        MinerUEngine(str(script))
+
+
+def test_mineru_does_not_silently_accept_missing_blocks():
+    with pytest.raises(RuntimeError, match="preproc_blocks"):
+        _translate_middle({"pdf_info": [{"page_idx": 0, "blocks": []}]})

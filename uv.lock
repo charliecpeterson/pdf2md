@@ -1861,6 +1861,8 @@ version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "docling" },
+    { name = "latex2mathml" },
+    { name = "markdown-it-py" },
     { name = "onnxruntime" },
     { name = "pypdfium2" },
     { name = "pyyaml" },
@@ -1893,6 +1895,8 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "docling", specifier = ">=2.90,<2.109" },
+    { name = "latex2mathml", specifier = ">=3.81" },
+    { name = "markdown-it-py", specifier = ">=3" },
     { name = "matplotlib", marker = "extra == 'eqrender'", specifier = ">=3.8" },
     { name = "onnxruntime", specifier = ">=1.17" },
     { name = "openai", marker = "extra == 'describe'", specifier = ">=1.0" },

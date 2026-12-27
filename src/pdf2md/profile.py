@@ -105,11 +105,12 @@ def build_profile(
         if table_has_content(table)
         and _unverified(table.block_id)
     )
-    tables_verified = sum(
-        1 for table in doc.tables
+    structured = [
+        table for table in doc.tables
         if table_has_content(table)
         and not _unverified(table.block_id)
-    )
+    ]
+    tables_verified = len(structured)
     tables_image_only = len(doc.tables) - table_candidates - tables_verified
     # A table can be text-backed cell by cell and still be missing whole rows,
     # so this is counted beside `tables_verified` rather than folded into it.
@@ -178,7 +179,7 @@ def build_profile(
         text_sufficient=text_sufficient,
         pixel_authoritative=sum(pixel_by.values()),
         equations_text=equations_text,
-        tables_verified=tables_verified,
+        tables_verified=sum(not t.grid_audit.get("findings") for t in structured),
         metadata=metadata,
         engine_quality=engine_quality,
         review_queue=review_queue,
@@ -311,6 +312,7 @@ def write_manifest(
     review_queue: dict | None = None,
     passage_count: int = 0,
     document_metadata: dict | None = None,
+    run_fingerprint: str | None = None,
 ) -> Path:
     """Write the compact navigation map; full content and lineage stay elsewhere."""
     markdown = [path.name for path in md_files]
@@ -377,6 +379,7 @@ def write_manifest(
             "representation": representation,
             "authority": "image" if is_ocr else "structured",
             "crop": crop,
+            "source_crop": table.source_crop or crop,
             "candidate": table.candidate_path or None,
             "csv": table.data_path or None,
             "json": table.json_path or None,
@@ -390,6 +393,7 @@ def write_manifest(
     data = {
         "schema_version": 1,
         "format_version": FORMAT_VERSION,
+        "run_fingerprint": run_fingerprint,
         "document": {
             "id": doc.doc_id,
             "version": doc.version,
@@ -403,6 +407,7 @@ def write_manifest(
         },
         "read": {
             "start": start,
+            "reader": "reader.html",
             "markdown": markdown,
             "chunks": "chunks.jsonl",
             "passages": "passages.jsonl",

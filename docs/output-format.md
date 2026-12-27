@@ -13,6 +13,7 @@ breaks a reader.
 out/<source-name>-<doc_id[:8]>/
   source.pdf            # exact, hash-verified source shared by every derived version
   v<n>/
+    reader.html         # offline reading, MathML, page links, findings and source crops
     document.md         # paper: one file
     00_front.md ...     # book: front matter, Part openers, chapters, and back matter
     index.md            # book: shallow file-level contents tree
@@ -42,6 +43,11 @@ out/<source-name>-<doc_id[:8]>/
     provenance.json     # full blocks, bboxes, coverage, and lineage
 ```
 
+- `manifest.json` lists the offline view under `read.reader`. Use `pdf2md reader VERSION`
+  to rebuild just this derived file. This also works on older 0.13 bundles without
+  editing their manifest. Keep the version directory beside its source PDF.
+  The view restricts embedded images to local PNG assets and retains the LaTeX
+  with rendered display equations. Consult the crop for uncertain mathematics.
 - Every table artifact opens with its own provenance and audit header. A file under
   `data/tables/` is read away from `document.md`, and an unmarked grid there would
   present as a standalone source; findings on the table's own block reproduce in full
@@ -157,6 +163,21 @@ out/<source-name>-<doc_id[:8]>/
   regions, including continuation pages, with a block ID, page, bbox, and source
   link per entry. Use that list for complete source attribution; never union
   coordinates from different pages into one box.
+- `pdf2md find VERSION "phrase" --json --neighbors 1` returns an array. A miss
+  returns `[]` and exit status 1. The full `passage`, adjacent `neighbors`, local
+  `findings` and `matched_sources` retain paths and source roles. `links` contains
+  absolute PDF links. Singular `page` and `source` are null for multiple pages.
+  `location` is `block` for candidate regions, `text_layer` for a case-folded,
+  whitespace-normalized regional match or `text_layer_spacing` when ignoring
+  spaces also found support. These checks locate evidence, with no claim of
+  exact glyph offsets. Only multi-region hits with every region readable on a
+  hash-matched PDF can narrow. Scope `--id` lookups to the same document and
+  version. The result also carries `run_fingerprint` when the manifest supplies it.
+- Oversized standalone HTML tables use numbered, zero-based expanded rows in
+  passages. `Columns` lines encode equal adjacent header strings as ranges.
+  Literal pipes and backslashes are backslash-escaped. Very long rows may split
+  by cell and a header can travel separately if the budget is tight. Use the
+  table JSON for exact cells and span coordinates. Markdown retains the HTML.
 - `passages.jsonl` is the stable retrieval and embedding interface. Its IDs derive
   from source block IDs rather than sequence position, so editing one block does not
   rename every later passage. Records carry separate display and contextualized text,
@@ -218,6 +239,20 @@ out/<source-name>-<doc_id[:8]>/
   `best_value`, confidence, the resolution rule, validator preference, and refusal
   details. Continuity and format validators are diagnostic only; they do not rewrite
   the primary value. Reader agreement remains distinct from external verification.
+- Each cell record can carry `row_label`, `column_path`, `source_crop` and
+  `sign_conflicts`. Labels and headings give context, including units as printed.
+  Confirm panel, scale and footnotes before reuse. An inspection `source_crop`
+  by itself leaves authority unchanged. Only a finite, unannotated number with
+  exact semantic external reference agreement, no reader disagreement and no
+  grid findings gets a `value_for_calculation` string. Otherwise cell and
+  normalized JSON use null and normalized CSV uses an empty field.
+  Raw table CSV remains the extracted grid.
+- Decimal warnings identify zero-based `[row, column]` pairs in `grid_audit.findings[].cells`.
+  Run `pdf2md review-tables VERSION --flagged -o REVIEW.html` for a targeted
+  review of numeric cells with decimal or sign warnings. The sheet highlights
+  the extracted cell beside its source and exports individual labels keyed by
+  source hash and run fingerprint. Use a path outside the bundle for review work.
+  Keep these labels separate from a randomly sampled evaluation.
 - Unchanged files under `assets/` are hard-linked across completed versions. Each
   version keeps normal relative paths, and pruning an older version does not remove
   bytes still referenced by a newer one. Treat generated assets as immutable: an

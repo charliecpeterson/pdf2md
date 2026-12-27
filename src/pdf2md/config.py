@@ -16,10 +16,10 @@ class Config:
     engine: str = "docling"        # docling | mineru | marker
     mineru_executable: str = "mineru"
     marker_executable: str = "marker_single"
-    # Fine-deskew textless raster pages before MinerU layout detection. The gate
+    # Default on for MinerU, opt-in for Docling. The gate
     # refuses weak, sub-degree, and out-of-range angles; original page geometry is
     # restored afterward so crops remain tied to the source PDF.
-    deskew_scans: bool = True
+    deskew_scans: bool | None = None
     device: str = "auto"          # auto | mps | cuda | cpu
     # Formula→LaTeX enrichment is accurate but slow (minutes for equation-heavy
     # papers); turn off for speed or for large/scanned books.

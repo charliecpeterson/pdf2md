@@ -640,6 +640,10 @@ def test_external_reference_evidence_and_gate(tmp_path):
         if (item["semantic_key"] or {}).get("column") == "E"
     }
     assert statuses == {"44": "externally_verified", "45": "external_disagreement"}
+    assert {
+        (item["semantic_key"] or {}).get("atomic_number"): item["value_for_calculation"]
+        for item in evidence if (item["semantic_key"] or {}).get("column") == "E"
+    } == {"44": "1.2500", "45": None}
     decisions = {
         (item["semantic_key"] or {}).get("atomic_number"): (
             item["best_value"], item["confidence"], item["resolution_basis"]
@@ -661,3 +665,20 @@ def test_external_reference_evidence_and_gate(tmp_path):
     report = compare_external_reference(tmp_path, reference)
     assert (report["agree"], report["disagree"], report["tool_refused"]) == (1, 1, 1)
     assert compare_external_reference(tmp_path, None)["no_reference"] == 1
+
+
+def test_sign_conflicts_and_grid_findings_withhold_calculation():
+    assert table_verify._sign_conflict("-0.24", "0.240")
+    assert table_verify._sign_conflict("2.0", "−2.0")
+    assert not table_verify._sign_conflict("-0", "0")
+    assert not table_verify._sign_conflict("-0.24", "24")
+    table = TableData("t", 1, None, gfm="")
+    record = dict(verification_status="externally_verified", value_status="numeric",
+                  reader_outcome="agree", numeric_value="-0.24", sign_conflicts=[])
+    assert table_verify._calculation_value(record, table) == "-0.24"
+    for change in (dict(sign_conflicts=["reader"]), dict(value_status="annotated_numeric"),
+                   dict(verification_status="candidate"), dict(reader_outcome="disagree"),
+                   dict(numeric_value="NaN")):
+        assert table_verify._calculation_value(record | change, table) is None
+    table.grid_audit = {"findings": [{"kind": "merged_rows"}]}
+    assert table_verify._calculation_value(record, table) is None

@@ -4,10 +4,13 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable
+from html import unescape
+from itertools import groupby
 
 from pdf2md.logging import get_logger
 from pdf2md.passage_tokenizer import PassageTokenizer
 from pdf2md.schema import BlockType
+from pdf2md.tables import html_header_depth, html_rows
 
 log = get_logger("passages")
 
@@ -123,12 +126,74 @@ def _is_marker(line: str) -> bool:
     return stripped.startswith(">") or stripped.startswith("*[pdf2md]")
 
 
+def _header_ranges(row: list[str]) -> str:
+    """Compact repeated span text while retaining its zero-based column range."""
+    fields = []
+    for value, group in groupby(enumerate(row), key=lambda pair: pair[1]):
+        indices = [index for index, _ in group]
+        start, end = indices[0], indices[-1]
+        key = str(start) if start == end else f"{start}-{end}"
+        fields.append(f"{key}={value}")
+    return " | ".join(fields)
+
+
+def _html_table_parts(
+    text: str,
+    contextualize: Callable[[str], str],
+    tokenizer: PassageTokenizer,
+    max_tokens: int,
+) -> list[str] | None:
+    match = re.search(r"<table\b.*?</table\s*>", text, re.I | re.S)
+    if not match or text[match.end():].strip() or text.lower().count("<table") != 1:
+        return None
+    markup = match[0]
+    grid, _ = html_rows(markup)
+    if not grid or not any(grid):
+        return None
+    depth = html_header_depth(markup)
+    context = [text[:match.start()].strip()]
+    caption = re.search(r"<caption\b[^>]*>(.*?)</caption>", markup, re.I | re.S)
+    if caption:
+        title = unescape(re.sub(r"<[^>]*>", "", caption[1])).strip()
+        if title and title not in context[0]:
+            context.append(title)
+    # Keep the original HTML in Markdown. Retrieval uses the same expanded
+    # coordinates as the table artifact, including the header rows in the index.
+    escaped = [[cell.replace("\\", "\\\\").replace("|", r"\|") for cell in row] for row in grid]
+    headers = [f"Columns: {_header_ranges(row)}" for row in escaped[:depth]]
+    header = "\n".join(filter(None, [*context, *headers]))
+    rows = []
+    for i, row in enumerate(escaped[depth:], depth):
+        line = f"Row {i}: " + " | ".join(row)
+        if _fits(line, contextualize, tokenizer, max_tokens):
+            rows.append(line)
+            continue
+        # A single oversized cell can fill multiple passages. Keep coordinates
+        # on each fragment even when repeating the full header is impossible.
+        for col, cell in enumerate(row):
+            prefix = f"Row {i}, column {col}: "
+            try:
+                fragments = _split_oversized(
+                    cell, lambda part, label=prefix: contextualize(label + part),
+                    tokenizer, max_tokens,
+                )
+            except ValueError:
+                rows.append(prefix + cell)
+            else:
+                rows.extend(prefix + part for part in fragments or [""])
+    return _pack_table(header, rows, "", contextualize, tokenizer, max_tokens)
+
+
 def _split_table(
     text: str,
     contextualize: Callable[[str], str],
     tokenizer: PassageTokenizer,
     max_tokens: int,
 ) -> list[str] | None:
+    if "<table" in text.lower():
+        parts = _html_table_parts(text, contextualize, tokenizer, max_tokens)
+        if parts is not None:
+            return parts
     lines = [line.rstrip() for line in text.strip().splitlines()]
     separator_index = next(
         (index for index, line in enumerate(lines) if _GFM_SEPARATOR.match(line)),
@@ -156,9 +221,19 @@ def _split_table(
     rows = [line for line in lines[separator_index + 1 :] if line.strip()]
     if not rows:
         return [text.strip()]
+    return _pack_table(header, rows, preamble, contextualize, tokenizer, max_tokens)
 
+
+def _pack_table(
+    header: str,
+    rows: list[str],
+    preamble: str,
+    contextualize: Callable[[str], str],
+    tokenizer: PassageTokenizer,
+    max_tokens: int,
+) -> list[str]:
     def with_header(body: str) -> str:
-        return f"{header}\n{body}" if body else header
+        return f"{header}\n{body}" if header and body else header or body
 
     if not _fits(header, contextualize, tokenizer, max_tokens):
         # A table whose caption and column-header row together exceed the budget
@@ -171,7 +246,7 @@ def _split_table(
             "without a repeated header", max_tokens,
         )
         return _pack_units(
-            [*context, *lines[grid_index : separator_index + 1], *rows],
+            [header, *rows],
             contextualize, tokenizer, max_tokens, separator="\n",
         )
 
@@ -189,6 +264,9 @@ def _split_table(
             current = [row]
             continue
 
+        if _fits(row, contextualize, tokenizer, max_tokens):
+            parts.append(row)
+            continue
         try:
             row_parts = [
                 with_header(part)
@@ -207,6 +285,8 @@ def _split_table(
         parts.extend(row_parts)
     if current:
         parts.append(with_header("\n".join(current)))
+    if header and not any(part.startswith(header) for part in parts):
+        parts.insert(0, header)
     if preamble and parts and _fits(
         f"{preamble}\n{parts[0]}", contextualize, tokenizer, max_tokens
     ):

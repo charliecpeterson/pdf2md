@@ -49,7 +49,7 @@ def _store_source(pdf_path: Path, document_dir: Path, expected_sha256: str) -> P
 
 
 def _installed_versions(config: Config, engine: Engine | None) -> dict[str, str]:
-    distributions = ["pypdfium2", "rapidocr", "wordninja"]
+    distributions = ["pypdfium2", "rapidocr", "wordninja", "markdown-it-py", "latex2mathml"]
     engine_name = getattr(engine, "name", config.engine)
     if engine_name == "docling":
         distributions.append("docling")
@@ -101,7 +101,8 @@ def _engine_implementation_sha256() -> str:
     """The adapters, and the module that writes an engine state and reads it back."""
     package_root = Path(__file__).parent
     return _sources_sha256(
-        [*(package_root / "engines").rglob("*.py"), package_root / "engine_state.py"]
+        [*(package_root / "engines").rglob("*.py"), package_root / "engine_state.py",
+         package_root / "scan_deskew.py", package_root / "calibrate.py"]
     )
 
 
@@ -132,7 +133,7 @@ def _engine_identity(engine: Engine | None, config: Config) -> dict[str, str]:
             from pdf2md.engines.mineru import MinerUEngine
 
             candidate = MinerUEngine(
-                config.mineru_executable, deskew_scans=config.deskew_scans,
+                config.mineru_executable, deskew_scans=config.deskew_scans is not False,
                 force_ocr=config.force_ocr,
             )
             return {

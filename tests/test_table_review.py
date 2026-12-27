@@ -151,3 +151,28 @@ def test_review_sheet_renders_missing_source_crop_from_provenance(tmp_path, monk
     page = report["html"].read_text()
     assert "No source crop is available" not in page
     assert "assets/table-review/tables_" in page
+
+
+def test_flagged_sheet_selects_exact_cells_and_binds_labels_to_conversion(tmp_path):
+    import pytest
+
+    version = _version(tmp_path)
+    path = version / "data/tables/table_1.json"
+    table = json.loads(path.read_text())
+    table["grid_audit"] = {"findings": [{"kind": "decimal_separator_lost", "cells": [[1, 2]]}]}
+    path.write_text(json.dumps(table))
+    path = version / "data/tables/table_2.cells.jsonl"
+    records = [json.loads(line) for line in path.read_text().splitlines()]
+    records[0]["sign_conflicts"] = ["reader"]
+    path.write_text("".join(json.dumps(record) + "\n" for record in records))
+    result = create_table_review(version, flagged=True)
+    assert result["sampled"] == 2
+    html = result["html"].read_text()
+    assert "Cells with decimal or sign warnings" in html
+    assert "JSON.stringify(payload, null, 2) + '\\n'" in html
+    labels = tmp_path / "labels.json"
+    labels.write_text(json.dumps({"documents": [{
+        "source_sha256": "a" * 64, "run_fingerprint": "other", "cells": []
+    }]}))
+    with pytest.raises(ValueError, match="different conversion"):
+        create_table_review(version, labels_path=labels)

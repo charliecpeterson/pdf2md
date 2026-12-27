@@ -121,9 +121,9 @@ def convert(
         False, "--no-scripts", help="Skip inline sub/superscript recovery (faster on large docs).",
         rich_help_panel="Equations",
     ),
-    no_deskew: bool = typer.Option(
-        False, "--no-deskew",
-        help="Skip conservative fine-deskewing of textless pages before MinerU OCR.",
+    deskew: bool | None = typer.Option(
+        None, "--deskew/--no-deskew",
+        help="Straighten skewed textless pages before OCR (MinerU on, Docling off).",
         rich_help_panel="Scans and OCR",
     ),
     force_ocr: bool = typer.Option(
@@ -260,8 +260,8 @@ def convert(
         cfg = _replace_config(cfg, force_ocr=True)
     if no_scripts:
         cfg = _replace_config(cfg, detect_scripts=False)
-    if no_deskew:
-        cfg = _replace_config(cfg, deskew_scans=False)
+    if deskew is not None:
+        cfg = _replace_config(cfg, deskew_scans=deskew)
     if transcribe:
         cfg = _replace_config(cfg, transcribe_equations=True)
     if describe:
@@ -316,6 +316,22 @@ def convert(
     _report(results)
     if any(r.failed for r in results):
         raise typer.Exit(1)
+
+
+@app.command()
+def reader(
+    document: Path = typer.Argument(..., exists=True, help="PDF, document or version directory."),
+    out: Path = typer.Option(None, "--out", "-o", help="Output root for a source PDF."),
+) -> None:
+    """Build the offline reader for a completed bundle without rerunning extraction."""
+    from pdf2md.enrichment import resolve_version
+    from pdf2md.reader import write_reader
+
+    try:
+        path = write_reader(resolve_version(document, output_root=out))
+    except (OSError, ValueError, KeyError) as exc:
+        raise typer.BadParameter(str(exc), param_hint="document") from exc
+    typer.echo(str(path))
 
 
 @app.command()

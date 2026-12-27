@@ -9,6 +9,7 @@ import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 from html.parser import HTMLParser
+from itertools import groupby
 
 from pdf2md.schema import TableData
 
@@ -537,6 +538,25 @@ def html_to_gfm(html: str) -> tuple[str, bool]:
     cells, nrows, ncols = _html_grid(html)
     spanning = any(cell.row_span > 1 or cell.col_span > 1 for cell in cells)
     return build_gfm(cells, nrows, ncols), spanning
+
+
+def html_header_depth(html: str) -> int:
+    """Leading column headers, excluding row labels even if every label is a th."""
+    cells, nrows, ncols = _html_grid(html)
+    depth = 0
+    for index, group in groupby(cells, key=lambda c: c.row):
+        row = list(group)
+        if index != depth:
+            break
+        # Some tables put the common scale in one spanning cell below the headings.
+        if depth and len(row) == 1 and row[0].col_span == ncols and ncols > 1:
+            depth += 1
+            break
+        columns = [c for c in row if c.col + c.col_span > 1 and c.text.strip()]
+        if not columns or not all(c.header for c in columns):
+            break
+        depth += 1
+    return depth if depth < nrows else 0
 
 
 def html_rows(html: str) -> tuple[list[list[str]], list[dict[str, int]]]:

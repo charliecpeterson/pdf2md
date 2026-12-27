@@ -60,6 +60,7 @@ from pdf2md.passages import check_passage_budget
 from pdf2md.recall import record_recall
 from pdf2md.run_identity import _run_inputs, _store_source, parse_fingerprint
 from pdf2md.run_metrics import RunMetrics, failed_optional_calls
+from pdf2md.scan_deskew import deskew_scanned_pdf, restore_source_geometry
 from pdf2md.scan_ocr import _vlm_ocr_pages
 from pdf2md.schema import BlockType, ConvertResult, Document
 from pdf2md.structure import build_structure
@@ -356,6 +357,12 @@ def _open_run(
         ) as engine_warnings:
             if engine_name == "mineru":
                 result = engine.convert(pdf_path)
+            elif engine_name == "docling" and config.deskew_scans:
+                with progress.heartbeat(heartbeat), deskew_scanned_pdf(pdf_path) as prepared:
+                    result = engine.convert(prepared.path)
+                    restore_source_geometry(result, prepared.angles)
+                    if prepared.angles:
+                        log.info("deskewed %d pages before Docling OCR", len(prepared.angles))
             else:
                 with progress.heartbeat(heartbeat):
                     result = engine.convert(pdf_path)

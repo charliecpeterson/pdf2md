@@ -10,6 +10,7 @@ import math
 import tempfile
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import NamedTuple
 
@@ -143,6 +144,12 @@ def restore_source_geometry(result: EngineResult, angles: dict[int, float]) -> N
     if not angles:
         return
     for block in result.blocks:
+        block.source_spans = [
+            replace(span, bbox=_source_bbox(
+                span.bbox, result.page_sizes[span.page], angles[span.page]
+            )) if span.page in angles else span
+            for span in block.source_spans
+        ]
         angle = angles.get(block.page)
         if angle:
             block.bbox = _source_bbox(block.bbox, result.page_sizes[block.page], angle)
@@ -150,7 +157,14 @@ def restore_source_geometry(result: EngineResult, angles: dict[int, float]) -> N
     for table in result.tables:
         angle = angles.get(table.page)
         if angle:
-            table.bbox = _source_bbox(table.bbox, result.page_sizes[table.page], angle)
+            size = result.page_sizes[table.page]
+            table.bbox = _source_bbox(table.bbox, size, angle)
+            raw = result.raw_tables.get(table.block_id)
+            if raw:
+                raw.cells = [
+                    replace(cell, bbox=_source_bbox(cell.bbox, size, angle))
+                    for cell in raw.cells
+                ]
     for figure in result.figures:
         angle = angles.get(figure.page)
         if angle:

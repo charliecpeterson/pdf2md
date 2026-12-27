@@ -20,6 +20,7 @@ RESOLUTION_FIELDS = [
     "primary_value",
     "reader_value",
     "best_value",
+    "value_for_calculation",
     "confidence",
     "resolution_basis",
     "validator_preference",
@@ -138,6 +139,8 @@ def enrich_normalized_datasets(tables: list[TableData], version_dir: Path) -> No
         json_path = version_dir / json_relative
         dataset = json.loads(json_path.read_text())
         dataset["schema_version"] = 6
+        for record in records:
+            record["value_for_calculation"] = record["value_for_calculation"] or None
         dataset["records"] = records
         json_path.write_text(json.dumps(dataset, indent=2, ensure_ascii=False) + "\n")
 
@@ -158,7 +161,7 @@ def _resolve_disagreement(
 
     row_index = int(record["source_row"])
     column_index = int(record["source_column"])
-    key_column = _key_column(column_index, layout)
+    key_column = panel_key_column(column_index, layout)
     primary_score = _continuity_score(rows, row_index, column_index, key_column, primary)
     reader_score = _continuity_score(rows, row_index, column_index, key_column, reader)
     if primary_score is not None and reader_score is not None:
@@ -177,7 +180,7 @@ def _resolve_disagreement(
     return None
 
 
-def _key_column(column_index: int, layout: RepeatedPanelLayout | None) -> int:
+def panel_key_column(column_index: int, layout: RepeatedPanelLayout | None) -> int:
     if layout is None:
         return 0
     for panel_index, start in enumerate(layout.starts):

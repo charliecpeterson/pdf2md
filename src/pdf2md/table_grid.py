@@ -29,6 +29,7 @@ class TableFinding:
     severity: str
     detail: str
     rows: tuple[int, ...] = ()
+    cells: tuple[tuple[int, int], ...] = ()
 
 # Thousands separators are part of a number; a trailing comma is a list.
 _NUMBER = re.compile(r"[−‑–-]?\d(?:[\d,]*\d)?(?:\.\d+)?|[−‑–-]?\.\d+")
@@ -358,13 +359,18 @@ def grid_findings(header: list[str], rows: list[list[str]]) -> list[TableFinding
     lost = _lost_separator_columns(rows, numeric)
     for entry in lost:
         shown = ", ".join(repr(cell) for cell in entry["cells"][:4])
+        column = entry["column"]
+        suspects = set(entry["cells"])
         findings.append(TableFinding(
             "decimal_separator_lost",
             "high",
             f"column {entry['column']} is mostly values with {entry['places']} decimal "
             f"place(s), and {len(entry['cells'])} cell(s) have none while being far "
-            f"larger than the rest ({shown}) — the signature of a decimal separator "
-            f"the text layer dropped, endemic to middle-dot typesetting",
+            f"larger than the rest ({shown}). Check for missing decimal separators "
+            f"against the source. The integers may be correct.",
+            # The artifact includes the header at row zero.
+            cells=tuple((i, column) for i, row in enumerate(rows, 1)
+                        if column < len(row) and row[column].strip() in suspects),
         ))
 
     absorbed = _absorbed_header_columns(header, rows, numeric, _column_values(rows))

@@ -405,6 +405,7 @@ def test_table_continuations_repeat_caption_and_header_without_splitting_rows():
         table_block.bbox,
         "| State | Energy (Eh) |\n| --- | --- |\n"
         "| 1s | -0.50 |\n| 2s | -0.12 |\n| 2p | -0.11 |",
+        source_crop="assets/table.png",
     )]
     tokenizer = _WordTokenizer()
     records = build_passages(
@@ -426,6 +427,8 @@ def test_table_continuations_repeat_caption_and_header_without_splitting_rows():
         assert record["display_text"].endswith(row)
         assert record["tokenizer"]["count"] <= 36
         assert record["content_types"] == ["table", "caption"]
+        assert record["assets"][0]["path"] == "assets/table.png"
+        assert record["authority"] == "text"
         assert [source["block_id"] for source in record["sources"]] == [
             "#/table", "#/caption",
         ]
@@ -644,3 +647,32 @@ def test_a_passage_holding_a_c1_line_separator_stays_one_jsonl_record(tmp_path):
     assert len(raw.splitlines()) == 2 + raw.count(nel)
     assert len([line for line in raw.split("\n") if line.strip()]) == 2
     assert len(_load_passages(tmp_path)) == 2
+
+
+def test_html_passages_keep_data_rows_and_spanning_headers():
+    text = (
+        '<table><caption>Results</caption><tr><th rowspan="2">Ion</th>'
+        '<th colspan="2">E</th></tr><tr><th>A</th><th>B</th></tr>'
+        + "\n".join(f"<tr> <th>Y|{i}</th> <td>{i}</td> <td>−2</td></tr>" for i in range(12))
+        + "</table>"
+    )
+    parts = split_passage_text(text, BlockType.TABLE, lambda s: s, _WordTokenizer(), 30)
+    assert len(parts) > 1
+    for part in parts:
+        assert part.startswith("Results\nColumns: 0=Ion | 1-2=E\nColumns: 0=Ion | 1=A | 2=B\n")
+        assert len(part.split()) <= 30
+    assert [row for part in parts for row in part.splitlines() if row.startswith("Row ")] == [
+        f"Row {i + 2}: Y\\|{i} | {i} | −2" for i in range(12)
+    ]
+
+
+def test_oversized_html_cell_keeps_its_coordinates_and_header():
+    words = [f"w{i}" for i in range(100)]
+    text = ("<table><tr><th>Ion</th><th>Notes</th></tr><tr><td>Y</td><td>"
+            + " ".join(words) + "</td></tr></table>")
+    parts = split_passage_text(text, BlockType.TABLE, lambda s: s, _WordTokenizer(), 12)
+    assert all(len(part.split()) <= 12 for part in parts)
+    assert "Columns: 0=Ion | 1=Notes" in parts[0]
+    lines = [line for part in parts for line in part.splitlines() if line.startswith("Row ")]
+    assert lines[0] == "Row 1, column 0: Y"
+    assert [word for line in lines[1:] for word in line.removeprefix("Row 1, column 1: ").split()] == words

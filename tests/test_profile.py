@@ -483,6 +483,7 @@ def test_manifest_distinguishes_scanned_table_candidate_from_authority(tmp_path)
         "representation": "image_with_ocr_candidate",
         "authority": "image",
         "crop": "assets/table.png",
+        "source_crop": "assets/table.png",
         "candidate": "data/tables/table.md",
         "csv": "data/tables/table.csv",
         "json": "data/tables/table.json",
@@ -666,3 +667,16 @@ def test_full_equation_coverage_says_nothing():
     dimensions = {"equation_text_coverage": {"numerator": 4, "denominator": 4}}
 
     assert _equation_coverage_note(SimpleNamespace(equations_transcribed=4), dimensions) == []
+
+
+def test_flagged_ocr_table_does_not_reduce_other_tables_verified():
+    blocks = [Block(name, BlockType.TABLE, "", 1) for name in ("clean", "scan")]
+    blocks[1].extra.update(ocr=True, crop_path="assets/scan.png")
+    tables = [TableData(b.id, 1, None, gfm="| A |\n|---|\n| 1 |") for b in blocks]
+    tables[1].grid_audit = {"findings": [{"kind": "merged_rows"}]}
+    root = build_structure(blocks, None, title="D", page_count=1).root
+    doc = Document("x" * 64, "/x.pdf", "x" * 64, 1, 1, root, blocks=blocks, tables=tables)
+    doc.coverage = CoverageReport(doc.doc_id, total_blocks=2, emitted=1, cropped=1,
+                                  flagged=0, dropped=0)
+    dims = build_profile(doc).quality_scorecard["dimensions"]
+    assert dims["table_verification_coverage"]["ratio"] == 0.5

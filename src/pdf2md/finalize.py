@@ -25,6 +25,7 @@ from pdf2md.passage_tokenizer import load_passage_tokenizer
 from pdf2md.passages import write_passages
 from pdf2md.plus_minus import plus_minus_flags
 from pdf2md.profile import build_profile, write_manifest, write_profile
+from pdf2md.reader import write_reader
 from pdf2md.reading_order import reading_order_flags
 from pdf2md.recall import recall_review_flags
 from pdf2md.review import build_review_queue, write_review_files
@@ -109,7 +110,9 @@ def _finalize_bundle(run: _Run) -> ConvertResult:
         review_queue=review_queue,
         passage_count=passage_count,
         document_metadata=run.document_metadata,
+        run_fingerprint=run.fingerprint,
     )
+    write_reader(run.vdir)
     with chunks_path.open() as chunks_file:
         chunk_count = sum(1 for _ in chunks_file)
     run.metrics.finish(
@@ -143,6 +146,7 @@ def _finalize_bundle(run: _Run) -> ConvertResult:
         run.md_files,
         run_metrics=run_metrics,
         passage_count=passage_count,
+        review_queue=review_queue,
     )
 
     finished = datetime.now(UTC)

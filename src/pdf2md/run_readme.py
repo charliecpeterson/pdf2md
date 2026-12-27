@@ -256,7 +256,7 @@ def _conservation_lines(report: dict) -> list[str]:
 
 def write_readme(version_dir: Path, doc: Document, meta: dict, profile: DocumentProfile,
                  md_files: list[Path], *, run_metrics: dict | None = None,
-                 passage_count: int | None = None) -> Path:
+                 passage_count: int | None = None, review_queue: dict | None = None) -> Path:
     """README.md: a human run summary — what the doc is, what's in it, how much to
     trust it, and where to start. Renders first when the output folder is opened."""
     names = [p.name for p in md_files]
@@ -274,12 +274,28 @@ def write_readme(version_dir: Path, doc: Document, meta: dict, profile: Document
         (p.figures, "figures"), (p.code_blocks, "code blocks"),
     ] if n) or "text only"
 
+    first = next((item for item in (review_queue or {}).get("items", [])
+                  if item["disposition"] == "action_required"), None)
+    attention = []
+    if first:
+        attention = [
+            f"Check [PDF page {first['page']}]({first['source_page']}) first. "
+            f"{' '.join(first['reason'].split())[:240]}",
+            "",
+        ]
     lines = [
         f"# {meta.get('title') or Path(doc.source_path).stem} — conversion summary",
         "",
         f"`{Path(doc.source_path).name}` · {p.pages} pages · `doc_id {doc.doc_id[:16]}` · "
         f"converted by pdf2md.",
         "",
+        "## Where to start",
+        "",
+        f"[Open offline reader](reader.html) · [Markdown]({contents}) · "
+        f"[Source PDF](../source.pdf) · [Review queue](review.md) "
+        f"({review_counts['action_required']} require attention)",
+        "",
+        *attention,
         *_scorecard_lines(p, next((b.engine for b in doc.blocks), "docling")),
         *_metadata_evidence_lines(meta),
         "## Coverage",
@@ -291,12 +307,12 @@ def write_readme(version_dir: Path, doc: Document, meta: dict, profile: Document
         f"Source-dependent entries: {review_counts['source_dependent']}.",
         f"Informational entries: {review_counts['informational']}.",
         (
-            f"Tables: {p.tables_verified} verified structured, "
+            f"Tables: {p.tables_verified} structured, "
             f"{p.tables_candidates} structured OCR candidate(s), "
             f"{p.tables_image_only} image-only"
             + (
                 f"; {p.tables_structurally_flagged} with structural findings "
-                f"(rows merged, dropped, or shifted) — see review.md"
+                f"(see review.md for the evidence)"
                 if p.tables_structurally_flagged else ""
             )
             + "."
@@ -374,7 +390,7 @@ def write_readme(version_dir: Path, doc: Document, meta: dict, profile: Document
         ),
         "",
         *_run_summary_lines(run_metrics),
-        "## Where to start",
+        "## Bundle files",
         "",
         f"Open [`{contents}`]({contents})"
         + (" for the linked contents tree." if contents == "index.md" else " for the document."),
