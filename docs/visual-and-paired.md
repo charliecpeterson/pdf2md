@@ -5,6 +5,9 @@ PDF page with each answer. Open a crop when the claim depends on a symbol, tick
 or panel, and check that the crop actually shows it. An adjacent image can make
 a correct answer worse.
 
+The [follow-up retrieval study](linked-evidence.md) tests selecting a visual
+and its discussion together on six fresh papers.
+
 These are development results from 26 December 2026. The [results file](results/visual-and-paired-2026-12-26.json)
 lists misses, input hashes, token totals and the decision rules set before
 inference. Conversion and search defaults are unchanged.

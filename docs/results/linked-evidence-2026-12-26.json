@@ -1,0 +1,643 @@
+{
+  "revision": "ec831dede2e66ea25edaf926f27db197eadbfef3",
+  "probe_sha256": "6f275ada341aaf9183ecf35e5006bc80c8a01b568d89ba2798331167c9aea84a",
+  "tests_sha256": {
+    "linked_evidence_crops.json": "c9b5edec3b759b508c3f0fe6073271e3e063ca1f0d8959f670c0a16dbefa0baf",
+    "linked_evidence_questions.json": "3ed11a55fdf0224ec053983d0da0085d65ea4709cc1f807e48888ca8f4e817a8",
+    "linked_evidence_targets.json": "be5906c3cad55a9f4246883fd411fcbbe854d7730be65c2288c785f049d0c1f6"
+  },
+  "rule": "At three results, require >=4 more complete queries than lexical, >=2 more than type-only and >=2 more than label-only. Require no net discussion recall loss and nonnegative net in each query stratum relative to lexical. No default rollout on this pilot alone.",
+  "exploratory_arms": [
+    "adjacent",
+    "preserve"
+  ],
+  "followup_rule": "Require >=21 discussion hits on both snapshots, lose no successful pairs against linked on either, and preserve the same budget.",
+  "n_papers": 6,
+  "n_targets": 12,
+  "n_queries_per_run": 24,
+  "cuda": {
+    "raw_sha256": "a388d853faad03429f5e3737601a0331a009e7542e4f3fc152bca4bd231d1596",
+    "groups": {
+      "all": {
+        "lexical": {
+          "visual": 10,
+          "discussion": 21,
+          "both": 8,
+          "lexical": 22013
+        },
+        "type": {
+          "visual": 11,
+          "discussion": 19,
+          "both": 9,
+          "lexical": 20652
+        },
+        "number": {
+          "visual": 15,
+          "discussion": 19,
+          "both": 12,
+          "lexical": 20555
+        },
+        "linked": {
+          "visual": 19,
+          "discussion": 19,
+          "both": 18,
+          "lexical": 19654
+        },
+        "adjacent": {
+          "visual": 16,
+          "discussion": 7,
+          "both": 7,
+          "lexical": 14108
+        },
+        "preserve": {
+          "visual": 19,
+          "discussion": 21,
+          "both": 18,
+          "lexical": 19127
+        }
+      },
+      "named": {
+        "lexical": {
+          "visual": 6,
+          "discussion": 11,
+          "both": 5,
+          "lexical": 10869
+        },
+        "type": {
+          "visual": 7,
+          "discussion": 10,
+          "both": 6,
+          "lexical": 10282
+        },
+        "number": {
+          "visual": 11,
+          "discussion": 10,
+          "both": 9,
+          "lexical": 10185
+        },
+        "linked": {
+          "visual": 10,
+          "discussion": 10,
+          "both": 10,
+          "lexical": 9691
+        },
+        "adjacent": {
+          "visual": 11,
+          "discussion": 5,
+          "both": 5,
+          "lexical": 7076
+        },
+        "preserve": {
+          "visual": 10,
+          "discussion": 11,
+          "both": 10,
+          "lexical": 9454
+        }
+      },
+      "topic": {
+        "lexical": {
+          "visual": 4,
+          "discussion": 10,
+          "both": 3,
+          "lexical": 11144
+        },
+        "type": {
+          "visual": 4,
+          "discussion": 9,
+          "both": 3,
+          "lexical": 10370
+        },
+        "number": {
+          "visual": 4,
+          "discussion": 9,
+          "both": 3,
+          "lexical": 10370
+        },
+        "linked": {
+          "visual": 9,
+          "discussion": 9,
+          "both": 8,
+          "lexical": 9963
+        },
+        "adjacent": {
+          "visual": 5,
+          "discussion": 2,
+          "both": 2,
+          "lexical": 7032
+        },
+        "preserve": {
+          "visual": 9,
+          "discussion": 10,
+          "both": 8,
+          "lexical": 9673
+        }
+      },
+      "figure": {
+        "lexical": {
+          "visual": 10,
+          "discussion": 12,
+          "both": 8,
+          "lexical": 13354
+        },
+        "type": {
+          "visual": 10,
+          "discussion": 12,
+          "both": 8,
+          "lexical": 13165
+        },
+        "number": {
+          "visual": 11,
+          "discussion": 12,
+          "both": 9,
+          "lexical": 13143
+        },
+        "linked": {
+          "visual": 14,
+          "discussion": 13,
+          "both": 13,
+          "lexical": 13053
+        },
+        "adjacent": {
+          "visual": 11,
+          "discussion": 5,
+          "both": 5,
+          "lexical": 10625
+        },
+        "preserve": {
+          "visual": 14,
+          "discussion": 13,
+          "both": 13,
+          "lexical": 12870
+        }
+      },
+      "equation": {
+        "lexical": {
+          "visual": 0,
+          "discussion": 9,
+          "both": 0,
+          "lexical": 8659
+        },
+        "type": {
+          "visual": 1,
+          "discussion": 7,
+          "both": 1,
+          "lexical": 7487
+        },
+        "number": {
+          "visual": 4,
+          "discussion": 7,
+          "both": 3,
+          "lexical": 7412
+        },
+        "linked": {
+          "visual": 5,
+          "discussion": 6,
+          "both": 5,
+          "lexical": 6601
+        },
+        "adjacent": {
+          "visual": 5,
+          "discussion": 2,
+          "both": 2,
+          "lexical": 3483
+        },
+        "preserve": {
+          "visual": 5,
+          "discussion": 8,
+          "both": 5,
+          "lexical": 6257
+        }
+      }
+    },
+    "paired_by_paper": {
+      "2407.21464": {
+        "lexical": 1,
+        "type": 1,
+        "number": 1,
+        "linked": 3,
+        "adjacent": 0,
+        "preserve": 3
+      },
+      "2501.10631": {
+        "lexical": 2,
+        "type": 3,
+        "number": 3,
+        "linked": 2,
+        "adjacent": 2,
+        "preserve": 2
+      },
+      "2507.17591": {
+        "lexical": 2,
+        "type": 2,
+        "number": 3,
+        "linked": 4,
+        "adjacent": 1,
+        "preserve": 4
+      },
+      "2508.01053": {
+        "lexical": 1,
+        "type": 1,
+        "number": 1,
+        "linked": 2,
+        "adjacent": 0,
+        "preserve": 2
+      },
+      "2508.05031": {
+        "lexical": 2,
+        "type": 2,
+        "number": 2,
+        "linked": 4,
+        "adjacent": 2,
+        "preserve": 4
+      },
+      "2510.27538": {
+        "lexical": 0,
+        "type": 0,
+        "number": 2,
+        "linked": 3,
+        "adjacent": 2,
+        "preserve": 3
+      }
+    },
+    "linked_compared_to": {
+      "lexical": {
+        "wins": [
+          "drum-setup topic",
+          "spheres named",
+          "charge named",
+          "charge topic",
+          "wetting topic",
+          "msd named",
+          "msd topic",
+          "oscillations named",
+          "oscillations topic",
+          "forces named"
+        ],
+        "losses": []
+      },
+      "type": {
+        "wins": [
+          "drum-setup topic",
+          "spheres named",
+          "charge named",
+          "charge topic",
+          "wetting topic",
+          "msd named",
+          "msd topic",
+          "oscillations named",
+          "oscillations topic",
+          "forces named"
+        ],
+        "losses": [
+          "flow-rule named"
+        ]
+      },
+      "number": {
+        "wins": [
+          "drum-setup topic",
+          "spheres named",
+          "charge topic",
+          "wetting topic",
+          "msd named",
+          "msd topic",
+          "oscillations topic"
+        ],
+        "losses": [
+          "flow-rule named"
+        ]
+      },
+      "adjacent": {
+        "wins": [
+          "drum-setup named",
+          "drum-setup topic",
+          "spheres named",
+          "spectrum named",
+          "spectrum topic",
+          "charge topic",
+          "wetting named",
+          "wetting topic",
+          "msd named",
+          "msd topic",
+          "oscillations topic"
+        ],
+        "losses": []
+      },
+      "preserve": {
+        "wins": [],
+        "losses": []
+      }
+    }
+  },
+  "mps": {
+    "raw_sha256": "d11322323ee1cd86e8b3111b5cfa0b04580ba62ab7fa5b617d42422af1170e78",
+    "groups": {
+      "all": {
+        "lexical": {
+          "visual": 10,
+          "discussion": 21,
+          "both": 8,
+          "lexical": 22193
+        },
+        "type": {
+          "visual": 10,
+          "discussion": 19,
+          "both": 8,
+          "lexical": 20124
+        },
+        "number": {
+          "visual": 15,
+          "discussion": 19,
+          "both": 12,
+          "lexical": 19977
+        },
+        "linked": {
+          "visual": 20,
+          "discussion": 21,
+          "both": 19,
+          "lexical": 19376
+        },
+        "adjacent": {
+          "visual": 16,
+          "discussion": 7,
+          "both": 7,
+          "lexical": 13372
+        },
+        "preserve": {
+          "visual": 20,
+          "discussion": 21,
+          "both": 19,
+          "lexical": 19193
+        }
+      },
+      "named": {
+        "lexical": {
+          "visual": 6,
+          "discussion": 11,
+          "both": 5,
+          "lexical": 11092
+        },
+        "type": {
+          "visual": 6,
+          "discussion": 10,
+          "both": 5,
+          "lexical": 10002
+        },
+        "number": {
+          "visual": 11,
+          "discussion": 10,
+          "both": 9,
+          "lexical": 9855
+        },
+        "linked": {
+          "visual": 11,
+          "discussion": 11,
+          "both": 11,
+          "lexical": 9580
+        },
+        "adjacent": {
+          "visual": 11,
+          "discussion": 5,
+          "both": 5,
+          "lexical": 6688
+        },
+        "preserve": {
+          "visual": 11,
+          "discussion": 11,
+          "both": 11,
+          "lexical": 9515
+        }
+      },
+      "topic": {
+        "lexical": {
+          "visual": 4,
+          "discussion": 10,
+          "both": 3,
+          "lexical": 11101
+        },
+        "type": {
+          "visual": 4,
+          "discussion": 9,
+          "both": 3,
+          "lexical": 10122
+        },
+        "number": {
+          "visual": 4,
+          "discussion": 9,
+          "both": 3,
+          "lexical": 10122
+        },
+        "linked": {
+          "visual": 9,
+          "discussion": 10,
+          "both": 8,
+          "lexical": 9796
+        },
+        "adjacent": {
+          "visual": 5,
+          "discussion": 2,
+          "both": 2,
+          "lexical": 6684
+        },
+        "preserve": {
+          "visual": 9,
+          "discussion": 10,
+          "both": 8,
+          "lexical": 9678
+        }
+      },
+      "figure": {
+        "lexical": {
+          "visual": 10,
+          "discussion": 12,
+          "both": 8,
+          "lexical": 13354
+        },
+        "type": {
+          "visual": 10,
+          "discussion": 12,
+          "both": 8,
+          "lexical": 13165
+        },
+        "number": {
+          "visual": 11,
+          "discussion": 12,
+          "both": 9,
+          "lexical": 13143
+        },
+        "linked": {
+          "visual": 14,
+          "discussion": 13,
+          "both": 13,
+          "lexical": 13053
+        },
+        "adjacent": {
+          "visual": 11,
+          "discussion": 5,
+          "both": 5,
+          "lexical": 10585
+        },
+        "preserve": {
+          "visual": 14,
+          "discussion": 13,
+          "both": 13,
+          "lexical": 12870
+        }
+      },
+      "equation": {
+        "lexical": {
+          "visual": 0,
+          "discussion": 9,
+          "both": 0,
+          "lexical": 8839
+        },
+        "type": {
+          "visual": 0,
+          "discussion": 7,
+          "both": 0,
+          "lexical": 6959
+        },
+        "number": {
+          "visual": 4,
+          "discussion": 7,
+          "both": 3,
+          "lexical": 6834
+        },
+        "linked": {
+          "visual": 6,
+          "discussion": 8,
+          "both": 6,
+          "lexical": 6323
+        },
+        "adjacent": {
+          "visual": 5,
+          "discussion": 2,
+          "both": 2,
+          "lexical": 2787
+        },
+        "preserve": {
+          "visual": 6,
+          "discussion": 8,
+          "both": 6,
+          "lexical": 6323
+        }
+      }
+    },
+    "paired_by_paper": {
+      "2407.21464": {
+        "lexical": 1,
+        "type": 1,
+        "number": 1,
+        "linked": 3,
+        "adjacent": 0,
+        "preserve": 3
+      },
+      "2501.10631": {
+        "lexical": 2,
+        "type": 2,
+        "number": 3,
+        "linked": 3,
+        "adjacent": 2,
+        "preserve": 3
+      },
+      "2507.17591": {
+        "lexical": 2,
+        "type": 2,
+        "number": 3,
+        "linked": 4,
+        "adjacent": 1,
+        "preserve": 4
+      },
+      "2508.01053": {
+        "lexical": 1,
+        "type": 1,
+        "number": 1,
+        "linked": 2,
+        "adjacent": 0,
+        "preserve": 2
+      },
+      "2508.05031": {
+        "lexical": 2,
+        "type": 2,
+        "number": 2,
+        "linked": 4,
+        "adjacent": 2,
+        "preserve": 4
+      },
+      "2510.27538": {
+        "lexical": 0,
+        "type": 0,
+        "number": 2,
+        "linked": 3,
+        "adjacent": 2,
+        "preserve": 3
+      }
+    },
+    "linked_compared_to": {
+      "lexical": {
+        "wins": [
+          "drum-setup topic",
+          "spheres named",
+          "flow-rule named",
+          "charge named",
+          "charge topic",
+          "wetting topic",
+          "msd named",
+          "msd topic",
+          "oscillations named",
+          "oscillations topic",
+          "forces named"
+        ],
+        "losses": []
+      },
+      "type": {
+        "wins": [
+          "drum-setup topic",
+          "spheres named",
+          "flow-rule named",
+          "charge named",
+          "charge topic",
+          "wetting topic",
+          "msd named",
+          "msd topic",
+          "oscillations named",
+          "oscillations topic",
+          "forces named"
+        ],
+        "losses": []
+      },
+      "number": {
+        "wins": [
+          "drum-setup topic",
+          "spheres named",
+          "charge topic",
+          "wetting topic",
+          "msd named",
+          "msd topic",
+          "oscillations topic"
+        ],
+        "losses": []
+      },
+      "adjacent": {
+        "wins": [
+          "drum-setup named",
+          "drum-setup topic",
+          "spheres named",
+          "flow-rule named",
+          "spectrum named",
+          "spectrum topic",
+          "charge topic",
+          "wetting named",
+          "wetting topic",
+          "msd named",
+          "msd topic",
+          "oscillations topic"
+        ],
+        "losses": []
+      },
+      "preserve": {
+        "wins": [],
+        "losses": []
+      }
+    }
+  }
+}

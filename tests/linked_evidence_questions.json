@@ -1,0 +1,134 @@
+[
+  {
+    "id": "drum-setup",
+    "paper": "2407.21464",
+    "source_sha256": "c82201f541213da10a9d6e9d5b631f5f83db31e0a72fb95c1531510cc08dba9f",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 3,
+    "discussion_page": 2,
+    "discussion_cue": "inner diameter",
+    "topic": "rotating drum apparatus and the tube dimensions"
+  },
+  {
+    "id": "spheres",
+    "paper": "2407.21464",
+    "source_sha256": "c82201f541213da10a9d6e9d5b631f5f83db31e0a72fb95c1531510cc08dba9f",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 3,
+    "discussion_page": 2,
+    "discussion_cue": "4.01 rpm",
+    "topic": "surface inclination of spherical HDPE grains and the drum speed"
+  },
+  {
+    "id": "grains",
+    "paper": "2501.10631",
+    "source_sha256": "fa7dc2a904f07426dceba8502761b748ff24e7eca14a10edefa52a7cab742478",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 2,
+    "discussion_page": 1,
+    "discussion_cue": "manufacturing process",
+    "topic": "tested granular materials and the origin of the elongated grains"
+  },
+  {
+    "id": "flow-rule",
+    "paper": "2501.10631",
+    "source_sha256": "fa7dc2a904f07426dceba8502761b748ff24e7eca14a10edefa52a7cab742478",
+    "kind": "equation",
+    "number": "2",
+    "visual_page": 1,
+    "discussion_page": 2,
+    "discussion_cue": "performs better",
+    "topic": "flow rule with a friction correction and how it compares against experimental data"
+  },
+  {
+    "id": "spectrum",
+    "paper": "2507.17591",
+    "source_sha256": "1e5ed39d1ccdc78625bbd623915b3fa426a573ecc49c782d22b37306a7480698",
+    "kind": "figure",
+    "number": "2",
+    "visual_page": 2,
+    "discussion_page": 2,
+    "discussion_cue": "300 Hz",
+    "topic": "charge measurement spectrum and the frequency offset used to estimate the thermal background"
+  },
+  {
+    "id": "charge",
+    "paper": "2507.17591",
+    "source_sha256": "1e5ed39d1ccdc78625bbd623915b3fa426a573ecc49c782d22b37306a7480698",
+    "kind": "equation",
+    "number": "1",
+    "visual_page": 2,
+    "discussion_page": 2,
+    "discussion_cue": "drag coefficient",
+    "topic": "charge from the electrical and thermal spectra and the meaning of the time window"
+  },
+  {
+    "id": "wetting",
+    "paper": "2508.01053",
+    "source_sha256": "94b559a8776fc584c5fa7346d2d2d00cd788569364262243f2724b06ac365bff",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 5,
+    "discussion_page": 4,
+    "discussion_cue": "precursor film",
+    "topic": "droplet geometry and the precursor film ahead of the visible drop on a smooth substrate"
+  },
+  {
+    "id": "profile",
+    "paper": "2508.01053",
+    "source_sha256": "94b559a8776fc584c5fa7346d2d2d00cd788569364262243f2724b06ac365bff",
+    "kind": "equation",
+    "number": "2.4",
+    "visual_page": 4,
+    "discussion_page": 5,
+    "discussion_cue": "spherical cap",
+    "topic": "radial height profile and its small droplet spherical cap limit"
+  },
+  {
+    "id": "velocity",
+    "paper": "2508.05031",
+    "source_sha256": "9bc61763b3134b6e0ed2970ac9b5de63d5a9cd32e0325f70d73608333c5386a5",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 4,
+    "discussion_page": 4,
+    "discussion_cue": "eighth order",
+    "topic": "optical detection scheme and how instantaneous velocity is estimated"
+  },
+  {
+    "id": "msd",
+    "paper": "2508.05031",
+    "source_sha256": "9bc61763b3134b6e0ed2970ac9b5de63d5a9cd32e0325f70d73608333c5386a5",
+    "kind": "equation",
+    "number": "10",
+    "visual_page": 3,
+    "discussion_page": 4,
+    "discussion_cue": "experimental curve converges",
+    "topic": "short time MSD approximation and convergence of the experiment near zero initial velocity"
+  },
+  {
+    "id": "oscillations",
+    "paper": "2510.27538",
+    "source_sha256": "7b4d9b8458caf3aeb47827842a157a7b652cf988c05d5141088471641f282944",
+    "kind": "figure",
+    "number": "1",
+    "visual_page": 4,
+    "discussion_page": 3,
+    "discussion_cue": "rotation-dominated",
+    "topic": "three oscillation phases and the onset of rotation and breakup in phase II"
+  },
+  {
+    "id": "forces",
+    "paper": "2510.27538",
+    "source_sha256": "7b4d9b8458caf3aeb47827842a157a7b652cf988c05d5141088471641f282944",
+    "kind": "equation",
+    "number": "1",
+    "visual_page": 5,
+    "discussion_page": 5,
+    "discussion_cue": "relative velocity",
+    "topic": "particle acceleration law and how the dissipative force depends on velocity"
+  }
+]

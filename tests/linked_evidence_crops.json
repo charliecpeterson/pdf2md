@@ -1,0 +1,68 @@
+{
+  "targets": {
+    "drum-setup": [
+      "passage-906c70bf0a90ed431e56",
+      "passage-0c8e6c4c6da2ef01d601"
+    ],
+    "spheres": [
+      "passage-1b0dba72841e28d8c000",
+      "passage-6147c4abac8c700d7b70"
+    ],
+    "grains": [
+      "passage-6ad9ecceb58c370f4559",
+      "passage-564cd2cf2ede55d79210"
+    ],
+    "flow-rule": [
+      "passage-63d043c47d272d3b89ac",
+      "passage-f92ee23f135800d4a2c8"
+    ],
+    "spectrum": [
+      "passage-97bc4f11742a58a5a5ac",
+      "passage-d7202e925dee67a0767f"
+    ],
+    "charge": [
+      "passage-59a236f8be95561784e1",
+      "passage-d7202e925dee67a0767f"
+    ],
+    "wetting": [
+      "passage-ad604dc1cfe350ef68e1",
+      "passage-f0d63ae8887368ee1bda"
+    ],
+    "profile": [
+      "passage-65e740ab72b35ceded7b",
+      "passage-075e5b3387a7bba4cbce"
+    ],
+    "velocity": [
+      "passage-2cc16178194f23213ede",
+      "passage-ed854f01cac356158462"
+    ],
+    "msd": [
+      "passage-8cebd5df44ad17534d09",
+      "passage-ed854f01cac356158462"
+    ],
+    "oscillations": [
+      "passage-a62e99dd5eb1ecafa437",
+      "passage-a04e1aad86028a327d20"
+    ],
+    "forces": [
+      "passage-dbd6b3d852974c8bae36",
+      "passage-56112e2a59149e6a375a"
+    ]
+  },
+  "passages": {
+    "c82201f541213da10a9d6e9d5b631f5f83db31e0a72fb95c1531510cc08dba9f": "ac36e92806eeba69692f488006f251ad4c06427f399613c59519f69780c0d176",
+    "fa7dc2a904f07426dceba8502761b748ff24e7eca14a10edefa52a7cab742478": "3769206d51ec828f68e5edd8d6e2a72a8a7a87ad4fe15fb4364be99a8da9a4ab",
+    "1e5ed39d1ccdc78625bbd623915b3fa426a573ecc49c782d22b37306a7480698": "a6de16a92fa47dad706e0f99f4d2253f1330cfa238bfd9428948ad7e590582b9",
+    "94b559a8776fc584c5fa7346d2d2d00cd788569364262243f2724b06ac365bff": "b709bf162140581401509dad2119641ca32943855b04ada5c7be2e3c91657ae3",
+    "9bc61763b3134b6e0ed2970ac9b5de63d5a9cd32e0325f70d73608333c5386a5": "6d7b8b68be05db213eb8e8f9335db4ab168300c79acfe87baf611b767a24b5e6",
+    "7b4d9b8458caf3aeb47827842a157a7b652cf988c05d5141088471641f282944": "07c50a49b75ebcead8b641700ce6d1a0e1839cb7b6b4e61b926a41c38656cf22"
+  },
+  "links": {
+    "c82201f541213da10a9d6e9d5b631f5f83db31e0a72fb95c1531510cc08dba9f": "312e2ed99ae8d5663ee7906318a14c2dd46420137179406fc3c7f05f20bf962c",
+    "fa7dc2a904f07426dceba8502761b748ff24e7eca14a10edefa52a7cab742478": "e014db5921c522cb31a830f376968a901fcd8af8b8363264667c9c68b8cc4c2b",
+    "1e5ed39d1ccdc78625bbd623915b3fa426a573ecc49c782d22b37306a7480698": "d724cfcdf2bb7567db755d6b6f536f1bb941a674bff6e5ba8db252468a8c3f6a",
+    "94b559a8776fc584c5fa7346d2d2d00cd788569364262243f2724b06ac365bff": "e68964ef560cba3aa8756a9e58fe0a9fad81b24cf6a93253494bd27200c57879",
+    "9bc61763b3134b6e0ed2970ac9b5de63d5a9cd32e0325f70d73608333c5386a5": "cd760df9b94fca1305b6cc028a0eec8c16cf54e22ab0489df25db10ba7111428",
+    "7b4d9b8458caf3aeb47827842a157a7b652cf988c05d5141088471641f282944": "f0dcd5f273766b65e6709ce2c6c52ca5e19ec5675a7986b709a32ce62dcf1005"
+  }
+}

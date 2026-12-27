@@ -88,6 +88,9 @@ whose derivation has been deleted is worse than no number.
 - `probe_source_images.py` compares text with PDF crops and wider equation
   strips. `probe_paired_evidence.py` checks both answers when passages are
   retrieved, reversed or withheld. [Methods and results](../docs/visual-and-paired.md)
+- `probe_linked_evidence.py` compares lexical ranking, content type, printed
+  numbers and paragraph links for retrieving both an object and its discussion.
+  [Inputs and reproduction](../docs/linked-evidence.md)
 - `probe_book_warnings.py` replays saved audit markers through the Markdown
   emitter and checks their target spans.
 - `probe_mineru4.py` checks synthetic native output and scores the controlled

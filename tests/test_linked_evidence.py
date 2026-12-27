@@ -1,0 +1,101 @@
+"""Offline checks of the retrieval experiment, including counterexamples."""
+
+from pathlib import Path
+
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def scripts_path(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).parents[1] / "scripts"))
+
+
+def passage(key, text, kind="paragraph", context=None):
+    sources = [dict(block_id=key, role="primary", page=1, source_page="source.pdf#page=1")]
+    if context:
+        sources.append(sources[0] | dict(block_id=context, role="context"))
+    return dict(id=key, content_types=[kind], sources=sources, markdown="document.md",
+                display_text=text, retrieval_text=text)
+
+
+def test_ambiguous_numbers_do_not_propagate_links():
+    from probe_linked_evidence import index_links
+
+    doc = dict(figures=[dict(caption="FIG. 2. First", block_id="a"),
+                        dict(caption="Figure 2: Second", block_id="b")],
+               blocks=[dict(id="c", type="equation", text=r"z \tag{2}", extra={}),
+                       dict(id="d", type="equation", text=r"x \tag{2.4}", extra={})])
+    labels, related = index_links(doc, [passage("p", "In Fig. 2(a) we apply Eq. (2.4).")])
+    assert labels == {("equation", "2"): "c", ("equation", "2.4"): "d"}
+    assert related == {"d": {"p"}}
+
+
+def test_number_and_link_arms_have_distinct_destinations():
+    from probe_linked_evidence import index_links, score, selections
+
+    doc = dict(figures=[], blocks=[
+        dict(id="f", type="equation", extra=dict(equation_number="1"), text="x"),
+    ])
+    passages = [passage(str(i), "optical trap charge") for i in range(3)]
+    passages += [passage("other", "optical trap", "equation"),
+                 passage("p", "The optical setup."), passage("f", "x", "equation", "p")]
+    arms = selections("Find equation 1 for optical trap charge", passages,
+                      index_links(doc, passages))
+    assert {arm: [p["id"] for p in ps] for arm, ps in arms.items()} == {
+        "lexical": ["0", "1", "2"], "type": ["other", "0", "1"],
+        "number": ["f", "0", "1"], "linked": ["f", "p", "0"],
+        "adjacent": ["f", "p", "0"],
+        "preserve": ["f", "0", "p"],
+    }
+    assert not score(arms["number"], ["f", "p"])["discussion"]
+    assert score(arms["linked"], ["f", "p"])["both"]
+    assert not score(arms["linked"], [None, "p"])["both"]
+
+
+def test_topic_follows_only_an_unambiguous_mention():
+    from probe_linked_evidence import index_links, selections
+
+    doc = dict(figures=[dict(caption=f"Figure {i}. Diagram", block_id=str(i)) for i in (1, 2)],
+               blocks=[])
+    query = "Find the figure for coal density"
+    for mention, expected in [("Fig. 2a", "2"), ("Fig. 2 and Fig. 1", "1")]:
+        passages = [passage("1", "density", "figure"), passage("2", "unrelated", "figure"),
+                    passage("p", f"Coal density in {mention}")]
+        arms = selections(query, passages, index_links(doc, passages))
+        assert arms["linked"][0]["id"] == expected
+        assert arms["number"][0]["id"] == "1"
+
+
+def test_evaluation_pins_passage_bytes_and_provenance_links(tmp_path):
+    import json
+
+    from probe_linked_evidence import evaluate, index_links, link_digest
+
+    from pdf2md.cache import content_hash
+
+    version = tmp_path / "paper" / "v1"
+    version.mkdir(parents=True)
+    path = version / "passages.jsonl"
+    prov = version / "provenance.json"
+    doc = dict(source_sha256="paper", figures=[dict(caption="Figure 1", block_id="f")], blocks=[])
+    passages = [
+        passage("f", "figure 1", "figure") | {"document": {"id": "paper"}},
+        passage("p", "See Fig. 1 for the drum") | {"document": {"id": "paper"}},
+    ]
+    prov.write_text(json.dumps(doc))
+    path.write_text("".join(json.dumps(p) + "\n" for p in passages))
+    pins = dict(targets={"q": ["f", "p"]}, passages={"paper": content_hash(path)},
+                links={"paper": link_digest(index_links(doc, passages))})
+    bank = [dict(id="q", kind="figure", number="1", source_sha256="paper",
+                 visual_page=1, discussion_page=1, topic="drum")]
+    rows = evaluate(tmp_path, bank, pins)["q"]
+    assert list(rows) == ["named", "topic"]
+    assert rows["topic"]["linked"]["ids"] == ["f", "p"]
+    assert rows["named"]["adjacent"]["ids"] == ["f", "p"]
+    assert rows["named"]["linked"]["both"]
+    prov.write_text(json.dumps(doc | {"figures": []}))
+    with pytest.raises(ValueError, match="reference links changed"):
+        evaluate(tmp_path, bank, pins)
+    path.write_text("")
+    with pytest.raises(ValueError, match="snapshot changed"):
+        evaluate(tmp_path, bank, pins)
