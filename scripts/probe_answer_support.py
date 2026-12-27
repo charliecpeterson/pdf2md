@@ -78,32 +78,41 @@ def grade(question, passages, reply, style):
     return metrics
 
 
-def trial(q, passages, mode, style, model, evidence, pages, ids):
+def numbered(selected):
+    pieces = []
+    for i, p in enumerate(selected, start=1):
+        record = _passage_record(p)
+        pieces.append(f"Excerpt {i} · PDF pages {record['pages']}\n{record['text']}")
+    evidence = "\n\n".join(pieces)
+    if TOKENIZER.count(evidence) > BUDGET:
+        raise ValueError("excerpt numbering exceeds evidence budget")
+    return evidence
+
+
+def validate_reply(reply, style):
+    if (type(reply["page"]) is not int or not isinstance(reply["answer"], str)
+            or (style == "quote" and not isinstance(reply["quote"], str))
+            or (style == "index" and type(reply["excerpt"]) is not int)):
+        raise ValueError("invalid reply fields")
+
+
+def trial(q, passages, mode, style, model, evidence, pages, ids, *, image=None):
     selected = [passages[i] for i in ids]
     if style == "index":
-        pieces = []
-        for i, p in enumerate(selected, start=1):
-            record = _passage_record(p)
-            pieces.append(f"Excerpt {i} · PDF pages {record['pages']}\n{record['text']}")
-        evidence = "\n\n".join(pieces)
-        if TOKENIZER.count(evidence) > BUDGET:
-            raise ValueError("excerpt numbering exceeds evidence budget")
+        evidence = numbered(selected)
     row = dict(id=q["id"], mode=mode, style=style, model=model, ids=ids, pages=pages,
                lexical=TOKENIZER.count(evidence), primary=primary_hit(selected, q),
                hit=bool(set(pages).intersection(q["pdf_pages"])), joint=False, correct=False,
                cited=False)
     start = time.monotonic()
     try:
-        result = ask(q["question"], evidence, style=style, model=model)
+        result = ask(q["question"], evidence, style=style, model=model, image=image)
         row.update(prompt_tokens=result["prompt_eval_count"], output_tokens=result["eval_count"],
                    reason=result.get("done_reason"), content=result["message"]["content"])
         if row["reason"] != "stop":
             raise ValueError("incomplete generation")
         reply = json.loads(row["content"])
-        if (type(reply["page"]) is not int or not isinstance(reply["answer"], str)
-                or (style == "quote" and not isinstance(reply["quote"], str))
-                or (style == "index" and type(reply["excerpt"]) is not int)):
-            raise ValueError("invalid reply fields")
+        validate_reply(reply, style)
         row.update(grade(q, selected, reply, style))
     except (OSError, ValueError, KeyError, TypeError) as exc:
         row["failure"] = str(exc)

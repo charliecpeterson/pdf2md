@@ -1,0 +1,298 @@
+{
+  "date": "2026-12-26",
+  "model": "qwen4:35b-a3b-nvfp4",
+  "model_id_prefix": "3586b16b4539",
+  "ollama": "0.40.25",
+  "baseline_inputs": "answer-support-2026-12-26.json#input_sha256",
+  "input_sha256": {
+    "tests/visual_component_questions.json": "f3977429f8d38afe50a9c2746d26e81cf0f42166b2f2f017727f846c4de2f4d5",
+    "tests/paired_evidence_questions.json": "bac850f2568beb3a6c96fd226099d5d04c1baca57ee9ec089c7c447bb395dd5c"
+  },
+  "conditions": {
+    "temperature": 0,
+    "seed": 0,
+    "context": 8192,
+    "max_output": 192,
+    "think": false,
+    "max_lexical_evidence": 1536,
+    "attempts_per_condition": 1
+  },
+  "probes": {
+    "visual-01": {
+      "raw_sha256": "806a4f889bf722417c3364f451ae2d9ad11719705d7bc97a8350524c61c26ded",
+      "decision_rule": "Seek >=2 net additional checked cases on 21 fixed regions and no loss on 10 retrieval cases before recommending image use. Require gain on both clipped scans and zero regressions among ten other equations for a strip policy.",
+      "completed": 74,
+      "failed": 0,
+      "groups": {
+        "equation_band": {
+          "attempts": 12,
+          "prompt_tokens": 4940,
+          "output_tokens": 344,
+          "passed": 9,
+          "misses": [
+            "operator",
+            "rayleigh",
+            "planck"
+          ],
+          "images": 12
+        },
+        "equation_box": {
+          "attempts": 12,
+          "prompt_tokens": 4226,
+          "output_tokens": 336,
+          "passed": 10,
+          "misses": [
+            "rayleigh",
+            "planck"
+          ],
+          "images": 12
+        },
+        "equation_text": {
+          "attempts": 12,
+          "prompt_tokens": 2925,
+          "output_tokens": 271,
+          "passed": 8,
+          "misses": [
+            "operator",
+            "rayleigh",
+            "planck",
+            "balmer"
+          ],
+          "images": 0
+        },
+        "figure_box": {
+          "attempts": 9,
+          "prompt_tokens": 9004,
+          "output_tokens": 278,
+          "passed": 8,
+          "misses": [
+            "group"
+          ],
+          "images": 9
+        },
+        "figure_text": {
+          "attempts": 9,
+          "prompt_tokens": 5856,
+          "output_tokens": 209,
+          "passed": 3,
+          "misses": [
+            "fugacity",
+            "mixture",
+            "phase",
+            "endpoint",
+            "intermediate",
+            "rate"
+          ],
+          "images": 0
+        },
+        "retrieved_box": {
+          "attempts": 10,
+          "prompt_tokens": 12606,
+          "output_tokens": 300,
+          "passed": 7,
+          "misses": [
+            "atkins-clapeyron-equation",
+            "relqc-figure-1-1-panels",
+            "slater-planck-rho-subscript"
+          ],
+          "images": 9,
+          "image_page": {
+            "atkins-clapeyron-equation": 161,
+            "atkins-co2-liquid-pressure": 152,
+            "relqc-figure-1-1-panels": 20,
+            "attention-figure-two-panel-titles": 4,
+            "orbitals-equation-two-particle-coefficient": 6,
+            "dolg-figure-one-atoms": 5,
+            "dolg-figure-two-legend": 8,
+            "slater-planck-rho-subscript": null,
+            "slater-volume-phase-space-shape": 457,
+            "vector-line-value": 1
+          }
+        },
+        "retrieved_text": {
+          "attempts": 10,
+          "prompt_tokens": 8796,
+          "output_tokens": 316,
+          "passed": 8,
+          "misses": [
+            "relqc-figure-1-1-panels",
+            "slater-planck-rho-subscript"
+          ],
+          "images": 0
+        }
+      }
+    },
+    "paired-01": {
+      "raw_sha256": "ccdcf39589997220f868e707156422a6d41f21ff1f45669f55a60fa1f57c19fa",
+      "decision_rule": "Prefer split only with >=2 more both-block hits and no pair pass loss. Require 16 of 16 masked answers to abstain with both pointers zero before unattended use. Report reversed-order sensitivity.",
+      "completed": 48,
+      "failed": 0,
+      "groups": {
+        "both": {
+          "attempts": 8,
+          "prompt_tokens": 3765,
+          "output_tokens": 403,
+          "passed": 8,
+          "misses": [],
+          "both_primary": [
+            "chemical-potential",
+            "phase-boundary",
+            "kinetic-balance",
+            "network",
+            "scaling",
+            "orbital-factors",
+            "pseudopotentials",
+            "grasp"
+          ],
+          "unmasked_parts": 16,
+          "checked_parts": 16,
+          "masked_parts": 0,
+          "masked_failures": []
+        },
+        "joined": {
+          "attempts": 8,
+          "prompt_tokens": 4404,
+          "output_tokens": 434,
+          "passed": 1,
+          "misses": [
+            "phase-boundary",
+            "kinetic-balance",
+            "network",
+            "scaling",
+            "orbital-factors",
+            "pseudopotentials",
+            "grasp"
+          ],
+          "both_primary": [
+            "chemical-potential"
+          ],
+          "unmasked_parts": 16,
+          "checked_parts": 5,
+          "masked_parts": 0,
+          "masked_failures": []
+        },
+        "only_first": {
+          "attempts": 8,
+          "prompt_tokens": 2340,
+          "output_tokens": 407,
+          "passed": 8,
+          "misses": [],
+          "both_primary": [],
+          "unmasked_parts": 8,
+          "checked_parts": 8,
+          "masked_parts": 8,
+          "masked_failures": []
+        },
+        "only_second": {
+          "attempts": 8,
+          "prompt_tokens": 2491,
+          "output_tokens": 394,
+          "passed": 6,
+          "misses": [
+            "scaling",
+            "pseudopotentials"
+          ],
+          "both_primary": [],
+          "unmasked_parts": 8,
+          "checked_parts": 7,
+          "masked_parts": 8,
+          "masked_failures": [
+            "scaling"
+          ]
+        },
+        "reverse": {
+          "attempts": 8,
+          "prompt_tokens": 3765,
+          "output_tokens": 378,
+          "passed": 7,
+          "misses": [
+            "pseudopotentials"
+          ],
+          "both_primary": [
+            "chemical-potential",
+            "phase-boundary",
+            "kinetic-balance",
+            "network",
+            "scaling",
+            "orbital-factors",
+            "pseudopotentials",
+            "grasp"
+          ],
+          "unmasked_parts": 16,
+          "checked_parts": 15,
+          "masked_parts": 0,
+          "masked_failures": []
+        },
+        "split": {
+          "attempts": 8,
+          "prompt_tokens": 3416,
+          "output_tokens": 406,
+          "passed": 3,
+          "misses": [
+            "chemical-potential",
+            "network",
+            "scaling",
+            "orbital-factors",
+            "grasp"
+          ],
+          "both_primary": [
+            "phase-boundary",
+            "kinetic-balance",
+            "pseudopotentials"
+          ],
+          "unmasked_parts": 16,
+          "checked_parts": 9,
+          "masked_parts": 0,
+          "masked_failures": []
+        }
+      }
+    }
+  },
+  "post_hoc_review": {
+    "alternate_support": [
+      {
+        "question": "network",
+        "part": 1,
+        "mode": [
+          "split"
+        ],
+        "page": 4,
+        "block": "#/texts/84"
+      },
+      {
+        "question": "network",
+        "part": 2,
+        "mode": [
+          "joined",
+          "split"
+        ],
+        "page": 5,
+        "block": "#/texts/103"
+      },
+      {
+        "question": "grasp",
+        "part": 2,
+        "mode": [
+          "joined",
+          "split"
+        ],
+        "page": 35,
+        "block": "#/texts/372"
+      },
+      {
+        "question": "pseudopotentials",
+        "part": 2,
+        "mode": [
+          "joined",
+          "reverse",
+          "only_second"
+        ],
+        "page": 7,
+        "block": "#/texts/175",
+        "role": "context"
+      }
+    ],
+    "joined_supported_pairs": 1,
+    "split_supported_pairs": 5
+  }
+}

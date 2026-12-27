@@ -1,0 +1,288 @@
+[
+  {
+    "id": "attention",
+    "kind": "equation",
+    "source_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "page": 4,
+    "block_id": "#/texts/86",
+    "question": "Under the square root in the attention denominator, what is the subscript on d? Return the letter only.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "k"
+      ]
+    }
+  },
+  {
+    "id": "feedforward",
+    "kind": "equation",
+    "source_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "page": 5,
+    "block_id": "#/texts/104",
+    "question": "What subscript is on the bias added outside the max in the feed-forward formula?",
+    "answer": {
+      "kind": "number",
+      "value": 2,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "position",
+    "kind": "equation",
+    "source_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "page": 6,
+    "block_id": "#/texts/113",
+    "question": "What integer base is raised to a position-dependent power in the positional encoding?",
+    "answer": {
+      "kind": "number",
+      "value": 10000,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "warmup",
+    "kind": "equation",
+    "source_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "page": 7,
+    "block_id": "#/texts/132",
+    "question": "What signed exponent is applied to the warmup steps?",
+    "answer": {
+      "kind": "number",
+      "value": -1.5,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "rayleigh",
+    "kind": "equation",
+    "source_sha256": "1694f97480e14a318ca88fa3350634d797cb9248b9bc367582a6d03ca9a2c5bd",
+    "page": 22,
+    "block_id": "#/texts/113",
+    "question": "In equation (1-1), what is the subscript on the left-hand density symbol? Give the Greek letter name or say zero if it is a digit.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "nu",
+        "ν"
+      ]
+    }
+  },
+  {
+    "id": "planck",
+    "kind": "equation",
+    "source_sha256": "1694f97480e14a318ca88fa3350634d797cb9248b9bc367582a6d03ca9a2c5bd",
+    "page": 23,
+    "block_id": "#/texts/123",
+    "question": "In equation (1-3), what is the subscript on the left-hand density symbol? Give the Greek letter name or say zero if it is a digit.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "nu",
+        "ν"
+      ]
+    }
+  },
+  {
+    "id": "balmer",
+    "kind": "equation",
+    "source_sha256": "1694f97480e14a318ca88fa3350634d797cb9248b9bc367582a6d03ca9a2c5bd",
+    "page": 26,
+    "block_id": "#/texts/145",
+    "question": "In equation (1-4), what integer is the denominator of the first fraction inside the parentheses?",
+    "answer": {
+      "kind": "number",
+      "value": 4,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "bohr",
+    "kind": "equation",
+    "source_sha256": "1694f97480e14a318ca88fa3350634d797cb9248b9bc367582a6d03ca9a2c5bd",
+    "page": 29,
+    "block_id": "#/texts/172",
+    "question": "In equation (1-8), what sign separates the two terms on the left? Give the sign in words.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "minus",
+        "minus sign"
+      ]
+    }
+  },
+  {
+    "id": "energy",
+    "kind": "equation",
+    "source_sha256": "416d651377c4cce7ec6c91680afba2764f1d4e549525bc657d147faf6c5e0ef0",
+    "page": 6,
+    "block_id": "#/texts/31",
+    "question": "What numerical prefactor multiplies the two-particle term in the energy expression?",
+    "answer": {
+      "kind": "number",
+      "value": 0.5,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "gradient",
+    "kind": "equation",
+    "source_sha256": "416d651377c4cce7ec6c91680afba2764f1d4e549525bc657d147faf6c5e0ef0",
+    "page": 6,
+    "block_id": "#/texts/36",
+    "question": "What numerical factor immediately follows the equals sign in the displayed derivative equation?",
+    "answer": {
+      "kind": "number",
+      "value": 2,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "transverse",
+    "kind": "equation",
+    "source_sha256": "bf0e2756389dfaa7fcec6bb67b5217d8aa4e9902b969e44234e5a7255c037687",
+    "page": 34,
+    "block_id": "#/texts/366",
+    "question": "Which sign immediately precedes the summation operator? Give it in words.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "minus",
+        "minus sign"
+      ]
+    }
+  },
+  {
+    "id": "operator",
+    "kind": "equation",
+    "source_sha256": "bf0e2756389dfaa7fcec6bb67b5217d8aa4e9902b969e44234e5a7255c037687",
+    "page": 35,
+    "block_id": "#/texts/373",
+    "question": "What is the base symbol raised to K between the double bars? Return a single character.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "O"
+      ]
+    }
+  },
+  {
+    "id": "inversion",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 98,
+    "block_id": "#/pictures/96",
+    "question": "Which gas has the largest shaded inversion region? Give the gas name.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "nitrogen"
+      ]
+    }
+  },
+  {
+    "id": "entropy",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 122,
+    "block_id": "#/pictures/115",
+    "question": "What integer is printed on the highest entropy curve?",
+    "answer": {
+      "kind": "number",
+      "value": 4,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "fugacity",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 144,
+    "block_id": "#/pictures/132",
+    "question": "What is the largest labelled tick on the left panel's horizontal axis?",
+    "answer": {
+      "kind": "number",
+      "value": 100,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "mixture",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 169,
+    "block_id": "#/pictures/156",
+    "question": "Which component is plotted against the right-hand vertical scale? Give its name.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "ethanol"
+      ]
+    }
+  },
+  {
+    "id": "phase",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 220,
+    "block_id": "#/pictures/234",
+    "question": "What mole fraction is printed at the rightmost end of the horizontal tie line at 330 K?",
+    "answer": {
+      "kind": "number",
+      "value": 0.8,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "endpoint",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 231,
+    "block_id": "#/pictures/262",
+    "question": "At composition 1, at what temperature in degrees Celsius do the two boundaries meet?",
+    "answer": {
+      "kind": "number",
+      "value": 40,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "intermediate",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 843,
+    "block_id": "#/pictures/1095",
+    "question": "Which species has the curve that rises to a maximum and then decays? Give its single-letter label.",
+    "answer": {
+      "kind": "exact",
+      "accepted": [
+        "I"
+      ]
+    }
+  },
+  {
+    "id": "rate",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 854,
+    "block_id": "#/pictures/1107",
+    "question": "Which integer is printed next to the middle of the three rising curves?",
+    "answer": {
+      "kind": "number",
+      "value": 10,
+      "tolerance": 0
+    }
+  },
+  {
+    "id": "group",
+    "kind": "figure",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "page": 961,
+    "block_id": "#/pictures/1225",
+    "question": "At which group number does the higher of the two log relative rate curves peak?",
+    "answer": {
+      "kind": "number",
+      "value": 8,
+      "tolerance": 0
+    }
+  }
+]

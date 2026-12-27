@@ -42,6 +42,8 @@ or `find VERSION PASSAGE_ID --id --json` to inspect one result again. Add
 passage. This check preserves case and collapses whitespace. Check
 `location` and `matched_sources` before attributing a quote. A block can span pages.
 For question answering, [number excerpts and check the returned citation](docs/answer-support.md).
+For a two-part question, [search each part separately](docs/visual-and-paired.md)
+and check that any attached image shows the intended equation or figure.
 For a number, check the cell evidence and printed units. A preferred reading can
 still have a missing sign. See the [output contract](docs/output-format.md)
 and [reader and scan checks](docs/reader-and-scan-checks.md).

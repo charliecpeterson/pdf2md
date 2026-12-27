@@ -1,0 +1,242 @@
+[
+  {
+    "id": "kinetic-balance",
+    "source_sha256": "8958ff6dd820fee32a7a98a8cbdc97b3b036491ca04fc213b8d14b91ab081b02",
+    "parts": [
+      {
+        "page": 193,
+        "block_id": "#/texts/2513",
+        "question": "What quantity does kinetic balance ensure is properly represented in the nonrelativistic limit? Name the quantity only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "kinetic energy",
+            "the kinetic energy"
+          ]
+        }
+      },
+      {
+        "page": 196,
+        "block_id": "#/texts/2559",
+        "question": "Without kinetic balance, whose eigenvalues can the Dirac eigenvalues approach in the discussion of bounds? Name the potential only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "large component potential",
+            "the large component potential"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "chemical-potential",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "parts": [
+      {
+        "page": 154,
+        "block_id": "#/texts/4151",
+        "question": "In a one-component system, what molar quantity is synonymous with chemical potential? Give the quantity only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "molar gibbs energy",
+            "the molar gibbs energy"
+          ]
+        }
+      },
+      {
+        "page": 155,
+        "block_id": "#/texts/4164",
+        "question": "Which phase has the steepest downward chemical potential slope with temperature because of its high molar entropy? Name the phase only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "gas",
+            "gas phase",
+            "gaseous phase",
+            "vapour",
+            "vapor",
+            "the gas",
+            "the gas phase",
+            "the vapour"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "phase-boundary",
+    "source_sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+    "parts": [
+      {
+        "page": 150,
+        "block_id": "#/texts/4033",
+        "question": "What named online source does Comment 4.1 recommend for links to phase transition data? Give its full name only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "NIST Chemistry WebBook",
+            "The NIST Chemistry WebBook"
+          ]
+        }
+      },
+      {
+        "page": 158,
+        "block_id": "#/texts/4287",
+        "question": "Which equation gives the exact phase boundary slope for any phase equilibrium of a pure substance? Give the name only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "Clapeyron",
+            "Clapeyron equation",
+            "the Clapeyron equation"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "network",
+    "source_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "parts": [
+      {
+        "page": 4,
+        "block_id": "#/texts/86",
+        "question": "In scaled dot-product attention, which function acts on the scaled query-key product before multiplying V? Name only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "softmax"
+          ]
+        }
+      },
+      {
+        "page": 5,
+        "block_id": "#/texts/104",
+        "question": "What activation sits between the two linear transformations of the feed-forward network? Name only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "relu",
+            "rectified linear unit"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "scaling",
+    "source_sha256": "bdfaa68d8984f0dc02beaca527b76f207d99b666d31d1da728ee0728182df697",
+    "parts": [
+      {
+        "page": 6,
+        "block_id": "#/texts/113",
+        "question": "In the sinusoidal positional encoding, what integer base is raised to a power involving the model dimension?",
+        "answer": {
+          "kind": "number",
+          "value": 10000,
+          "tolerance": 0
+        }
+      },
+      {
+        "page": 7,
+        "block_id": "#/texts/132",
+        "question": "In the learning rate schedule, what signed exponent is applied to warmup steps?",
+        "answer": {
+          "kind": "number",
+          "value": -1.5,
+          "tolerance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "orbital-factors",
+    "source_sha256": "416d651377c4cce7ec6c91680afba2764f1d4e549525bc657d147faf6c5e0ef0",
+    "parts": [
+      {
+        "page": 6,
+        "block_id": "#/texts/31",
+        "question": "What numerical coefficient multiplies the two-particle gamma-g term in the energy functional?",
+        "answer": {
+          "kind": "number",
+          "value": 0.5,
+          "tolerance": 0
+        }
+      },
+      {
+        "page": 6,
+        "block_id": "#/texts/36",
+        "question": "What numerical prefactor immediately follows the equals sign in the equation for the orbital derivative of L?",
+        "answer": {
+          "kind": "number",
+          "value": 2,
+          "tolerance": 0
+        }
+      }
+    ]
+  },
+  {
+    "id": "grasp",
+    "source_sha256": "bf0e2756389dfaa7fcec6bb67b5217d8aa4e9902b969e44234e5a7255c037687",
+    "parts": [
+      {
+        "page": 34,
+        "block_id": "#/texts/366",
+        "question": "What sign immediately precedes the sum in the transverse photon interaction Hamiltonian? Answer in words.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "minus",
+            "minus sign",
+            "negative"
+          ]
+        }
+      },
+      {
+        "page": 35,
+        "block_id": "#/texts/373",
+        "question": "Which letter denotes the multipole transition rank in the reduced transition matrix element? Letter only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "K"
+          ]
+        }
+      }
+    ]
+  },
+  {
+    "id": "pseudopotentials",
+    "source_sha256": "24f433c4edfb3f419016b2a90b4aecd989394925685ade3fe3efa66c3665011a",
+    "parts": [
+      {
+        "page": 5,
+        "block_id": "#/pictures/5",
+        "question": "In Figure 1, which atom is shown in the bottom panel of the pseudopotentials? Name only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "silicon",
+            "silicon atom",
+            "the silicon atom"
+          ]
+        }
+      },
+      {
+        "page": 8,
+        "block_id": "#/pictures/6",
+        "question": "For which atom does the Trail-Needs pseudopotential show a slightly smaller localization error in the Figure 2 discussion? Name only.",
+        "answer": {
+          "kind": "exact",
+          "accepted": [
+            "carbon",
+            "carbon atom",
+            "the carbon atom"
+          ]
+        }
+      }
+    ]
+  }
+]

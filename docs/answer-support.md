@@ -19,6 +19,9 @@ The converter and search commands need no model service.
 4. Read the text around the quote. A matching substring can leave off a minus
    sign, a unit or a qualification. Check the printed crop when authority is
    `source_image`. A claim requiring two excerpts needs support for both.
+   [Search each part separately](visual-and-paired.md) and check the source
+   role of each citation. A figure and the paragraph discussing it can have
+   different primary pages.
 
 For example, a book passage containing a figure can include referring text
 from page 19 and the figure on page 20. The model cited page 19 in one trial.

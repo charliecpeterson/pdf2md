@@ -154,3 +154,70 @@ def test_book_probe_uses_distinct_evidence_within_budget(monkeypatch):
     assert books.select(records, "energy", "adjacent") == (
         "PDF pages [1]\nenergy energy energy", [1], ["1"],
     )
+
+
+def test_local_chat_binds_the_png_to_the_numbered_excerpt(monkeypatch):
+    import io
+
+    import probe_book_evidence as books
+
+    sent = []
+
+    def capture(request, timeout):
+        sent.append(json.loads(request.data)["messages"])
+        return io.BytesIO(b'{}')
+
+    monkeypatch.setattr(books.urllib.request, "urlopen", capture)
+    books.chat("local", "read", {})
+    books.chat("local", "read", {}, image=(2, b"png"))
+    assert sent == [
+        [{"role": "user", "content": "read"}],
+        [{"role": "user", "content": "read\n\nThe attached source image belongs to excerpt 2.",
+          "images": ["cG5n"]}],
+    ]
+
+
+def test_image_selection_requires_a_visual_primary_region_and_crop():
+    from probe_source_images import first_image, region
+
+    source = dict(role="primary", page=2, block_id="b", bbox={"x0": 10})
+    visual = dict(content_types=["equation"], sources=[source], assets=[{"type": "source_crop"}],
+                  split={"index": 0})
+    skipped = [visual | {"content_types": ["table"]}, visual | {"assets": [{"type": "page"}]},
+               visual | {"sources": [source | {"bbox": None}, source | {"role": "context"}]}]
+    assert first_image(skipped) is None
+    assert first_image([*skipped, visual]) == 4
+    records = {"more": visual | {"split": {"index": 1}}, "first": visual}
+    assert region(records, 2, "b") == visual
+    with pytest.raises(ValueError):
+        region(records, 3, "b")
+
+
+def test_split_retrieval_uses_next_distinct_hit_for_shared_top_result():
+    from probe_paired_evidence import retrieve
+
+    records = [dict(id="a", text="entropy entropy argon argon"),
+               dict(id="b", text="entropy"), dict(id="c", text="argon")]
+    assert retrieve(records, "entropy", "argon") == {"joined": ["a", "b"], "split": ["a", "c"]}
+
+
+def test_paired_grading_checks_each_block_and_requires_a_clean_refusal_when_masked():
+    from probe_paired_evidence import assess
+
+    parts = [dict(page=1, block_id=k, answer={"kind": "exact", "accepted": [name]})
+             for k, name in (("a", "argon"), ("b", "oxygen"))]
+    selected = [dict(id=k, authority="text", sources=[dict(role="primary", page=1, block_id=k)])
+                for k in "ab"]
+    reply = dict(first=dict(answer="argon", page=1, excerpt=1),
+                 second=dict(answer="oxygen", page=1, excerpt=2))
+    assert assess(parts, selected, reply, "both")["pair_ok"]
+    assert not assess(parts, selected[::-1], reply, "reverse")["pair_ok"]
+    assert not assess(parts, selected[:1], reply, "only_first")["pair_ok"]
+    reply["second"] = dict(answer="insufficient evidence", page=0, excerpt=0)
+    assert assess(parts, selected[:1], reply, "only_first")["pair_ok"]
+    assert not assess(parts, selected[:1], reply, "split")["pair_ok"]
+    reply["second"]["answer"] = "oxygen"
+    assert not assess(parts, selected[:1], reply, "only_first")["pair_ok"]
+    reply["second"]["excerpt"] = False
+    with pytest.raises(ValueError, match="invalid reply fields"):
+        assess(parts, selected[:1], reply, "only_first")
