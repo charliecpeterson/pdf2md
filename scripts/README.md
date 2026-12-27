@@ -80,6 +80,15 @@ whose derivation has been deleted is worse than no number.
 
 ## Reading and scan probes
 
+- `probe_book_evidence.py` compares local answers and citations with a fixed
+  evidence budget. `probe_visual_pages.py` ranks every rendered page.
+- `probe_book_warnings.py` replays saved audit markers through the Markdown
+  emitter and checks their target spans.
+- `probe_mineru4.py` checks synthetic native output and scores the controlled
+  scans. `probe_paddle18.py` reads and scores table and cell crops.
+  [Results and reproduction](../docs/book-and-ocr-probes.md)
+- `reader_study.html` is the offline [timed study recorder](../docs/reader-study.md).
+
 - `eval_reader.py` checks multipage quote location, inspection crops and exact
   HTML row packing on the seven saved chemistry v2 bundles.
 - `eval_granite_scans.py` runs a local MLX snapshot in a separate environment

@@ -37,6 +37,23 @@ def test_reader_preserves_chapters_math_tables_and_old_inspection_crops(tmp_path
     assert write_reader(tmp_path).read_text() == html
 
 
+def test_unmarked_pages_have_pdf_fallbacks_and_review_targets(tmp_path):
+    (tmp_path / "document.md").write_text("<!-- page 1 -->\nText\n<!-- page 3 -->\nMore")
+    (tmp_path / "manifest.json").write_text(json.dumps({
+        "document": {"title": "Book", "pages": 3},
+        "read": {"markdown": ["document.md"]},
+        "representations": {"tables": []},
+        "review": [dict(page=i, disposition="action_required", block_id=str(i), reason="check")
+                   for i in (1, 2)],
+    }))
+    html = write_reader(tmp_path).read_text()
+    assert "Pages without a Markdown marker · 1" in html
+    assert 'href="#page-2">Next check' in html
+    assert '<a id="page-2" href="../source.pdf#page=2">Open PDF page 2' in html
+    assert 'href="../source.pdf#page=2">p2 · check' in html
+    assert '<section id="page-2"' not in html
+
+
 def test_decimal_warning_names_only_affected_cells(tmp_path):
     path = tmp_path / "data/tables/t.json"
     path.parent.mkdir(parents=True)

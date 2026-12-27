@@ -193,12 +193,21 @@ def _reader_html(bundle: Path, manifest: dict) -> str:
                 article = f"<pre>{escape(part)}</pre>"
             body.append(f'<section{anchor}><article>{article}</article><aside>{side}</aside></section>')
 
+    missing = [p for p in range(1, manifest["document"]["pages"] + 1) if p not in seen]
+    gaps = ""
+    if missing:
+        links = "".join(f'<a id="page-{p}" href="../source.pdf#page={p}">Open PDF page {p} ↗</a>'
+                        for p in missing)
+        gaps = (f"<details open><summary>Pages without a Markdown marker · {len(missing)}</summary>"
+                f"<p>Text may appear on a neighboring page. Check the original PDF.</p>{links}</details>")
     actions = []
     for item in review:
         if item["disposition"] != "action_required":
             continue
         page = item["page"]
-        href = f"#page-{page}" if page in seen else "review.md"
+        href = f"#page-{page}" if page in seen else (
+            f"../source.pdf#page={page}" if page in missing else "review.md"
+        )
         actions.append(f'<a href="{href}">p{page} · {escape(item["reason"])}</a>')
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
@@ -208,7 +217,7 @@ def _reader_html(bundle: Path, manifest: dict) -> str:
 <body><header id="top"><small>pdf2md &nbsp; / &nbsp; {manifest['document']['pages']} pages</small>
 <h1>{title}</h1><nav><a href="../source.pdf">Original PDF</a>
 <a href="review.md">Review queue</a><a href="README.md">Conversion report</a></nav>
-<details><summary>Contents · {len(headings)} headings</summary>{''.join(headings)}</details>
+<details><summary>Contents · {len(headings)} headings</summary>{''.join(headings)}</details>{gaps}
 <details{' open' if actions else ''}><summary>Check these findings · {len(actions)}</summary>
 {''.join(actions)}</details></header>
 <main>{''.join(body)}</main><footer><a href="#top">Back to contents ↑</a></footer></body></html>"""

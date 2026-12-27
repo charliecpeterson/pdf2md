@@ -30,7 +30,9 @@ pdf2md find out/paper-a1b2c3d4/v1 "systematic convergence"
 ```
 
 Open `reader.html` in the version directory to read offline with source crops,
-PDF links and review findings beside the text. For an older bundle, run
+PDF links and review findings beside the text. The reader lists PDF pages
+without a Markdown page marker so you can check where the text belongs.
+For an older bundle, run
 `pdf2md reader out/paper-a1b2c3d4/v1` to build the view without OCR.
 
 Search reports candidate pages, source roles, authority and review findings.

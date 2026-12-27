@@ -8,6 +8,7 @@ invariant). Papers emit one `document.md`; books (bookmarks) split per chapter.
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from pathlib import Path
 
 import yaml
@@ -104,7 +105,7 @@ def emit_document(
     if section_map:
         for p in written:
             if p.name != "index.md":
-                _link_refs(p, section_map)
+                _link_refs(p, section_map, emission_index)
 
     # Anything never touched by a file (shouldn't happen) is an honest drop.
     for b in doc.blocks:
@@ -148,20 +149,35 @@ def _section_map(outline: list[_OutlineEntry]) -> dict[str, tuple[str, str]]:
     return m
 
 
-def _link_refs(path: Path, section_map: dict[str, tuple[str, str]]) -> None:
+def _link_refs(
+    path: Path,
+    section_map: dict[str, tuple[str, str]],
+    emission_index: dict[str, dict] | None = None,
+) -> None:
     """Linkify numbered-section references in a file's body, skipping front-matter and
     code fences (a console session that mentions 'section 9.2' must stay verbatim)."""
+    # Audit warnings are inserted later by character offset. A new link can
+    # otherwise move a warning into a page marker or another block entirely.
+    ends = []
+    shifts = [0]
+    next_offset = 0
+
     def repl(m: re.Match) -> str:
         target = section_map.get(m.group(1))
         if target is None:
             return m.group(0)
         fname, anchor = target
         href = f"#{anchor}" if fname == path.name else f"{fname}#{anchor}"
-        return f"[{m.group(0)}]({href})"
+        link = f"[{m.group(0)}]({href})"
+        ends.append(offset + m.end())
+        shifts.append(shifts[-1] + len(link) - len(m.group(0)))
+        return link
 
     out: list[str] = []
     in_fm = fm_done = fenced = False
-    for i, line in enumerate(path.read_text().splitlines()):
+    for i, line in enumerate(path.read_text().splitlines(keepends=True)):
+        offset = next_offset
+        next_offset += len(line)
         if not fm_done:
             if i == 0 and line.strip() == "---":
                 in_fm = True
@@ -177,7 +193,12 @@ def _link_refs(path: Path, section_map: dict[str, tuple[str, str]]) -> None:
             out.append(line)
             continue
         out.append(line if fenced else _SECTION_REF.sub(repl, line))
-    path.write_text("\n".join(out) + "\n")
+    if ends:
+        for span in (emission_index or {}).values():
+            if span.get("markdown") == path.name and "start" in span:
+                for key in ("start", "end"):
+                    span[key] += shifts[bisect_right(ends, span[key])]
+        path.write_text("".join(out))
 
 
 def _write_index(

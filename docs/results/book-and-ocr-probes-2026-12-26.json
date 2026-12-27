@@ -1,0 +1,359 @@
+{
+  "baseline": "7c13c79",
+  "books": {
+    "atkins-physicalchemistry-8th-f07700d0": {
+      "pdf": {
+        "sha256": "f07700d05bb2289658e58810042a38362dafd207f4a7b837b4e494976ef2ea42",
+        "count": 1085
+      },
+      "provenance_sha256": "0be0e3b392cf85c2862b941ebea75acede61932c4fcbb40575877ca7e923acfd",
+      "passage_sha256": "e3e906002a34fb439d5df557615d2b2b4c65310ef30eab6c8c086b3d41fb6868",
+      "ranking_seconds": 227.77
+    },
+    "intro-to-relativistic-qc-8958ff6d": {
+      "pdf": {
+        "sha256": "8958ff6dd820fee32a7a98a8cbdc97b3b036491ca04fc213b8d14b91ab081b02",
+        "count": 545
+      },
+      "provenance_sha256": "08cfc72469e0f92b31dca16e3c730d573e24b24724773c931bd17a8b169d8d7f",
+      "passage_sha256": "01848399b55024406fc9613e4dd534375bd0c9073e8ab5d0ec9a82f6fe4f6dce",
+      "ranking_seconds": 71.703
+    }
+  },
+  "visual_revisions": {
+    "ModernVBERT/colmodernvbert": "4c604428a6e1a7e33d0fb34837f0cdecbc22026e",
+    "ModernVBERT/colmodernvbert-base": "17604b47f51828a5e904557094552bf23fdd9fca"
+  },
+  "ollama": {
+    "tag": "qwen3:4b",
+    "id": "359d7dd4bcda",
+    "version": "0.40.25"
+  },
+  "evidence": {
+    "top3": {
+      "positive_page_hits": 11,
+      "positive_cited": 8,
+      "answer_matches": 6,
+      "joint": 5,
+      "prompt_tokens": 9024,
+      "page_misses": [
+        "relqc-kinetic-balance-purpose",
+        "relqc-kinetic-balance-reference"
+      ],
+      "joint_pass": [
+        "relqc-fine-structure-constant",
+        "atkins-chemical-potential-symbol",
+        "atkins-si-temperature-unit",
+        "atkins-co2-liquid-pressure",
+        "atkins-phase-data-reference"
+      ]
+    },
+    "adjacent": {
+      "positive_page_hits": 11,
+      "positive_cited": 8,
+      "answer_matches": 6,
+      "joint": 5,
+      "prompt_tokens": 15213,
+      "page_misses": [
+        "relqc-kinetic-balance-purpose",
+        "relqc-kinetic-balance-reference"
+      ],
+      "joint_pass": [
+        "relqc-fine-structure-constant",
+        "atkins-chemical-potential-symbol",
+        "atkins-si-temperature-unit",
+        "atkins-co2-liquid-pressure",
+        "atkins-phase-data-reference"
+      ]
+    },
+    "visual": {
+      "positive_page_hits": 12,
+      "positive_cited": 9,
+      "answer_matches": 8,
+      "joint": 7,
+      "prompt_tokens": 8630,
+      "page_misses": [
+        "relqc-fine-structure-constant"
+      ],
+      "joint_pass": [
+        "relqc-kinetic-balance-purpose",
+        "relqc-kinetic-balance-reference",
+        "atkins-chemical-potential-symbol",
+        "atkins-si-temperature-unit",
+        "atkins-co2-liquid-pressure",
+        "atkins-phase-data-reference",
+        "atkins-rrk-corrupted-quanta-diagram"
+      ]
+    },
+    "mixed": {
+      "positive_page_hits": 13,
+      "positive_cited": 10,
+      "answer_matches": 7,
+      "joint": 6,
+      "prompt_tokens": 8514,
+      "page_misses": [],
+      "joint_pass": [
+        "relqc-fine-structure-constant",
+        "relqc-kinetic-balance-purpose",
+        "atkins-chemical-potential-symbol",
+        "atkins-si-temperature-unit",
+        "atkins-co2-liquid-pressure",
+        "atkins-phase-data-reference"
+      ]
+    }
+  },
+  "visual_best_gold_page_rank": {
+    "relqc-kramers-theorem-degeneracy": 1,
+    "relqc-fine-structure-constant": 18,
+    "relqc-c2star-character-b": 3,
+    "relqc-figure-1-1-panels": 1,
+    "relqc-kinetic-balance-purpose": 1,
+    "relqc-kinetic-balance-reference": 1,
+    "atkins-chemical-potential-definition": 2,
+    "atkins-clapeyron-equation": 2,
+    "atkins-chemical-potential-symbol": 1,
+    "atkins-si-temperature-unit": 2,
+    "atkins-co2-liquid-pressure": 1,
+    "atkins-gas-chemical-potential-slope": 1,
+    "atkins-phase-data-reference": 1,
+    "atkins-rrk-corrupted-quanta-diagram": 1
+  },
+  "mineru_4_5_6_calibration": [
+    {
+      "tier": "flash",
+      "group": [
+        0.1,
+        0.235,
+        0.9,
+        0.453
+      ],
+      "body": [
+        0.1,
+        0.269,
+        0.9,
+        0.421
+      ],
+      "note": "nested"
+    },
+    {
+      "tier": "basic",
+      "group": [
+        0.095,
+        0.233,
+        0.901,
+        0.421
+      ],
+      "body": [
+        0.097,
+        0.267,
+        0.901,
+        0.421
+      ],
+      "note": "standalone"
+    }
+  ],
+  "scan": {
+    "sha256": "736ba067f0432a7977b42cae03a72660f07b342a41e10f8fc0d96a8a6a22c3b3",
+    "columns": [
+      "agree",
+      "disagree",
+      "tool_refused"
+    ],
+    "basic12": {
+      "total": {
+        "agree": 1784,
+        "disagree": 28,
+        "tool_refused": 132
+      },
+      "pages": [
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          144,
+          0,
+          18
+        ],
+        [
+          156,
+          0,
+          6
+        ],
+        [
+          150,
+          0,
+          12
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          58,
+          26,
+          78
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          156,
+          0,
+          6
+        ],
+        [
+          148,
+          2,
+          12
+        ]
+      ]
+    },
+    "straight12": {
+      "total": {
+        "agree": 1872,
+        "disagree": 0,
+        "tool_refused": 72
+      },
+      "pages": [
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          144,
+          0,
+          18
+        ],
+        [
+          156,
+          0,
+          6
+        ],
+        [
+          150,
+          0,
+          12
+        ],
+        [
+          156,
+          0,
+          6
+        ],
+        [
+          156,
+          0,
+          6
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          162,
+          0,
+          0
+        ],
+        [
+          156,
+          0,
+          6
+        ],
+        [
+          144,
+          0,
+          18
+        ]
+      ]
+    },
+    "paddle18": [
+      {
+        "index": 1,
+        "sha256": "38a92bd830d8ddff98ef423bf32aabf0ab7cc2713eaeb8ecd946b3591cb29129",
+        "tokens": 1098,
+        "ended": true,
+        "counts": {
+          "agree": 162,
+          "disagree": 0,
+          "tool_refused": 0
+        }
+      },
+      {
+        "index": 6,
+        "sha256": "b194ed169d4a4aeec9324d958288604eaccf000ce218af246d797cf5317a1cec",
+        "tokens": 1099,
+        "ended": true,
+        "counts": {
+          "agree": 162,
+          "disagree": 0,
+          "tool_refused": 0
+        }
+      },
+      {
+        "index": 7,
+        "sha256": "7da9234c32e5fc606fd51ad15998408e921d177cf9a39650bf5a5b94ef7c99df",
+        "tokens": 1099,
+        "ended": true,
+        "counts": {
+          "agree": 162,
+          "disagree": 0,
+          "tool_refused": 0
+        }
+      },
+      {
+        "index": 12,
+        "sha256": "b9f49a3f4cf7213635045f17e3a5e29300757a5926508ab01f155acac630b545",
+        "tokens": 1099,
+        "ended": true,
+        "counts": {
+          "agree": 162,
+          "disagree": 0,
+          "tool_refused": 0
+        }
+      }
+    ]
+  },
+  "paddle18_revision": "7ce6ff8e4aac449e61f6086641912161b09216ae",
+  "cell_comparison": {
+    "labels": 55,
+    "crops": 46,
+    "transitions": {
+      "tool_refused -> tool_refused": 9,
+      "agree -> agree": 39,
+      "agree -> tool_refused": 2,
+      "tool_refused -> agree": 4,
+      "disagree -> agree": 1
+    }
+  }
+}

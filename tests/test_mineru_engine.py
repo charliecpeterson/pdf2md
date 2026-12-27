@@ -368,9 +368,13 @@ def test_capture_output_reports_heartbeat_during_silent_stage(caplog):
     assert "MinerU still working (no new engine output)" in caplog.text
 
 
-def test_unsupported_mineru_version_fails_before_conversion(tmp_path):
+@pytest.mark.parametrize("banner", [
+    "mineru, version 4.5.6",
+    "MinerU version: 4.5.6\nPython version: 3.11.16",
+])
+def test_unsupported_mineru_version_fails_before_conversion(tmp_path, banner):
     script = tmp_path / "mineru"
-    script.write_text("#!/bin/sh\necho 'mineru, version 4.5.6'\n")
+    script.write_text(f"#!/bin/sh\necho '{banner}'\n")
     script.chmod(0o755)
     with pytest.raises(RuntimeError, match="3.4.4"):
         MinerUEngine(str(script))

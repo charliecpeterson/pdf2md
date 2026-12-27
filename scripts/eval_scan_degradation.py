@@ -77,6 +77,19 @@ def _counts(records: list[dict], field: str) -> dict[str, int]:
     }
 
 
+def score_table_rows(rows: list[tuple[str, int, list[str]]], truth: dict) -> dict:
+    """Apply the same Dolg alignment to native grids from independent readers."""
+    cells = []
+    for row in truth["rows"]:
+        aligned = _source_row(rows, row["key"], len(truth["columns"]))
+        for i, expected in enumerate(row["values"]):
+            actual = aligned[3][i] if aligned else None
+            outcome, _ = _outcome(actual, expected)
+            cells.append(dict(row=row["key"], column=truth["columns"][i],
+                              expected=expected, actual=actual, outcome=outcome))
+    return {"counts": _counts(cells, "outcome"), "cells": cells}
+
+
 def _ablation_summary(variant_reports: list[dict], records: list[dict]) -> dict:
     by_role = {
         report.get("role"): report

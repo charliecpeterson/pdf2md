@@ -926,6 +926,28 @@ def test_section_refs_linkified_outside_fences(tmp_path):
     assert "And section 7 (no dot)." in out         # bare number: not linked (ambiguous)
 
 
+def test_section_links_preserve_warning_offsets_and_page_markers(tmp_path):
+    from pdf2md.conservation import annotate_conservation_warnings
+    from pdf2md.emit import _link_refs
+    from pdf2md.schema import CoverageFlag
+
+    path = tmp_path / "chapter.md"
+    ref = "Section 9.8"
+    body = f"---\ntitle: Book\n---\n\n{ref} and {ref}\n\n<!-- page 550 -->\n\nComment 15.3"
+    path.write_text(body)
+    spans = {
+        "first": dict(markdown=path.name, start=body.index(ref), end=body.index(ref) + len(ref)),
+        "next": dict(markdown=path.name, start=body.index("Comment"), end=len(body)),
+    }
+    _link_refs(path, {"9.8": ("chapter.md", "98-spin")}, spans)
+    linked = path.read_text()
+    assert linked[spans["first"]["start"]:spans["first"]["end"]] == "[Section 9.8](#98-spin)"
+    assert linked[spans["next"]["start"]:spans["next"]["end"]] == "Comment 15.3"
+    warning = CoverageFlag("next", 550, "reading order", "> Check order")
+    annotate_conservation_warnings(tmp_path, [warning], spans)
+    assert path.read_text().endswith("<!-- page 550 -->\n\n> Check order\n\nComment 15.3")
+
+
 def test_illegible_prose_flagged_not_silently_emitted(tmp_path):
     # A prose block still symbol-font garbage after enrich's refill must surface as
     # a visible marker + an `illegible` tally, not pass as readable text — the exact

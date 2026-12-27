@@ -133,6 +133,10 @@ done
 
 ## What would change the defaults
 
+The [follow-up measurements](book-and-ocr-probes.md) cover the model, native
+fixture and retrieval experiments below. The [reader study](reader-study.md)
+is ready for participants.
+
 * Compare printed cells and original-coordinate crops across untouched scans
   grouped by document template, including clean controls. Finish the
   [masked scan review](scan-evaluation.md) with independent readers.

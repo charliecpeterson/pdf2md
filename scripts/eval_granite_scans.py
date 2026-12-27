@@ -32,7 +32,7 @@ def read_images(snapshot: Path, output: Path) -> None:
 
 def score(image: Path, truth: dict) -> dict:
     from docling_core.types.doc.document import DoclingDocument, DocTagsDocument
-    from eval_scan_degradation import _counts, _outcome, _source_row
+    from eval_scan_degradation import score_table_rows
     from PIL import Image
 
     tags = image.with_suffix(".doctags").read_text()
@@ -43,15 +43,7 @@ def score(image: Path, truth: dict) -> dict:
         (table.self_ref, i, [cell.text for cell in row])
         for table in doc.tables for i, row in enumerate(table.data.grid)
     ]
-    cells = []
-    for row in truth["rows"]:
-        aligned = _source_row(rows, row["key"], len(truth["columns"]))
-        for i, expected in enumerate(row["values"]):
-            actual = aligned[3][i] if aligned else None
-            outcome, _ = _outcome(actual, expected)
-            cells.append(dict(row=row["key"], column=truth["columns"][i],
-                              expected=expected, actual=actual, outcome=outcome))
-    return {"tables": len(doc.tables), "counts": _counts(cells, "outcome"), "cells": cells}
+    return {"tables": len(doc.tables), **score_table_rows(rows, truth)}
 
 
 def main() -> None:

@@ -1,0 +1,145 @@
+{
+  "metadata": {
+    "file_suffix": "pdf",
+    "producer": {
+      "name": "mineru",
+      "version": "4.5.6"
+    },
+    "document": {
+      "creator_application": "Matplotlib v3.11.1, https://matplotlib.org",
+      "producer_application": "Matplotlib pdf backend v3.11.1",
+      "page_count": 1,
+      "page_count_kind": "physical"
+    }
+  },
+  "extensions": {
+    "mineru": {
+      "tier": "flash",
+      "parse_mode": "txt"
+    },
+    "docvortex_layout": {
+      "version": 1,
+      "pages": [
+        {
+          "page_idx": 0,
+          "width_pt": 612,
+          "height_pt": 792
+        }
+      ]
+    }
+  },
+  "pages": [
+    {
+      "page_idx": 0,
+      "blocks": [
+        {
+          "type": "doc_title",
+          "index": 0,
+          "bbox": [
+            0.1,
+            0.074,
+            0.636,
+            0.107
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Calibration measurements"
+            }
+          ],
+          "level": 1
+        },
+        {
+          "type": "text",
+          "index": 1,
+          "bbox": [
+            0.1,
+            0.146,
+            0.648,
+            0.164
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Measurements are shown for three calibration samples."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "index": 3,
+          "bbox": [
+            0.1,
+            0.235,
+            0.9,
+            0.453
+          ],
+          "content": [
+            {
+              "type": "table_caption",
+              "index": 2,
+              "bbox": [
+                0.1,
+                0.235,
+                0.847,
+                0.254
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "content": "Table 1. Temperature and pressure of the calibration samples."
+                }
+              ]
+            },
+            {
+              "type": "table_body",
+              "index": 3,
+              "bbox": [
+                0.1,
+                0.269,
+                0.9,
+                0.421
+              ],
+              "content": "<table><tbody><tr><td>Sample</td><td>Temperature (K)</td><td>Pressure (kPa)</td></tr><tr><td>Alpha</td><td>298.15</td><td>101.3</td></tr><tr><td>Beta</td><td>310.20</td><td>99.4</td></tr><tr><td>Gamma</td><td>321.55</td><td>98.2</td></tr></tbody></table>"
+            },
+            {
+              "type": "table_footnote",
+              "index": 4,
+              "bbox": [
+                0.1,
+                0.438,
+                0.409,
+                0.453
+              ],
+              "content": [
+                {
+                  "type": "text",
+                  "content": "Note: Pressure readings are absolute."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "index": 5,
+          "bbox": [
+            0.1,
+            0.536,
+            0.635,
+            0.554
+          ],
+          "content": [
+            {
+              "type": "text",
+              "content": "Calibration was repeated three times for each sample."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "is_full_document": true,
+  "schema": "docvortex.middle",
+  "schema_version": "2.1"
+}

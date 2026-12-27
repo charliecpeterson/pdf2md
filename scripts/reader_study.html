@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>pdf2md reader study</title>
+<style>
+body { max-width: 38rem; margin: 8vh auto; padding: 1rem; font: 18px/1.5 system-ui; color: #203838; background: #f5f4ef }
+h1 { font: 2rem Georgia,serif }
+button, select, input, textarea { font: inherit; padding: .45rem; margin: .35rem 0 }
+button { background: #11665b; color: white; border: none; cursor: pointer }
+input, textarea, label { display: block; max-width: 100% }
+textarea { width: 95% }
+</style>
+<h1>Reader study</h1>
+<form id="setup">
+<label>Anonymous code <input name="code" required pattern="[a-zA-Z0-9_-]{1,24}"></label>
+<label>Assigned order <select name="order"><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
+<button>Prepare first task</button>
+</form>
+<h2 id="status"></h2>
+<button id="start" hidden>Show task and start timer</button>
+<p id="prompt"></p>
+<button id="stop" hidden>Stop timer</button>
+<form hidden id="record">
+<label>Answer as given, or “pass” <textarea name="answer" required></textarea></label>
+<label>Cited PDF pages, or “none” <input name="pages" required></label>
+<label>PDF opens <input name="opens" type="number" min="0" required></label>
+<button>Save response</button>
+</form>
+<p><a hidden id="save">Download responses</a></p>
+<small>Offline. Download before leaving this page. Reloading clears the session.</small>
+<script>
+const tasks = [
+  ["Quote · Dolg", "Locate “spin-orbit interaction free, Wood-Boring Hartree-Fock level of theory”. Cite every PDF page needed to verify the exact phrase."],
+  ["Decimal · Geist", "Check Table 1 against the source. What separation factor is printed for Lu at 1.0 mol/L? Would you change the extracted value? Cite the PDF page."],
+  ["Equation · Atkins", "In the Clapeyron equation, which ratio equals dp/dT? Give the numerator and denominator and cite the PDF page."],
+  ["Chapter · Relativistic quantum chemistry", "Find the section introducing kinetic balance. Give the section number, the authors and year cited there, and the PDF page."]
+]
+const el = id => document.getElementById(id)
+let code, order, task, view, started, seconds
+const rows = []
+function prepare() {
+  const i = rows.length
+  el("prompt").textContent = ""
+  if (i === tasks.length) {
+    el("status").textContent = "Finished. Download all four responses."
+    return
+  }
+  task = order === "A" || order === "B" ? i : tasks.length - 1 - i
+  view = ([0, 3].includes(task) === ["A","C"].includes(order)) ? "Reader" : "Markdown"
+  el("status").textContent = (i + 1) + " / 4 · " + tasks[task][0] + " · " + view
+  el("start").hidden = false
+}
+el("setup").onsubmit = event => {
+  event.preventDefault()
+  const fields = new FormData(event.target)
+  code = fields.get("code")
+  order = fields.get("order")
+  event.target.hidden = true
+  prepare()
+}
+el("start").onclick = () => {
+  el("start").hidden = true
+  el("prompt").textContent = tasks[task][1]
+  started = performance.now()
+  el("stop").hidden = false
+}
+el("stop").onclick = () => {
+  seconds = (performance.now() - started) / 1000
+  el("stop").hidden = true
+  el("record").hidden = false
+}
+el("record").onsubmit = event => {
+  event.preventDefault()
+  const fields = new FormData(event.target)
+  rows.push({code, order, task: tasks[task][0], view, seconds, answer: fields.get("answer"),
+             pages: fields.get("pages"), opens: Number(fields.get("opens"))})
+  const save = el("save")
+  if (save.href) URL.revokeObjectURL(save.href)
+  save.href = URL.createObjectURL(new Blob([JSON.stringify(rows, null, 2)], {type:"application/json"}))
+  save.download = "reader-" + code + ".json"
+  save.hidden = false
+  event.target.reset()
+  event.target.hidden = true
+  prepare()
+}
+</script>
+</html>

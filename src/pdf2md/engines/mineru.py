@@ -277,7 +277,9 @@ class MinerUEngine:
             [self.executable, "--version"], capture_output=True, text=True, check=False
         )
         self.version = (probe.stdout or probe.stderr).strip() or "unknown"
-        release = re.search(r"(?i)\bmineru[, ]+\s*(?:version\s+)?v?(\d+)\.", self.version)
+        # 3.x prints "mineru, version 3.x". The 4.5 CLI inserts a colon
+        # and prints the Python version on a second line.
+        release = re.search(r"(?i)\bmineru[, ]+\s*(?:version:?\s+)?v?(\d+)\.", self.version)
         if release and int(release[1]) != 3:
             raise RuntimeError(
                 f"{self.version} is incompatible with the MinerU 3.x middle JSON adapter. "
