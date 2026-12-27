@@ -173,3 +173,23 @@ def test_masked_caption_recovery_does_not_reuse_or_mutate_original_links():
         original = deepcopy(doc)
         assert masked_captions(doc) == [dict(id="c", page=1, expected="f", assigned=expected)]
         assert doc == original
+
+
+def test_integer_destinations_require_unique_labels_and_independent_coordinates():
+    from probe_integer_labels import compare
+
+    box = dict(x0=5, x1=95, y0=50, y1=10)
+    eq = dict(id="e", page=1, type="equation", text="x+1", bbox=box, extra={})
+    numbered = eq | dict(extra={"equation_number": "1"})
+    before = dict(figures=[], blocks=[eq])
+    after = dict(figures=[], blocks=[numbered])
+    pages = {"1": [1, 2]}
+    printed = [(1, "1", 90, 20), (2, "2", 90, 20), (1, "2", 110, 20)]
+    assert compare(before, after, pages, printed) == {
+        "1": dict(page=1, poppler=["e"], before=None, after="e"),
+        "2": dict(page=1, poppler=[], before=None, after=None),
+    }
+    after["blocks"].append(numbered | dict(id="other"))
+    assert compare(before, after, pages, printed)["1"]["after"] is None
+    with pytest.raises(ValueError, match="unique printed numbers"):
+        compare(before, after, {"1": [1], "2": [1]}, printed)

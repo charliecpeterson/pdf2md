@@ -30,13 +30,13 @@ from pdf2md.enrich import GlyphIndex, section_equation_number
 from pdf2md.schema import BBox
 
 
-def printed_labels(pdf):
+def printed_labels(pdf, pattern=r"\((\d+\.\d+[a-z]?)\)"):
     """Independent nominal page coordinates for this unrotated, zero-origin set."""
     raw = subprocess.check_output(["pdftotext", "-bbox", str(pdf), "-"])
     xml = ET.fromstring(re.sub(rb"[\x00-\x08\x0b\x0c\x0e-\x1f]", b"", raw))
     for i, page in enumerate(xml.iterfind(".//{*}page"), 1):
         for word in page.iterfind(".//{*}word"):
-            match = re.fullmatch(r"\((\d+\.\d+[a-z]?)\)", word.text or "")
+            match = re.fullmatch(pattern, word.text or "")
             if match:
                 x = (float(word.get("xMin")) + float(word.get("xMax"))) / 2
                 y = float(page.get("height")) - (

@@ -67,10 +67,52 @@ log = get_logger("enrich")
 # Inline mathematics an engine emitted as LaTeX, which the script overlay must
 # leave alone. Deliberately narrow: a lone `$` in prose (a price) is not maths.
 _INLINE_MATH = re.compile(r"\$[^$\n]+\$")
-# Simple trailing numbers retain the existing text-only check. A dotted
-# label can also be a decimal argument, so it needs a separate ink check.
 _EQUATION_NUMBER = re.compile(r"\(\s*(\d{1,3}[a-z]?)\s*\)\s*\Z")
 _SECTION_NUMBER = re.compile(r"\(\s*(\d{1,3}\.\d{1,3}[a-z]?)\s*\)\s*\Z")
+_NUMBER_BEFORE_PROSE = re.compile(r"\([ \t]*(\d{1,3}[a-z]?)[ \t]*\)[ \t]*\r?\n")
+_LATEX_ROW_NUMBER = re.compile(r"\\q?quad\s*\(\s*(\d{1,3}[a-z]?)\s*\)\s*(\\\\|\Z)")
+
+
+def _detached_label(pc: PageChars, bbox: BBox, label: re.Match[str]) -> bool:
+    chars = pc.region_chars(bbox)
+    # Walk back to the opening parenthesis. Even undecodable glyphs before
+    # it occupy space, so they count towards the formula's right edge.
+    start = len(chars)
+    remaining = len(label.string) - label.start()
+    while start and remaining > 0:
+        start -= 1
+        remaining -= len(chars[start][0])
+    if remaining or chars[start][0] != "(":
+        return False
+    _, left, bottom, _, top = chars[start]
+    right = max((c[3] for c in chars[:start] if not c[0].isspace()), default=None)
+    return right is not None and top > bottom and left - right >= top - bottom
+
+
+def integer_equation_number(pc: PageChars, bbox: BBox, layer: str, latex: str) -> str | None:
+    """Distinguish a detached label from the same digit inside the formula."""
+    if r"\tag" in latex:
+        return None
+    rows = _LATEX_ROW_NUMBER.findall(latex)
+    label = _EQUATION_NUMBER.search(layer)
+    if label:
+        if rows and (len(rows) != 1 or rows[0][0] != label[1]):
+            return None
+        # Keep the missing-number rule at a text boundary. Joining unrelated
+        # digits in LaTeX turns "1 3" into an apparent match for label 13.
+        # A repeated digit or a possible function argument needs a visible gap.
+        prefix = layer[:label.start()]
+        missing = label[1] not in latex and prefix.strip() and prefix[-1].isspace()
+        if missing or _detached_label(pc, bbox, label):
+            return label[1]
+    elif len(rows) == 1 and rows[0][1]:
+        # A tall box can swallow the beginning of the next paragraph. Only
+        # trust an interior line break when LaTeX independently ends the
+        # same numbered row with explicit spacing and an alignment break.
+        labels = list(_NUMBER_BEFORE_PROSE.finditer(layer))
+        if len(labels) == 1 and rows[0][0] == labels[0][1] and _detached_label(pc, bbox, labels[0]):
+            return labels[0][1]
+    return None
 
 
 def section_equation_number(pc: PageChars, bbox: BBox, layer: str, latex: str) -> str | None:
@@ -81,21 +123,7 @@ def section_equation_number(pc: PageChars, bbox: BBox, layer: str, latex: str) -
     number = label[1]
     if number in re.sub(r"\s+", "", latex):
         return None
-    chars = pc.region_chars(bbox)
-    # Formula glyphs can decode to empty strings. Walk back over just the
-    # label, keeping even undecodable ink in the preceding formula's extent.
-    start = len(chars)
-    length = 0
-    while start and length < len(label[0]):
-        start -= 1
-        length += len(chars[start][0])
-    if length != len(label[0]) or chars[start][0] != "(":
-        return None
-    _, left, bottom, _, top = chars[start]
-    right = max((c[3] for c in chars[:start] if not c[0].isspace()), default=None)
-    if right is None or top <= bottom or left - right < top - bottom:
-        return None
-    return number
+    return number if _detached_label(pc, bbox, label) else None
 
 
 def religatured(text: str, vocab) -> str:
@@ -310,9 +338,8 @@ def enrich_blocks(blocks: list[Block], glyphs) -> None:
                 # Only where there is a layer to read. A scanned document has none
                 # by design, so its equations keep their number the other way: they
                 # are image-backed, and the crop shows what the page printed.
-                number = _EQUATION_NUMBER.search(tl.strip())
-                if number and number.group(1) not in b.text:
-                    b.extra["equation_number"] = number.group(1)
+                if number := integer_equation_number(pc, b.bbox, tl, b.text):
+                    b.extra["equation_number"] = number
                 elif section := section_equation_number(pc, b.bbox, tl, b.text):
                     b.extra["equation_number"] = section
                 assessed = assess_equation(b.text, tl)

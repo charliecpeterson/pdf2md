@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
+from pdf2md.emit_math import needs_equation_tag
 from pdf2md.schema import Block, BlockType, CoverageFlag, CoverageStatus, Document
 from pdf2md.tables import render_table
 
@@ -250,9 +251,9 @@ def representation_accounting(
             continue
         table = tables.get(block.id)
         source_text = table.preformatted or render_table(table) if table is not None else block.text
-        if block.type is BlockType.EQUATION and (
-            number := block.extra.get("equation_number")
-        ):
+        if (block.type is BlockType.EQUATION
+                and (number := block.extra.get("equation_number"))
+                and needs_equation_tag(source_text, number)):
             # emit renders the recovered number as \tag{N}. It is the page's own
             # -- read off the printed equation, which is why it was recovered at
             # all -- but it lives in `extra` rather than in the block's text, so

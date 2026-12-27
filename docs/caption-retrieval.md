@@ -76,9 +76,9 @@ The [breakdown](results/caption-retrieval-2026-12-26.json) shows where to
 look next. Figure pairs rose from 13 to 18 of 20. Equation pairs stayed
 at 6 of 12. All five unresolved numbered requests were for equations
 with integer labels. Two transcriptions already ended in spaced parenthesized
-numbers such as `( 1 )`. Test reading those labels against independent page
-geometry before using them for navigation. Check for ordinary parenthesized
-terms and duplicate tags on separate papers.
+numbers such as `( 1 )`. The [integer label follow-up](integer-equation-labels.md)
+checked these cases and tested recovery against independent page geometry
+on four more papers.
 
 ## Reproduction
 

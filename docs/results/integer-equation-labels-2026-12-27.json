@@ -1,0 +1,217 @@
+{
+  "baseline": "27043c1",
+  "sha256": {
+    "scripts/probe_integer_labels.py": "26fe25fc5cce5f16437a67e14ab570a4edb5db1b773e67e15af27647ff3bd04c",
+    "tests/integer_equation_labels.json": "6999298f06d2bda236b5069b0366938f66d6421b19853e6bceba92680e587938"
+  },
+  "results_sha256": "97cb5becbcdfce51b269c7d9bc3aa7fbff53ede226d0ded1f6ef919f4b0aa234",
+  "validation": {
+    "1110.3483": {
+      "pages": 12,
+      "blocks": 84,
+      "printed": 2,
+      "baseline": 0,
+      "candidate": 2,
+      "unresolved": [],
+      "additions": [
+        {
+          "page": 3,
+          "number": "1",
+          "block": "#/texts/19",
+          "display": "tag"
+        },
+        {
+          "page": 3,
+          "number": "2",
+          "block": "#/texts/21",
+          "display": "tag"
+        }
+      ]
+    },
+    "1202.4380": {
+      "pages": 11,
+      "blocks": 99,
+      "printed": 23,
+      "baseline": 21,
+      "candidate": 22,
+      "unresolved": [
+        "19"
+      ],
+      "additions": [
+        {
+          "page": 2,
+          "number": "1",
+          "block": "#/texts/17",
+          "display": "tag"
+        }
+      ]
+    },
+    "1906.11429": {
+      "pages": 6,
+      "blocks": 98,
+      "printed": 8,
+      "baseline": 3,
+      "candidate": 8,
+      "unresolved": [],
+      "additions": [
+        {
+          "page": 2,
+          "number": "1",
+          "block": "#/texts/17",
+          "display": "inline"
+        },
+        {
+          "page": 2,
+          "number": "2",
+          "block": "#/texts/21",
+          "display": "inline"
+        },
+        {
+          "page": 2,
+          "number": "3",
+          "block": "#/texts/23",
+          "display": "hint"
+        },
+        {
+          "page": 3,
+          "number": "7",
+          "block": "#/texts/46",
+          "display": "inline"
+        },
+        {
+          "page": 4,
+          "number": "8",
+          "block": "#/texts/79",
+          "display": "inline"
+        }
+      ]
+    },
+    "2201.11909": {
+      "pages": 15,
+      "blocks": 181,
+      "printed": 33,
+      "baseline": 27,
+      "candidate": 30,
+      "unresolved": [
+        "1",
+        "2",
+        "3"
+      ],
+      "additions": [
+        {
+          "page": 2,
+          "number": "4",
+          "block": "#/texts/22",
+          "display": "inline"
+        },
+        {
+          "page": 2,
+          "number": "5",
+          "block": "#/texts/24",
+          "display": "inline"
+        },
+        {
+          "page": 2,
+          "number": "6",
+          "block": "#/texts/31",
+          "display": "inline"
+        }
+      ]
+    }
+  },
+  "development": {
+    "mott": {
+      "before": {
+        "correct": false,
+        "named_pair": false,
+        "topic_pair": false
+      },
+      "after": {
+        "correct": true,
+        "named_pair": true,
+        "topic_pair": true
+      }
+    },
+    "plasmon": {
+      "before": {
+        "correct": false,
+        "named_pair": false,
+        "topic_pair": false
+      },
+      "after": {
+        "correct": true,
+        "named_pair": true,
+        "topic_pair": false
+      }
+    },
+    "velocity": {
+      "before": {
+        "correct": false,
+        "named_pair": true,
+        "topic_pair": true
+      },
+      "after": {
+        "correct": true,
+        "named_pair": true,
+        "topic_pair": true
+      }
+    },
+    "fit": {
+      "before": {
+        "correct": false,
+        "named_pair": true,
+        "topic_pair": true
+      },
+      "after": {
+        "correct": true,
+        "named_pair": true,
+        "topic_pair": true
+      }
+    },
+    "pressure": {
+      "before": {
+        "correct": false,
+        "named_pair": false,
+        "topic_pair": false
+      },
+      "after": {
+        "correct": true,
+        "named_pair": true,
+        "topic_pair": false
+      }
+    },
+    "weber": {
+      "before": {
+        "correct": true,
+        "named_pair": true,
+        "topic_pair": true
+      },
+      "after": {
+        "correct": true,
+        "named_pair": true,
+        "topic_pair": true
+      }
+    }
+  },
+  "diagnostic_attempts": [
+    {
+      "name": "initial",
+      "correct": 62
+    },
+    {
+      "name": "joining all digits",
+      "correct": 59,
+      "lost": [
+        13,
+        21,
+        30
+      ],
+      "paper": "2201.11909",
+      "rejected": true
+    },
+    {
+      "name": "final",
+      "correct": 62
+    }
+  ]
+}

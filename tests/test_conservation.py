@@ -200,3 +200,16 @@ def test_a_recovered_equation_number_is_not_an_invented_value(number):
 
     assert report["categories"]["unexplained_addition"] == {"words": 0, "numbers": 0}
     assert report["blocks_with_unexplained_changes"] == 0
+
+
+def test_number_already_in_equation_text_counts_once():
+    from pdf2md.emit_math import _equation_latex
+
+    equation = Block("e", BlockType.EQUATION, r"y=x+1 \quad ( 1 )", 1,
+                     bbox=BBox(0, 10, 10, 0), extra={"equation_number": "1"})
+    emissions = {"e": {"markdown": "document.md", "text": _equation_latex(equation.text, "1")}}
+    report = representation_accounting(
+        _document([equation]), _Glyphs(_PageChars({0: "y=x+1 (1)"})), emissions,
+    )
+    assert report["blocks_with_unexplained_changes"] == 0
+    assert report["categories"]["conserved"]["numbers"] == 2

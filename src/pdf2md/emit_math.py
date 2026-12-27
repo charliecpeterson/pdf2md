@@ -32,6 +32,11 @@ def _tidy_math(body: str) -> str:
     return _balance_braces(body)
 
 
+def needs_equation_tag(text: str, number: str | int) -> bool:
+    """A label in the model's own text also serves as a navigation key."""
+    return r"\tag" not in text and f"({number})" not in "".join(text.split())
+
+
 def _equation_latex(text: str, number: str | None = None) -> str:
     body = _balance_delims(_tidy_math(text.strip("$").strip()))
     # Alignment markers (&, \\) are only valid inside an environment; bare $$ makes
@@ -42,7 +47,7 @@ def _equation_latex(text: str, number: str | None = None) -> str:
     # equation's own region. \tag is how LaTeX carries it, so it stays attached to
     # the equation rather than floating beside it, and the prose's "substituting
     # into (2)" resolves again.
-    if number and "\\tag" not in body:
+    if number and needs_equation_tag(body, number):
         body = f"{body} \\tag{{{number}}}"
     return f"$$\n{body}\n$$"
 

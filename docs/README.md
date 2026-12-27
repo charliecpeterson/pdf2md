@@ -13,6 +13,7 @@
 | [linked-evidence.md](linked-evidence.md) | retrieving a figure or equation and its discussion together on six new papers |
 | [reference-validation.md](reference-validation.md) | checking section numbers, conflicting references and retrieval on six more papers |
 | [caption-retrieval.md](caption-retrieval.md) | recovering detached figure captions and testing which discussion passages a reserved result displaces |
+| [integer-equation-labels.md](integer-equation-labels.md) | locating integer equation numbers when the same digits occur in the formula |
 | [reader-study.md](reader-study.md) | timed reader comparison, task orders, offline recorder and scoring key |
 | [methods.md](methods.md) | how each behaviour is measured, and against what |
 | [known-limits.md](known-limits.md) | what this does not do well |
