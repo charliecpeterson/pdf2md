@@ -48,6 +48,7 @@ _QUESTIONS = _ROOT / "tests" / "agent_questions.json"
 _MANIFEST = _ROOT / "tests" / "bakeoff_manifest.json"
 _WORD = re.compile(r"[A-Za-z0-9]+")
 _NUMBER = re.compile(r"[-+]?\d+(?:\.\d+)?(?:[eE][-+]?\d+)?")
+_ANSWER_WORD = re.compile(r"[^\W_]+")
 _FRACTION = re.compile(r"\s*([-+]?\d+(?:\.\d+)?)\s*/\s*([-+]?\d+(?:\.\d+)?)\s*")
 _FENCE = re.compile(r"^```(?:json)?\s*|\s*```$", re.IGNORECASE)
 _IMAGE_SUFFIXES = {".png", ".jpg", ".jpeg", ".webp"}
@@ -55,7 +56,14 @@ _MATERIAL_TOKEN_REDUCTION = 0.20
 
 
 def _normalized(text: str) -> str:
-    return " ".join(_WORD.findall(text.casefold()))
+    # ASCII tokenization turned a label like μ into an empty phrase, which
+    # matched every answer. Keep the historical lexical retriever independent.
+    return " ".join(_ANSWER_WORD.findall(text.casefold()))
+
+
+def _contains_phrase(answer: str, candidate: str) -> bool:
+    phrase = _normalized(candidate)
+    return bool(phrase) and f" {phrase} " in f" {answer} "
 
 
 def score_answer(text: str, expected: dict[str, Any]) -> bool:
@@ -64,24 +72,20 @@ def score_answer(text: str, expected: dict[str, Any]) -> bool:
         return _normalized(text) == "insufficient evidence"
     if kind == "exact":
         answer = _normalized(text)
-        return any(answer == _normalized(candidate) for candidate in expected["accepted"])
+        return bool(answer) and any(answer == _normalized(c) for c in expected["accepted"])
     if kind == "contains":
-        answer_words = _normalized(text).split()
-        for candidate in expected["accepted"]:
-            candidate_words = _normalized(candidate).split()
-            width = len(candidate_words)
-            if any(
-                answer_words[index:index + width] == candidate_words
-                for index in range(len(answer_words) - width + 1)
-            ):
-                return True
-        return False
+        answer = _normalized(text)
+        return any(_contains_phrase(answer, c) for c in expected["accepted"])
     if kind == "contains_all":
         answer = _normalized(text)
         return all(
-            any(_normalized(candidate) in answer for candidate in group)
+            any(_contains_phrase(answer, candidate) for candidate in group)
             for group in expected["accepted_groups"]
         )
+    text = text.replace("−", "-")
+    # A stand-alone signed value may have a typesetting gap. Do not treat
+    # the separator of a range or a prose dash as a detached minus.
+    text = re.sub(r"^\s*([+-])\s+(?=\d)", r"\1", text)
     fraction = _FRACTION.fullmatch(text)
     if fraction and float(fraction.group(2)) != 0:
         numbers = [float(fraction.group(1)) / float(fraction.group(2))]

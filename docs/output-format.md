@@ -173,6 +173,14 @@ out/<source-name>-<doc_id[:8]>/
   exact glyph offsets. Only multi-region hits with every region readable on a
   hash-matched PDF can narrow. Scope `--id` lookups to the same document and
   version. The result also carries `run_fingerprint` when the manifest supplies it.
+- `pdf2md find VERSION PASSAGE_ID --id --quote "quoted text" --json` requires a
+  case-sensitive substring of that passage's `display_text`, collapsing whitespace.
+  Adjacent passages, metadata and section titles outside the passage cannot
+  satisfy the check. A miss returns `[]` and exit 1. A blank quote, a missing
+  `--id` flag or multiple bundles are usage errors. This mode also checks a
+  single source region when a matching PDF and box are available, preserving
+  case in the text-layer comparison. A `block` result confirms only the passage
+  match. Inspect surrounding signs, units and any authoritative source image.
 - Oversized standalone HTML tables use numbered, zero-based expanded rows in
   passages. `Columns` lines encode equal adjacent header strings as ranges.
   Literal pipes and backslashes are backslash-escaped. Very long rows may split

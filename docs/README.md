@@ -8,6 +8,7 @@
 | [output-format.md](output-format.md) | what a bundle contains — the `FORMAT_VERSION` contract |
 | [reader-and-scan-checks.md](reader-and-scan-checks.md) | citation checks, table passage fidelity and a controlled three-model scan comparison |
 | [book-and-ocr-probes.md](book-and-ocr-probes.md) | visual and text retrieval, cited answers, book warning placement, PaddleOCR-VL 1.8 and MinerU 4.5.6 |
+| [answer-support.md](answer-support.md) | how to check quoted text and numbered excerpts, with two local models compared on identical passages |
 | [reader-study.md](reader-study.md) | timed reader comparison, task orders, offline recorder and scoring key |
 | [methods.md](methods.md) | how each behaviour is measured, and against what |
 | [known-limits.md](known-limits.md) | what this does not do well |

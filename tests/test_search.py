@@ -154,6 +154,10 @@ def test_quote_pages_are_narrowed_only_with_support(tmp_path, monkeypatch):
     hit, = find_passages(bundle, "caption")
     assert (hit.page, hit.matched_roles, hit.location) == (2, ("caption",), "text_layer")
     assert hit.matched_sources == [passage["sources"][1]]
+    pages[1] = FakePage("caption")
+    hit, = find_passages(bundle, "passage-1", by_id=True, quote="Caption")
+    assert (hit.page, hit.matched_roles, hit.location) == (2, ("caption",), "text_layer")
+    pages[1] = FakePage("Repeated words. End")
     pages[2] = FakePage("Start repeated words. Cap tion")
     hit, = find_passages(bundle, "words. caption")
     assert (hit.page, hit.location) == (2, "text_layer_spacing")
@@ -180,3 +184,23 @@ def test_json_id_lookup_includes_adjacent_evidence(tmp_path):
     assert match["findings"] == [finding]
     result = CliRunner().invoke(app, ["find", str(bundle), "missing", "--json"])
     assert result.exit_code == 1 and json.loads(result.stdout) == []
+
+
+def test_quote_check_is_confined_to_the_cited_passage(tmp_path):
+    passages = [
+        _passage("Strong field\nat 4 mT") | {"id": "main"},
+        _passage("Weak field at 4 MT") | {"id": "next"},
+    ]
+    bundle = _bundle(tmp_path, "paper", b"paper", 1, passages)
+    args = ["find", str(bundle), "main", "--id", "--neighbors", "1", "--json", "--quote"]
+    result = CliRunner().invoke(app, [*args, "field at 4 mT"])
+    assert result.exit_code == 0
+    match, = json.loads(result.stdout)
+    assert match["location"] == "block" and match["passage_id"] == "main"
+    for quote in ("field at 4 MT", "Weak field", "Strong field at 5 mT"):
+        result = CliRunner().invoke(app, [*args, quote])
+        assert result.exit_code == 1 and json.loads(result.stdout) == []
+    assert CliRunner().invoke(app, [*args, "  "]).exit_code == 2
+    assert CliRunner().invoke(app, ["find", str(bundle), "field", "--quote", "4"]).exit_code == 2
+    _bundle(tmp_path, "other", b"other", 1, passages)
+    assert CliRunner().invoke(app, ["find", str(tmp_path), *args[2:], "field"]).exit_code == 2

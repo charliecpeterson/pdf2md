@@ -1,0 +1,629 @@
+{
+  "baseline": "6fd0e17",
+  "models": {
+    "qwen3:4b": "359d7dd4bcda",
+    "qwen4:35b-a3b-nvfp4": "3586b16b4539"
+  },
+  "input_sha256": {
+    "uv.lock": "8ed4c61ce1bfa39a06a06dc799588a8a9ef20fe36382ac0d25580bc1c2fdc782",
+    "tests/long_book_agent_questions.json": "c574ad28d8d3070389c32bb6c4d7274bc108f9fead2ab6080c121231b58dc679",
+    "tests/agent_questions.json": "86ade8ba737125bf94c484edb71c9496f908ca5bc7c2315f37f364e90848a110",
+    "tests/equation_figure_agent_questions.json": "64cf0cfbd578e9b18ba38fe3e392e33e6b36fb9497b5ea5ae55bb555b48ea4c6",
+    "visual.json": "876a4479a83e647b68b55b0a6fcf008ed20f1f49e28d585d55b84d127b31f0c5",
+    "atkins.json": "9c31d844882be0935cf2a5f530b26c2fa788ed3e9555ce1fb22208cea05f20a0",
+    "books/atkins-physicalchemistry-8th-f07700d0/v1/passages.jsonl": "e3e906002a34fb439d5df557615d2b2b4c65310ef30eab6c8c086b3d41fb6868",
+    "books/intro-to-relativistic-qc-8958ff6d/v1/passages.jsonl": "01848399b55024406fc9613e4dd534375bd0c9073e8ab5d0ec9a82f6fe4f6dce",
+    "secondary/1706-03762v7-bdfaa68d/v1/passages.jsonl": "42724a9a389f435dfb7cb7173932658a80ba9ce696d44fb9ba374fb8f3de3a37",
+    "secondary/2207-10841v3-416d6513/v1/passages.jsonl": "9e19254b9ff2d7685af95555e330fa2d34f4f85e354ee6963c4c8a9b762a728a",
+    "secondary/dolg-ecp-24f433c4/v1/passages.jsonl": "3aba8a13bf1521ba0a4eeeb16e7634cf2d5e827e355641641b648982e2073ffd",
+    "secondary/grasp2018-manual-bf0e2756/v1/passages.jsonl": "9348e94f0df02aee9e78d3cdbc7c786eca78c73ffe85afe0961c552af93ac635",
+    "secondary/slater-50page-1694f974/v1/passages.jsonl": "610fdb4c8c9785aae6a96b2b3d59fd4aedd90e2c4c737d52280323b411e9ca77",
+    "secondary/slater-quantum-theory-of-atomic-structure-vol1-cc30d287/v1/passages.jsonl": "2fdd660492fc440dc5d6ff64b7a63e08206863a0e87200e7c84a2849999f6a84",
+    "secondary/vector-plot-44b593a8/v1/passages.jsonl": "667a6a3ab4bf1ce5da9f4d1a25e0e4ddd08d44db200c7bbdc4007784337b3ef7"
+  },
+  "runs": [
+    {
+      "attempt": "book-support-01",
+      "hypothesis": "IDF-weighted word and adjacent pair matches retrieve more labelled primary blocks than lexical top3. Requesting a verbatim quote improves joint answers on identical evidence.",
+      "decision_rule": "Require +2 of 13 primary-block hits vs top3, no more than one net page hit lost on the 8 secondary questions. Require +2 of 14 joint answers vs same selection and no new wrong answer to refusal for prompt recommendation. No claim of generalization.",
+      "attempts": 116,
+      "output_sha256": "9f8c688d2d7056b77fbfb8dc273f0acf6e5ff4dc17472cfbc2938944976d4f11",
+      "conditions": [
+        {
+          "cohort": "books",
+          "mode": "top3",
+          "model": "qwen3:4b",
+          "style": "plain",
+          "total": 14,
+          "positive": 13,
+          "pages": 11,
+          "blocks": 10,
+          "correct": 6,
+          "joint": 5,
+          "checked": null,
+          "prompt_tokens": 9024,
+          "output_tokens": 474,
+          "truncated": 0
+        },
+        {
+          "cohort": "books",
+          "mode": "top3",
+          "model": "qwen3:4b",
+          "style": "quote",
+          "total": 14,
+          "positive": 13,
+          "pages": 11,
+          "blocks": 10,
+          "correct": 7,
+          "joint": 5,
+          "checked": 3,
+          "prompt_tokens": 9878,
+          "output_tokens": 970,
+          "truncated": 0
+        },
+        {
+          "cohort": "books",
+          "mode": "pairs",
+          "model": "qwen3:4b",
+          "style": "quote",
+          "total": 14,
+          "positive": 13,
+          "pages": 9,
+          "blocks": 9,
+          "correct": 5,
+          "joint": 5,
+          "checked": 4,
+          "prompt_tokens": 9184,
+          "output_tokens": 1473,
+          "truncated": 1
+        },
+        {
+          "cohort": "books",
+          "mode": "pairs",
+          "model": "qwen3:4b",
+          "style": "plain",
+          "total": 14,
+          "positive": 13,
+          "pages": 9,
+          "blocks": 9,
+          "correct": 7,
+          "joint": 5,
+          "checked": null,
+          "prompt_tokens": 8330,
+          "output_tokens": 473,
+          "truncated": 0
+        },
+        {
+          "cohort": "books",
+          "mode": "mixed",
+          "model": "qwen3:4b",
+          "style": "plain",
+          "total": 14,
+          "positive": 13,
+          "pages": 13,
+          "blocks": 12,
+          "correct": 7,
+          "joint": 6,
+          "checked": null,
+          "prompt_tokens": 8514,
+          "output_tokens": 507,
+          "truncated": 0
+        },
+        {
+          "cohort": "books",
+          "mode": "mixed",
+          "model": "qwen3:4b",
+          "style": "quote",
+          "total": 14,
+          "positive": 13,
+          "pages": 13,
+          "blocks": 12,
+          "correct": 9,
+          "joint": 7,
+          "checked": 3,
+          "prompt_tokens": 9368,
+          "output_tokens": 1337,
+          "truncated": 2
+        },
+        {
+          "cohort": "secondary",
+          "mode": "top3",
+          "model": "qwen3:4b",
+          "style": "plain",
+          "total": 8,
+          "positive": 8,
+          "pages": 7,
+          "blocks": null,
+          "correct": 5,
+          "joint": 4,
+          "checked": null,
+          "prompt_tokens": 7488,
+          "output_tokens": 168,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "top3",
+          "model": "qwen3:4b",
+          "style": "quote",
+          "total": 8,
+          "positive": 8,
+          "pages": 7,
+          "blocks": null,
+          "correct": 4,
+          "joint": 3,
+          "checked": 2,
+          "prompt_tokens": 7976,
+          "output_tokens": 604,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "pairs",
+          "model": "qwen3:4b",
+          "style": "quote",
+          "total": 8,
+          "positive": 8,
+          "pages": 5,
+          "blocks": null,
+          "correct": 4,
+          "joint": 2,
+          "checked": 0,
+          "prompt_tokens": 6771,
+          "output_tokens": 504,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "pairs",
+          "model": "qwen3:4b",
+          "style": "plain",
+          "total": 8,
+          "positive": 8,
+          "pages": 5,
+          "blocks": null,
+          "correct": 3,
+          "joint": 2,
+          "checked": null,
+          "prompt_tokens": 6283,
+          "output_tokens": 171,
+          "truncated": 0
+        }
+      ]
+    },
+    {
+      "attempt": "book-support-02",
+      "hypothesis": "A numbered excerpt reference raises auditable joint success vs exact quote copying. Qwen4 may improve joint answers on unchanged plain prompts.",
+      "decision_rule": "Per model require at least two more checked book answers vs 3/14 quote baseline and no net loss of joint answers on other questions vs plain. To favor another model require >=2 more plain book joint passes without a secondary loss. Count all failures.",
+      "attempts": 88,
+      "output_sha256": "de087a66ddd394e952e9f5bc3659098b01c467842e36d3cae4858683f40f09db",
+      "conditions": [
+        {
+          "cohort": "books",
+          "mode": "mixed",
+          "model": "qwen3:4b",
+          "style": "plain",
+          "total": 14,
+          "positive": 13,
+          "pages": 13,
+          "blocks": 12,
+          "correct": 7,
+          "joint": 6,
+          "checked": null,
+          "prompt_tokens": 8514,
+          "output_tokens": 507,
+          "truncated": 0
+        },
+        {
+          "cohort": "books",
+          "mode": "mixed",
+          "model": "qwen3:4b",
+          "style": "index",
+          "total": 14,
+          "positive": 13,
+          "pages": 13,
+          "blocks": 12,
+          "correct": 7,
+          "joint": 7,
+          "checked": 6,
+          "prompt_tokens": 9200,
+          "output_tokens": 475,
+          "truncated": 0
+        },
+        {
+          "cohort": "books",
+          "mode": "mixed",
+          "model": "qwen4:35b-a3b-nvfp4",
+          "style": "plain",
+          "total": 14,
+          "positive": 13,
+          "pages": 13,
+          "blocks": 12,
+          "correct": 11,
+          "joint": 10,
+          "checked": null,
+          "prompt_tokens": 8800,
+          "output_tokens": 493,
+          "truncated": 0
+        },
+        {
+          "cohort": "books",
+          "mode": "mixed",
+          "model": "qwen4:35b-a3b-nvfp4",
+          "style": "index",
+          "total": 14,
+          "positive": 13,
+          "pages": 13,
+          "blocks": 12,
+          "correct": 13,
+          "joint": 12,
+          "checked": 11,
+          "prompt_tokens": 9500,
+          "output_tokens": 579,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "top3",
+          "model": "qwen3:4b",
+          "style": "plain",
+          "total": 8,
+          "positive": 8,
+          "pages": 7,
+          "blocks": null,
+          "correct": 5,
+          "joint": 4,
+          "checked": null,
+          "prompt_tokens": 7488,
+          "output_tokens": 168,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "top3",
+          "model": "qwen3:4b",
+          "style": "index",
+          "total": 8,
+          "positive": 8,
+          "pages": 7,
+          "blocks": null,
+          "correct": 4,
+          "joint": 3,
+          "checked": 3,
+          "prompt_tokens": 7870,
+          "output_tokens": 251,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "top3",
+          "model": "qwen4:35b-a3b-nvfp4",
+          "style": "plain",
+          "total": 8,
+          "positive": 8,
+          "pages": 7,
+          "blocks": null,
+          "correct": 7,
+          "joint": 7,
+          "checked": null,
+          "prompt_tokens": 7716,
+          "output_tokens": 148,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "top3",
+          "model": "qwen4:35b-a3b-nvfp4",
+          "style": "index",
+          "total": 8,
+          "positive": 8,
+          "pages": 7,
+          "blocks": null,
+          "correct": 7,
+          "joint": 7,
+          "checked": 7,
+          "prompt_tokens": 8106,
+          "output_tokens": 219,
+          "truncated": 0
+        }
+      ],
+      "outcomes": {
+        "atkins-chemical-potential-definition": {
+          "qwen3_plain": "miss",
+          "qwen3_index": "miss",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "atkins-clapeyron-equation": {
+          "qwen4_index": "checked",
+          "qwen4_plain": "miss",
+          "qwen3_index": "miss",
+          "qwen3_plain": "miss"
+        },
+        "atkins-chemical-potential-symbol": {
+          "qwen3_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "atkins-si-temperature-unit": {
+          "qwen4_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen3_plain": "joint"
+        },
+        "atkins-co2-liquid-pressure": {
+          "qwen3_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "atkins-gas-chemical-potential-slope": {
+          "qwen4_index": "answer_only",
+          "qwen4_plain": "answer_only",
+          "qwen3_index": "miss",
+          "qwen3_plain": "answer_only"
+        },
+        "atkins-phase-data-reference": {
+          "qwen3_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "atkins-rrk-corrupted-quanta-diagram": {
+          "qwen4_index": "joint",
+          "qwen4_plain": "joint",
+          "qwen3_index": "joint",
+          "qwen3_plain": "miss"
+        },
+        "relqc-kramers-theorem-degeneracy": {
+          "qwen3_plain": "miss",
+          "qwen3_index": "miss",
+          "qwen4_plain": "miss",
+          "qwen4_index": "checked"
+        },
+        "relqc-fine-structure-constant": {
+          "qwen4_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen3_plain": "joint"
+        },
+        "relqc-c2star-character-b": {
+          "qwen3_plain": "miss",
+          "qwen3_index": "miss",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "relqc-figure-1-1-panels": {
+          "qwen4_index": "miss",
+          "qwen4_plain": "miss",
+          "qwen3_index": "miss",
+          "qwen3_plain": "miss"
+        },
+        "relqc-kinetic-balance-purpose": {
+          "qwen3_plain": "joint",
+          "qwen3_index": "miss",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "relqc-kinetic-balance-reference": {
+          "qwen4_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen3_plain": "miss"
+        },
+        "vector-line-value": {
+          "qwen3_plain": "joint",
+          "qwen3_index": "miss",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "slater-planck-rho-subscript": {
+          "qwen4_index": "miss",
+          "qwen4_plain": "miss",
+          "qwen3_index": "miss",
+          "qwen3_plain": "miss"
+        },
+        "attention-figure-two-panel-titles": {
+          "qwen4_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen3_plain": "joint"
+        },
+        "orbitals-equation-two-particle-coefficient": {
+          "qwen3_plain": "miss",
+          "qwen3_index": "miss",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "dolg-figure-one-atoms": {
+          "qwen3_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "dolg-figure-two-legend": {
+          "qwen4_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen3_index": "miss",
+          "qwen3_plain": "miss"
+        },
+        "grasp2018-radial-wave-extension": {
+          "qwen3_plain": "joint",
+          "qwen3_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen4_index": "checked"
+        },
+        "slater-volume-phase-space-shape": {
+          "qwen4_index": "checked",
+          "qwen4_plain": "joint",
+          "qwen3_index": "answer_only",
+          "qwen3_plain": "answer_only"
+        }
+      }
+    },
+    {
+      "attempt": "book-support-03",
+      "hypothesis": "Qwen4 numbered citations raise checked scores compared with copying exact quotes.",
+      "decision_rule": "Favor numbering if at least two additional checked book successes and no net checked loss on eight other questions. Joint comparison retained separately.",
+      "attempts": 44,
+      "output_sha256": "5c9a373cae088d9e361690f3ac350bf6e04397eabbde08623c844c692263e419",
+      "conditions": [
+        {
+          "cohort": "books",
+          "mode": "mixed",
+          "model": "qwen4:35b-a3b-nvfp4",
+          "style": "index",
+          "total": 14,
+          "positive": 13,
+          "pages": 13,
+          "blocks": 12,
+          "correct": 13,
+          "joint": 12,
+          "checked": 11,
+          "prompt_tokens": 9500,
+          "output_tokens": 563,
+          "truncated": 0
+        },
+        {
+          "cohort": "books",
+          "mode": "mixed",
+          "model": "qwen4:35b-a3b-nvfp4",
+          "style": "quote",
+          "total": 14,
+          "positive": 13,
+          "pages": 13,
+          "blocks": 12,
+          "correct": 12,
+          "joint": 11,
+          "checked": 8,
+          "prompt_tokens": 9668,
+          "output_tokens": 701,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "top3",
+          "model": "qwen4:35b-a3b-nvfp4",
+          "style": "index",
+          "total": 8,
+          "positive": 8,
+          "pages": 7,
+          "blocks": null,
+          "correct": 7,
+          "joint": 7,
+          "checked": 7,
+          "prompt_tokens": 8106,
+          "output_tokens": 212,
+          "truncated": 0
+        },
+        {
+          "cohort": "secondary",
+          "mode": "top3",
+          "model": "qwen4:35b-a3b-nvfp4",
+          "style": "quote",
+          "total": 8,
+          "positive": 8,
+          "pages": 7,
+          "blocks": null,
+          "correct": 7,
+          "joint": 7,
+          "checked": 5,
+          "prompt_tokens": 8212,
+          "output_tokens": 268,
+          "truncated": 0
+        }
+      ],
+      "outcomes": {
+        "atkins-chemical-potential-definition": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "atkins-clapeyron-equation": {
+          "qwen4_quote": "miss",
+          "qwen4_index": "checked"
+        },
+        "atkins-chemical-potential-symbol": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "atkins-si-temperature-unit": {
+          "qwen4_quote": "joint",
+          "qwen4_index": "checked"
+        },
+        "atkins-co2-liquid-pressure": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "atkins-gas-chemical-potential-slope": {
+          "qwen4_quote": "answer_only",
+          "qwen4_index": "answer_only"
+        },
+        "atkins-phase-data-reference": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "atkins-rrk-corrupted-quanta-diagram": {
+          "qwen4_quote": "joint",
+          "qwen4_index": "joint"
+        },
+        "relqc-kramers-theorem-degeneracy": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "relqc-fine-structure-constant": {
+          "qwen4_quote": "checked",
+          "qwen4_index": "checked"
+        },
+        "relqc-c2star-character-b": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "joint"
+        },
+        "relqc-figure-1-1-panels": {
+          "qwen4_quote": "miss",
+          "qwen4_index": "miss"
+        },
+        "relqc-kinetic-balance-purpose": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "relqc-kinetic-balance-reference": {
+          "qwen4_quote": "checked",
+          "qwen4_index": "checked"
+        },
+        "vector-line-value": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "joint"
+        },
+        "slater-planck-rho-subscript": {
+          "qwen4_quote": "miss",
+          "qwen4_index": "miss"
+        },
+        "attention-figure-two-panel-titles": {
+          "qwen4_quote": "checked",
+          "qwen4_index": "checked"
+        },
+        "orbitals-equation-two-particle-coefficient": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "dolg-figure-one-atoms": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "dolg-figure-two-legend": {
+          "qwen4_quote": "joint",
+          "qwen4_index": "checked"
+        },
+        "grasp2018-radial-wave-extension": {
+          "qwen4_index": "checked",
+          "qwen4_quote": "checked"
+        },
+        "slater-volume-phase-space-shape": {
+          "qwen4_quote": "checked",
+          "qwen4_index": "checked"
+        }
+      }
+    }
+  ]
+}

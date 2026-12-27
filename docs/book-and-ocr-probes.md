@@ -41,6 +41,9 @@ still need independent participants.
 
 ## What the answer model could use
 
+The [follow-up experiment](answer-support.md) checks primary blocks, tests
+quoted spans and numbered excerpts, and compares two local answer models.
+
 The [14 development questions](../tests/long_book_agent_questions.json)
 cover two books, with one deliberate refusal. The PDF hashes match the
 question bank. The available v1 conversions have different provenance hashes

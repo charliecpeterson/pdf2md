@@ -116,7 +116,9 @@ def _excerpt(text: str, query: str, *, max_chars: int = 360) -> str:
     return ("…" if start else "") + excerpt + ("…" if end < len(normalized) else "")
 
 
-def _locate(sources: list[dict], needle: str, glyphs) -> tuple[list[dict], str]:
+def _locate(
+    sources: list[dict], needle: str, glyphs, *, case_sensitive: bool = False
+) -> tuple[list[dict], str]:
     """Narrow a block citation only where every alternative could be checked."""
     from pdf2md.schema import BBox
 
@@ -127,7 +129,9 @@ def _locate(sources: list[dict], needle: str, glyphs) -> tuple[list[dict], str]:
             box = source.get("bbox")
             if page is None or not box:
                 return sources, "block"
-            text = _normalized(page.text_lines(BBox(**box))).casefold()
+            text = _normalized(page.text_lines(BBox(**box)))
+            if not case_sensitive:
+                text = text.casefold()
             if not text:
                 return sources, "block"
             if needle in text:
@@ -170,6 +174,7 @@ def find_passages(
     limit: int = 20,
     by_id: bool = False,
     neighbors: int = 0,
+    quote: str | None = None,
 ) -> list[SearchMatch]:
     needle = _normalized(query)
     if not needle:
@@ -179,9 +184,19 @@ def find_passages(
 
     if neighbors < 0:
         raise ValueError("neighbors must be nonnegative")
-    needle = needle.casefold()
+    if quote is not None:
+        if not by_id:
+            raise ValueError("--quote requires a passage ID and --id")
+        needle = _normalized(quote)
+        if not needle:
+            raise ValueError("quote must contain non-whitespace text")
+    else:
+        needle = needle.casefold()
+    bundles = search_bundles(target, output_root=output_root)
+    if quote is not None and len(bundles) != 1:
+        raise ValueError("scope --quote to one conversion to avoid passage ID collisions")
     matches = []
-    for version_dir in search_bundles(target, output_root=output_root):
+    for version_dir in bundles:
         passages = _load_passages(version_dir)
         items = None
         run_id = None
@@ -193,6 +208,8 @@ def find_passages(
                 text = passage.get("display_text") or ""
                 if by_id:
                     if passage.get("id") != query:
+                        continue
+                    if quote is not None and needle not in _normalized(text):
                         continue
                 elif needle not in _normalized(text).casefold():
                     continue
@@ -207,7 +224,8 @@ def find_passages(
                     raise ValueError(f"passage has no source: {passage.get('id', '<unknown>')}")
                 document = passage.get("document") or {}
                 selected, location = sources, "block"
-                if not by_id and len(sources) > 1 and all(s.get("bbox") for s in sources):
+                check_regions = quote is not None or (not by_id and len(sources) > 1)
+                if check_regions and all(s.get("bbox") for s in sources):
                     if not checked:
                         from pdf2md.enrich import GlyphIndex
 
@@ -218,7 +236,9 @@ def find_passages(
                         except (OSError, PdfiumError) as exc:
                             log.warning("using block citations for %s: %s", pdf, exc)
                     try:
-                        selected, location = _locate(sources, needle, glyphs)
+                        selected, location = _locate(
+                            sources, needle, glyphs, case_sensitive=quote is not None
+                        )
                     except PdfiumError as exc:
                         log.warning("using block citation for %s: %s", passage["id"], exc)
                 citations = {int(s["page"]): _source_link(version_dir, s) for s in selected}

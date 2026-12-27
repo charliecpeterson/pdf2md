@@ -82,6 +82,9 @@ whose derivation has been deleted is worse than no number.
 
 - `probe_book_evidence.py` compares local answers and citations with a fixed
   evidence budget. `probe_visual_pages.py` ranks every rendered page.
+- `probe_answer_support.py` checks whether answers cite the supplied passage
+  and labelled primary block. `probe_rank.py` is the word-pair baseline.
+  [Results and reproduction](../docs/answer-support.md)
 - `probe_book_warnings.py` replays saved audit markers through the Markdown
   emitter and checks their target spans.
 - `probe_mineru4.py` checks synthetic native output and scores the controlled

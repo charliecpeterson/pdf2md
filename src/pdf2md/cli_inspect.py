@@ -200,6 +200,9 @@ def find_text(
     ),
     query: str = typer.Argument(..., help="Literal phrase or, with --id, a passage ID."),
     by_id: bool = typer.Option(False, "--id", help="Look up an exact passage ID."),
+    quote: str | None = typer.Option(
+        None, "--quote", help="With --id, require this case-sensitive text in the passage."
+    ),
     json_output: bool = typer.Option(False, "--json", help="Include full evidence as JSON."),
     neighbors: int = typer.Option(0, "--neighbors", min=0, help="Adjacent passages per side."),
     out: Path = typer.Option(
@@ -213,7 +216,8 @@ def find_text(
     """Find a phrase with page, section, authority, and review status."""
     try:
         matches = find_passages(
-            target, query, output_root=out, limit=limit, by_id=by_id, neighbors=neighbors
+            target, query, output_root=out, limit=limit, by_id=by_id, neighbors=neighbors,
+            quote=quote,
         )
     except (OSError, ValueError) as exc:
         raise typer.BadParameter(str(exc), param_hint="target") from exc

@@ -37,8 +37,11 @@ For an older bundle, run
 
 Search reports candidate pages, source roles, authority and review findings.
 For an agent, use `find ... --json --neighbors 1` to include the adjacent passages,
-or `find VERSION PASSAGE_ID --id --json` to inspect one result again. Check
+or `find VERSION PASSAGE_ID --id --json` to inspect one result again. Add
+`--quote "systematic convergence"` to require that exact wording in the cited
+passage. This check preserves case and collapses whitespace. Check
 `location` and `matched_sources` before attributing a quote. A block can span pages.
+For question answering, [number excerpts and check the returned citation](docs/answer-support.md).
 For a number, check the cell evidence and printed units. A preferred reading can
 still have a missing sign. See the [output contract](docs/output-format.md)
 and [reader and scan checks](docs/reader-and-scan-checks.md).
