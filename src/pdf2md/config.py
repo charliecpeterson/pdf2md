@@ -16,6 +16,9 @@ class Config:
     engine: str = "docling"        # docling | mineru | marker
     mineru_executable: str = "mineru"
     marker_executable: str = "marker_single"
+    # How Marker reads: auto | no_ocr | fast | balanced | vllm. `auto` is Marker's own
+    # choice, `balanced` with CUDA and `fast` without. `vllm` reads every page with the model.
+    marker_mode: str = "auto"
     # Default on for MinerU, opt-in for Docling. The gate
     # refuses weak, sub-degree, and out-of-range angles; original page geometry is
     # restored afterward so crops remain tied to the source PDF.
@@ -181,6 +184,10 @@ class Config:
         if self.engine not in {"docling", "mineru", "marker", "auto"}:
             raise ValueError(
                 "engine must be 'docling', 'mineru', 'marker' or 'auto'"
+            )
+        if self.marker_mode not in {"auto", "no_ocr", "fast", "balanced", "vllm"}:
+            raise ValueError(
+                "marker_mode must be 'auto', 'no_ocr', 'fast', 'balanced' or 'vllm'"
             )
         if self.engine in {"mineru", "marker"} and self.ocr_page_vlm:
             raise ValueError(

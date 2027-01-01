@@ -2,9 +2,9 @@
 
 Marker runs in its own environment, like MinerU, and this module translates its
 native JSON block tree into pdf2md types. Measured over olmOCR-bench it reads
-markdown better than Docling on every subset (74.7% against 55.4%), and it is the
-only engine here that emits inline mathematics as LaTeX, which is the single
-largest gap that benchmark exposed.
+markdown better than Docling on every subset (74.7% against 55.4% with Marker 2.0;
+2.2.1 reaches 80.4%), and it is the only engine here that emits inline mathematics
+as LaTeX, which is the single largest gap that benchmark exposed.
 
 Two limits worth knowing before reading the code. Marker's JSON renderer recurses
 into a block only when its class does not derive directly from `Block`, and
@@ -343,8 +343,27 @@ def _require_server() -> None:
         raise RuntimeError(_server_message(url, str(error))) from error
 
 
-def _installed_version(executable: str) -> str:
-    """The marker-pdf release behind `executable`, or "unknown".
+# Since 2.2 Marker picks how to read by device: `balanced` sends tables, mathematics and
+# scans to a model on an inference server, `fast` reads everything in-process. They read very
+# differently, so the bundle names the one it got. The rule is marker/converters/pdf.py's.
+_PROBE = """
+from importlib.metadata import version
+release = version("marker-pdf")
+print(release)
+if tuple(int(part) for part in release.split(".")[:2]) >= (2, 2):
+    from marker.settings import settings
+    print("balanced" if settings.TORCH_DEVICE_MODEL == "cuda" else "fast")
+"""
+_IN_PROCESS = ("(fast mode)", "(no_ocr mode)")
+
+
+def runs_in_process(executable: str, mode: str = "auto") -> bool:
+    """Whether this Marker will read without an inference server, on this machine."""
+    return _installed_version(executable, mode).endswith(_IN_PROCESS)
+
+
+def _installed_version(executable: str, mode: str = "auto") -> str:
+    """The marker-pdf release behind `executable` and the mode it will run, or "unknown".
 
     `marker_single` has no `--version` flag: it prints its usage error, which an earlier
     version of this adapter recorded as the engine version in every bundle. The release is
@@ -353,7 +372,7 @@ def _installed_version(executable: str) -> str:
     a clean exit counts."""
     interpreter = Path(executable).with_name("python")
     probes = [
-        ([str(interpreter), "-c", "from importlib.metadata import version; print(version('marker-pdf'))"], "marker-pdf "),
+        ([str(interpreter), "-c", _PROBE], "marker-pdf "),
         ([executable, "--version"], ""),
     ]
     for command, prefix in probes:
@@ -362,14 +381,17 @@ def _installed_version(executable: str) -> str:
         probe = subprocess.run(command, capture_output=True, text=True, check=False)
         lines = probe.stdout.strip().splitlines()
         if probe.returncode == 0 and lines:
-            return prefix + lines[0]
+            chosen = mode if mode != "auto" else lines[1] if prefix and len(lines) > 1 else ""
+            return prefix + lines[0] + (f" ({chosen} mode)" if chosen else "")
     return "unknown"
 
 
 class MarkerEngine:
     name = "marker"
 
-    def __init__(self, executable: str = "marker_single", *, force_ocr: bool = False) -> None:
+    def __init__(
+        self, executable: str = "marker_single", *, mode: str = "auto", force_ocr: bool = False
+    ) -> None:
         path = Path(executable).expanduser()
         resolved = str(path.resolve()) if path.parent != Path(".") else shutil.which(executable)
         if not resolved or not Path(resolved).is_file():
@@ -378,17 +400,21 @@ class MarkerEngine:
                 "separate environment and set marker_executable in the config."
             )
         self.executable = resolved
-        self.version = _installed_version(self.executable)
+        self.mode = mode
+        self.version = _installed_version(self.executable, mode)
         self.force_ocr = force_ocr
 
     def cache_identity(self) -> str:
-        return f"{self.executable}:{self.version}:strip_existing_ocr={self.force_ocr}"
+        mode = "" if self.mode == "auto" else f":mode={self.mode}"
+        return f"{self.executable}:{self.version}:strip_existing_ocr={self.force_ocr}{mode}"
 
     def convert(self, pdf_path: Path) -> EngineResult:
         log.info("marker converting %s", pdf_path)
         _require_server()
         progress = Progress(log)
         command = [self.executable, str(pdf_path), "--output_format", "json"]
+        if self.mode != "auto":
+            command += ["--mode", self.mode]
         if self.force_ocr:
             # Marker otherwise reuses an embedded OCR layer block by block: on a scanned
             # Critical Stability Constants page it kept Acrobat's layer for one table of

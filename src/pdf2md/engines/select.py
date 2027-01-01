@@ -103,7 +103,9 @@ def select_engine(engine: Engine | None, config: Config,
     if config.engine == "marker":
         from pdf2md.engines.marker import MarkerEngine
 
-        return MarkerEngine(config.marker_executable, force_ocr=config.force_ocr)
+        return MarkerEngine(
+            config.marker_executable, mode=config.marker_mode, force_ocr=config.force_ocr
+        )
     from pdf2md.engines.docling import DoclingEngine
 
     return DoclingEngine(

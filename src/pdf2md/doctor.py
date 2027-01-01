@@ -15,6 +15,7 @@ from pathlib import Path
 from urllib import error, request
 
 from pdf2md.config import Config
+from pdf2md.engines.marker import runs_in_process
 
 
 @dataclass(frozen=True)
@@ -83,9 +84,9 @@ def _accelerator(config: Config) -> Check:
 
 
 def _marker_backend(config: Config) -> Check:
-    """Marker needs an inference server, and says so unhelpfully when it lacks one.
+    """Marker on a GPU needs an inference server, and says so unhelpfully when it lacks one.
 
-    Its Surya backend spawns a Docker container with the `nvidia` runtime, which
+    Without CUDA, Marker 2.2 and later reads in-process and needs none. Its Surya backend spawns a Docker container with the `nvidia` runtime, which
     many hosts do not register even with the container toolkit installed; the
     failure surfaces as a SpawnError deep in a traceback. Pointing
     SURYA_INFERENCE_URL at a server started by hand avoids the spawn entirely.
@@ -104,6 +105,13 @@ def _marker_backend(config: Config) -> Check:
                 f"SURYA_INFERENCE_URL set to {url} but unreachable: {type(exc).__name__}",
                 "Start the server (scripts/start_surya_vllm.sh) or unset the variable.",
             )
+    executable = shutil.which(str(Path(config.marker_executable).expanduser()))
+    if executable and runs_in_process(executable, config.marker_mode):
+        return Check(
+            "Marker inference backend", "ok",
+            "none needed: this Marker reads in-process (fast or no_ocr mode), "
+            "less accurately than with a model server",
+        )
     runtimes = ""
     if shutil.which("docker"):
         probe = subprocess.run(["docker", "info", "--format", "{{.Runtimes}}"],

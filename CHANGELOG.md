@@ -9,6 +9,8 @@ here.
 
 ### Changed
 
+- `scripts/start_surya_vllm.sh` serves Surya 2.5 on vLLM 0.25.1, which Marker 2.2 requires.
+  `SURYA_MODEL` and `SURYA_IMAGE` select the older pair for Marker 2.0.
 - `AGENTS.md` is 7 KB instead of 90 KB. Its rules moved unchanged to `docs/gotchas/`, one file
   per area, and its module map to `docs/module-map.md`.
 - `pdf2md find --json` prints a compact record per hit: text, citation, crops and open
@@ -34,6 +36,10 @@ here.
 
 ### Added
 
+- `--marker-mode` chooses how much of each page Marker's model reads. Marker 2.2.1 scores
+  80.4% on olmOCR-bench with `vllm` and 78.8% with `balanced`, against 74.7% for 2.0. The
+  mode is part of the run's identity, and `doctor` no longer asks for a server in the modes
+  that do not use one.
 - An agent skill, `skills/pdf2md/SKILL.md`: convert, check, find, quote, take a number.
 - A MinerU bundle keeps MinerU's own middle JSON, gzipped under `engine-native/`, with a
   `mineru-run.json` recording the MinerU version, its arguments, the hash of the PDF it

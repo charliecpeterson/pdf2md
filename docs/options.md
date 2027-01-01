@@ -30,8 +30,12 @@ Grouped by what they touch. All are flags to `convert`.
   a plain text-presence test calls a 99-page overlay scan 0% scanned. Never fails a run
   over an absent optional engine: it warns and uses Docling. In directory mode the
   decision is made per document, so the batch does not share one engine.
-- `--engine marker` — use Marker, the best-reading option; needs `--marker-executable` and a
-  running inference server (see Installation)
+- `--engine marker` — use Marker, the best-reading option; needs `--marker-executable`, and
+  an inference server for its better modes (see Installation)
+- `--marker-mode MODE` — how much of each page a model reads. `vllm` reads all of it and
+  scored best (80.4% on olmOCR-bench); `balanced` only tables, mathematics and scans
+  (78.8%); `fast` and `no_ocr` need no server and read worst. `auto`, the default, leaves it
+  to Marker: `balanced` with CUDA, `fast` without
 - `--mineru-executable PATH` — MinerU CLI in its separate environment
 - `--table-ocr-executable PATH` — compare numeric table cells with Tesseract; never replaces values
 - `--table-reference CSV` — compare normalized cells with a semantic external reference
@@ -126,8 +130,9 @@ uv run pdf2md convert book.pdf --no-formula --no-scripts
 # Scanned book or textbook, best structured quality (MinerU stays in its own environment)
 uv run pdf2md convert scan.pdf --engine mineru --mineru-executable env/mineru/bin/mineru
 
-# Best reading quality, including inline mathematics (Marker, needs the server above)
-uv run pdf2md convert paper.pdf --engine marker --marker-executable env/marker/bin/marker_single
+# Best reading quality, including inline mathematics (Marker, needs its server)
+uv run pdf2md convert paper.pdf --engine marker --marker-mode vllm \
+  --marker-executable env/marker/bin/marker_single
 
 # Endpoint-only alternative: accurate page Markdown, but no separate equation/table blocks
 uv run pdf2md convert scan.pdf --ocr-page-vlm --vlm-ocr-model glm-ocr:q8_0

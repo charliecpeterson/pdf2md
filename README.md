@@ -18,8 +18,8 @@ errors can reverse the result of a citation check while looking plausible to the
 [Docling](https://github.com/docling-project/docling) is the default parser.
 [MinerU](https://github.com/opendatalab/mineru) is the measured high-accuracy
 option for scans and difficult tables or equations, and
-[Marker](https://github.com/datalab-to/marker) is the best-reading option where a
-GPU inference server is available. pdf2md supplies the common document model,
+[Marker](https://github.com/datalab-to/marker) is the best-reading option, best of
+all with a GPU inference server. pdf2md supplies the common document model,
 logical-section splitting, bibliographic front matter, source crops, born-digital
 chart digitization, and per-document coverage audit.
 
@@ -92,7 +92,7 @@ the source crops make every uncertain claim inspectable.
 |---|---|---|
 | General PDF structure | Docling layout, reading order, tables, formulas, and bounding boxes | Default production path for born-digital documents. |
 | Scans and difficult tables/equations | MinerU native structure through a separate CLI environment | Production option selected by the labelled bake-off; not run as a blanket second parser. Measured over ten scanned documents converted both ways on one machine at one revision: 217 tables against Docling's 138, a structural finding on 51% of them against 92%, 12% more clean values at a lower malformed rate (5.3% against 7.7%), in 19 minutes against 31. It never found fewer tables on any document. Counts of a given finding are not comparable between engines without asking how many tables the check could judge: `decimal_separator_lost` reads 6 against 12 until you notice Docling offers the check a judgeable column in 13 of 138 tables against MinerU's 155 of 217, at which point it is 46% against 8%. |
-| Best measured reading quality | Marker's JSON block tree through a separate CLI environment | Opt-in. Reads better than Docling on every olmOCR-bench subset (71.5% against 55.4% through pdf2md) and is the only engine here that emits inline mathematics as LaTeX. Needs a GPU inference server, and its output is not reproducible run to run, so the `qa.py --check` invariants cannot be enforced against it. |
+| Best measured reading quality | Marker's JSON block tree through a separate CLI environment | Opt-in. Reads better than Docling on every olmOCR-bench subset (71.5% against 55.4% through pdf2md, with Marker 2.0) and is the only engine here that emits inline mathematics as LaTeX. Marker 2.2.1 on its own scores 80.4% with a model reading every page (`--marker-mode vllm`) and 78.8% in `balanced`, against 74.7% for 2.0. Those two modes need a GPU inference server; `fast` and `no_ocr` do not. Its output is not reproducible run to run, so the `qa.py --check` invariants cannot be enforced against it. |
 | Page rendering and exact PDF evidence | PDFium through pypdfium2 for glyphs, page rasters, crops, outlines, and vector objects | Production evidence layer, independent of the parser adapter. |
 | Clean scanned prose | RapidOCR followed by conservative punctuation repair and English word re-splitting | Default offline fallback. A run-together word is split only on evidence: its parts are printed alone elsewhere in the document, or function words join everyday ones. A scan that does not read as English is left alone. |
 | Whole-page OCR | OCR-focused VLM through an OpenAI-compatible endpoint | Opt-in. It can improve page text but collapses table, equation, and caption structure into one Markdown block. |
@@ -151,8 +151,9 @@ uv venv env/mineru --python 3.11
 uv pip install --python env/mineru/bin/python 'mineru[all]==3.4.4'
 ```
 
-Marker likewise, and it additionally needs an inference server. Its Surya backend
-tries to spawn a Docker container with the `nvidia` runtime, which many hosts do
+Marker likewise. Without a GPU it reads in `fast` mode, in its own process. Its two
+better modes need an inference server: `balanced` sends it tables, mathematics and
+scans, and `vllm` every page. Its Surya backend tries to spawn a Docker container with the `nvidia` runtime, which many hosts do
 not register even with the container toolkit installed; starting the server by
 hand avoids that entirely:
 
@@ -160,11 +161,11 @@ hand avoids that entirely:
 uv venv env/marker --python 3.12
 uv pip install --python env/marker/bin/python marker-pdf
 
-scripts/start_surya_vllm.sh                              # --gpus all, no nvidia runtime needed
+scripts/start_surya_vllm.sh                              # Surya 2.5, which Marker 2.2 requires
 export SURYA_INFERENCE_URL=http://127.0.0.1:8000/v1
 ```
 
-`pdf2md doctor --engine marker` reports which half is missing.
+`pdf2md doctor --engine marker` reports the mode Marker will use and what it is missing.
 
 CUDA formula enrichment also needs the development headers for the selected
 Python (`python3-devel` or the versioned equivalent on Linux) because PyTorch/Triton

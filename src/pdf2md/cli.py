@@ -66,6 +66,12 @@ def convert(
         None, "--marker-executable",
         help="Path to the Marker CLI when --engine marker uses a separate environment.",
     ),
+    marker_mode: str = typer.Option(
+        None, "--marker-mode",
+        help="How Marker reads: auto (its own choice), no_ocr, fast, balanced, or vllm "
+             "(every page by model: slowest and most accurate).",
+        rich_help_panel="Input and output",
+    ),
     mineru_executable: str = typer.Option(
         None, "--mineru-executable",
         help="Path to the MinerU CLI when --engine mineru uses a separate environment.",
@@ -242,6 +248,8 @@ def convert(
         cfg = _replace_config(cfg, mineru_executable=mineru_executable)
     if marker_executable:
         cfg = _replace_config(cfg, marker_executable=marker_executable)
+    if marker_mode:
+        cfg = _replace_config(cfg, marker_mode=marker_mode)
     if table_ocr_executable:
         cfg = _replace_config(cfg, table_ocr_executable=table_ocr_executable)
     if table_reference:

@@ -8,6 +8,7 @@ a Document whose children are pages, each page carrying blocks with `html`,
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -481,8 +482,11 @@ def test_convert_streams_marker_progress_and_translates_its_json(tmp_path, monke
     assert "Marker Recognizing Layout" in caplog.text
 
 
-@pytest.mark.parametrize("force_ocr", [False, True])
-def test_force_ocr_has_marker_strip_the_embedded_layer(tmp_path, monkeypatch, force_ocr):
+@pytest.mark.parametrize(
+    ("force_ocr", "mode", "extra"),
+    [(False, "auto", []), (True, "auto", ["--strip_existing_ocr"]), (False, "vllm", ["--mode", "vllm"])],
+)
+def test_force_ocr_and_mode_reach_marker(tmp_path, monkeypatch, force_ocr, mode, extra):
     from pdf2md.engines.marker import MarkerEngine
 
     fixture = tmp_path / "doc.json"
@@ -496,11 +500,10 @@ def test_force_ocr_has_marker_strip_the_embedded_layer(tmp_path, monkeypatch, fo
     )
     monkeypatch.delenv("SURYA_INFERENCE_URL", raising=False)
 
-    MarkerEngine(str(script), force_ocr=force_ocr).convert(tmp_path / "book.pdf")
+    MarkerEngine(str(script), mode=mode, force_ocr=force_ocr).convert(tmp_path / "book.pdf")
 
     argv = json.loads((tmp_path / "argv.json").read_text())
-    strip = ["--strip_existing_ocr"] if force_ocr else []
-    assert argv[:-1] == [str(tmp_path / "book.pdf"), "--output_format", "json", *strip, "--output_dir"]
+    assert argv[:-1] == [str(tmp_path / "book.pdf"), "--output_format", "json", *extra, "--output_dir"]
 
 
 def test_select_engine_hands_force_ocr_to_marker(tmp_path):
@@ -515,6 +518,14 @@ def test_select_engine_hands_force_ocr_to_marker(tmp_path):
 
     assert (plain.force_ocr, forced.force_ocr) == (False, True)
     assert plain.cache_identity() != forced.cache_identity()
+
+    vllm = select_engine(
+        None, Config(engine="marker", marker_executable=str(script), marker_mode="vllm")
+    )
+    assert (plain.mode, vllm.mode) == ("auto", "vllm")
+    assert plain.cache_identity() != vllm.cache_identity()
+    with pytest.raises(ValueError, match="marker_mode must be"):
+        Config(marker_mode="accurate")
 
 
 def test_an_unreachable_server_fails_before_marker_starts(tmp_path, monkeypatch):
@@ -586,3 +597,40 @@ def test_version_comes_from_the_environment_not_from_a_usage_error(tmp_path):
     interpreter.write_text("#!/bin/sh\necho 2.0.0\n", encoding="utf-8")
     interpreter.chmod(0o755)
     assert _installed_version(str(script)) == "marker-pdf 2.0.0"
+
+    interpreter.write_text("#!/bin/sh\necho 2.2.1\necho fast\n", encoding="utf-8")
+    assert _installed_version(str(script)) == "marker-pdf 2.2.1 (fast mode)"
+    assert _installed_version(str(script), "vllm") == "marker-pdf 2.2.1 (vllm mode)"
+
+
+@pytest.mark.parametrize(
+    ("release", "default", "mode", "status"),
+    [
+        ("2.2.1", "fast", "auto", "ok"),
+        ("2.2.1", "fast", "vllm", "error"),
+        ("2.2.1", "balanced", "auto", "error"),
+        ("2.2.1", "balanced", "fast", "ok"),
+        ("2.0.0", "", "auto", "error"),
+    ],
+)
+def test_doctor_asks_for_a_server_only_when_marker_will_use_one(
+    tmp_path, monkeypatch, release, default, mode, status
+):
+    from pdf2md import doctor
+    from pdf2md.config import Config
+
+    for name, lines in (("marker_single", []), ("python", [release, default])):
+        path = tmp_path / name
+        path.write_text("#!/bin/sh\n" + "".join(f"echo {line}\n" for line in lines if line))
+        path.chmod(0o755)
+    monkeypatch.delenv("SURYA_INFERENCE_URL", raising=False)
+    monkeypatch.setattr(
+        doctor.subprocess, "run",
+        lambda command, _run=subprocess.run, **kw: _run(
+            ["true"] if command[0] == "docker" else command, **kw
+        ),
+    )
+    config = Config(
+        engine="marker", marker_executable=str(tmp_path / "marker_single"), marker_mode=mode
+    )
+    assert doctor._marker_backend(config).status == status
