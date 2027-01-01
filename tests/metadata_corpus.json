@@ -376,5 +376,140 @@
     "expected_authors": [
       "Kirk Peterson"
     ]
+  },
+  {
+    "name": "a typesetting job name with its page range is not a title",
+    "embedded": {
+      "Title": "xy5c01234 1..10"
+    },
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "Model Potentials for Heavy Atoms",
+        "page": 1
+      }
+    ],
+    "expected_title": "Model Potentials for Heavy Atoms",
+    "expected_authors": null
+  },
+  {
+    "name": "a job name can carry trailing plus signs",
+    "embedded": {
+      "Title": "C9XX01234E 8617..8636 ++"
+    },
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "Model Potentials for Heavy Atoms",
+        "page": 1
+      }
+    ],
+    "expected_title": "Model Potentials for Heavy Atoms",
+    "expected_authors": null
+  },
+  {
+    "name": "a publisher cover page does not supply the title",
+    "embedded": {},
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "Articles You May Be Interested In",
+        "page": 1
+      },
+      {
+        "type": "heading",
+        "text": "Boost Your Laboratory Today",
+        "page": 1
+      },
+      {
+        "type": "heading",
+        "text": "Model Potentials for Heavy Atoms",
+        "page": 2
+      }
+    ],
+    "expected_title": "Model Potentials for Heavy Atoms",
+    "expected_authors": null
+  },
+  {
+    "name": "the title above a cover page's link list still counts",
+    "embedded": {},
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "Model Potentials for Heavy Atoms",
+        "page": 1
+      },
+      {
+        "type": "heading",
+        "text": "Articles You May Be Interested In",
+        "page": 1
+      },
+      {
+        "type": "heading",
+        "text": "Boost Your Laboratory Today",
+        "page": 1
+      }
+    ],
+    "expected_title": "Model Potentials for Heavy Atoms",
+    "expected_authors": null
+  },
+  {
+    "name": "a numbered or bulleted generic heading is still generic",
+    "embedded": {},
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "■ INTRODUCTION",
+        "page": 1
+      },
+      {
+        "type": "heading",
+        "text": "I. INTRODUCTION",
+        "page": 1
+      },
+      {
+        "type": "heading",
+        "text": "2. RESULTS AND DISCUSSION",
+        "page": 1
+      }
+    ],
+    "expected_title": null,
+    "expected_authors": null
+  },
+  {
+    "name": "a lettered section does not outrank a title naming an orbital",
+    "embedded": {},
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "Basis Sets for the p Block Elements",
+        "page": 1
+      },
+      {
+        "type": "heading",
+        "text": "A. Contraction of the basis sets",
+        "page": 1
+      }
+    ],
+    "expected_title": "Basis Sets for the p Block Elements",
+    "expected_authors": null
+  },
+  {
+    "name": "an article in a title is not glyph damage",
+    "embedded": {},
+    "blocks": [
+      {
+        "type": "heading",
+        "text": "Electrons in a Box",
+        "page": 1
+      },
+      {
+        "type": "heading",
+        "text": "Aqueous chemistry",
+        "page": 2
+      }
+    ],
+    "expected_title": "Electrons in a Box",
+    "expected_authors": null
   }
 ]

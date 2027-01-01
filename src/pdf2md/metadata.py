@@ -21,14 +21,26 @@ from pdf2md.schema import Block, BlockType
 
 _DOI = re.compile(r"10\.\d{4,9}/[-._;()/:A-Za-z0-9]+")
 _YEAR = re.compile(r"\b(?:19|20)\d{2}\b")
+# AIP's cover page lists related papers and an advert under this heading.
+_COVER_PAGE_LINKS = "articles you may be interested in"
 _GENERIC_TITLES = {
     "abstract",
     "acknowledgements",
     "acknowledgments",
+    _COVER_PAGE_LINKS,
+    "associated content",
+    "author information",
     "contents",
+    "copyright information",
     "introduction",
     "keywords",
+    "no job name",
     "references",
+    "regular article",
+    "results and discussion",
+    "s supporting information",
+    "supplementary information",
+    "supporting information",
     "table of contents",
     "copyright page",
     "summary of contents",
@@ -40,12 +52,19 @@ _GENERIC_FILENAMES = {"document", "ignored", "paper", "scan", "source", "untitle
 _STRUCTURAL_TITLE = re.compile(
     # The trailing `\.?` matters: a section is numbered `1.` far more often than
     # `1`, and without it `1. INTRODUCTION` read as an ordinary title.
-    r"^(?:part|chapter|appendix)\s+(?:\d+|[ivxlcdm]+|[a-z])\b|^\d+(?:\.\d+)*\.?\s",
+    r"^(?:part|chapter|appendix)\s+(?:\d+|[ivxlcdm]+|[a-z])\b|^\d+(?:\.\d+)*\.?\s"
+    # `II. MODEL`, `A. f-electron systems from first principles`
+    r"|^(?:[ivx]+|[a-z])\.\s",
     re.IGNORECASE,
 )
-# A section number in front of a generic heading does not make it less generic.
-_SECTION_NUMBER = re.compile(r"^\d+(?:\.\d+)*\.?\s+")
-_FRAGMENTED_WORD = re.compile(r"\b[A-Za-z]{1,2}\s+[a-z]\s+[A-Za-z]{2,}\b")
+# A section number in front of a generic heading does not make it less generic, and
+# neither does the bullet ACS prints there (`■ INTRODUCTION`).
+_LEADING_MARK = re.compile(r"^[^\w(]+")
+_SECTION_NUMBER = re.compile(r"^(?:\d+(?:\.\d+)*\.?|[ivx]+\.)\s+")
+# A lone letter between pieces (`Qu u an tum`), except the article and the orbitals a
+# chemistry title names (`in a box`, `the p block elements`).
+_LONE_LETTERS = frozenset("aspdf")
+_FRAGMENTED_WORD = re.compile(r"\b[A-Za-z]{1,2}\s+(?![aspdf]\s)[a-z]\s+[A-Za-z]{2,}\b")
 # Past this many pages a repeated heading is page furniture, not a title.
 _RUNNING_HEAD_PAGES = 4
 # A journal typesets its own citation above the paper's title, and on a page whose
@@ -55,6 +74,11 @@ _RUNNING_HEAD_PAGES = 4
 _CITATION_YEAR = re.compile(r"(?<!\d)(?:19|20)\d{2}(?!\d)")
 _CITATION_VOLUME = re.compile(r"\d+\s*\(\s*\d+\s*\)")
 _CITATION_PAGES = re.compile(r"\d+\s*[-\u2010-\u2015]\s*\d+\s*\Z")
+# A typesetting system writes its job name and page range into the embedded Title:
+# `ct4c00784 1..10`, `C3DT50599E 8617..8636 ++`. The two dots are the system's own;
+# of 725 title candidates over 126 papers 17 end this way, from three publishers,
+# and none is a title.
+_PRODUCTION_STRING = re.compile(r"\d\.\.\d+[\s+]*\Z")
 # arXiv post-2007 identifier YYMM.NNNNN — the YY/MM give the submission year more
 # reliably than the first 4-digit number on the page (which is often a dataset or
 # citation year, e.g. "WMT 2014" on the 2017 Transformer paper).
@@ -91,14 +115,14 @@ def _arxiv_year(*sources: str) -> str | None:
 
 def _title_candidate(value: str | None) -> str | None:
     title = " ".join((value or "").split())
-    normalized = title.casefold().strip(" .:-")
+    normalized = _LEADING_MARK.sub("", title.casefold()).strip(" .:-")
     if not normalized or _SECTION_NUMBER.sub("", normalized) in _GENERIC_TITLES:
         return None
     if normalized.startswith(_GENERATED_TITLE_PREFIXES):
         return None
     if normalized.endswith(" edition"):
         return None
-    if _is_citation_line(title):
+    if _is_citation_line(title) or _PRODUCTION_STRING.search(title):
         return None
     if len(title.split()) < 2:
         # Measured over 284 corpus title candidates, 29 are a single word and not
@@ -133,7 +157,8 @@ def _title_penalties(title: str) -> list[str]:
     penalties = []
     tokens = title.split()
     if _FRAGMENTED_WORD.search(title) or any(
-        len(token) == 1 and token.islower() for token in tokens[1:-1]
+        len(token) == 1 and token.islower() and token not in _LONE_LETTERS
+        for token in tokens[1:-1]
     ):
         penalties.append("probable_glyph_fragmentation")
     if _STRUCTURAL_TITLE.match(title):
@@ -231,7 +256,19 @@ def _title_evidence(pdf_path, blocks: list[Block], embedded: dict, bookmarks) ->
     embedded_surnames = {
         key.split()[-1] for key in embedded_author_names if key.split()
     }
+    cover_page = None
     for block in headings:
+        if _candidate_key(block.text) == _COVER_PAGE_LINKS:
+            cover_page = block.page
+        elif block.page == cover_page:
+            rejected.append({
+                "value": " ".join(block.text.split()),
+                "source": "front_heading",
+                "reason": "publisher_cover_page",
+                "page": block.page,
+                "block_id": block.id,
+            })
+            continue
         if block.page <= 4:
             words = set(_candidate_key(block.text).split())
             if _candidate_key(block.text) in embedded_author_names or (
