@@ -76,6 +76,16 @@ def _installed_versions(config: Config, engine: Engine | None) -> dict[str, str]
             versions["tesseract"] = (
                 completed.stdout.splitlines()[0] if completed.returncode == 0 else "unavailable"
             )
+    if config.table_reader_url:
+        from pdf2md.table_reader import served_model
+
+        try:
+            versions["table_reader"] = served_model(config.table_reader_url)
+        except (OSError, ValueError, LookupError) as exc:
+            # Tables are read last, so say this now and not after hours of OCR.
+            raise RuntimeError(
+                f"no table reader answers at {config.table_reader_url}: {exc}"
+            ) from exc
     return versions
 
 

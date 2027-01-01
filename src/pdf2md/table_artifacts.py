@@ -15,6 +15,7 @@ from pathlib import Path
 from pdf2md.logging import Progress
 from pdf2md.schema import CoverageFlag, Document, TableData
 from pdf2md.table_panels import _write_normalized_panels
+from pdf2md.table_reader import TableReader
 from pdf2md.table_resolution import enrich_normalized_datasets
 from pdf2md.table_verify import write_cell_evidence
 from pdf2md.tables import render_table, table_has_content, table_rows
@@ -26,6 +27,7 @@ def write_table_artifacts(
     table_ocr_executable: str | None = None,
     table_reference_path: str | None = None,
     progress: Progress | None = None,
+    table_reader_url: str | None = None,
 ) -> None:
     blocks = {block.id: block for block in doc.blocks}
     table_dir = version_dir / "data" / "tables"
@@ -38,6 +40,7 @@ def write_table_artifacts(
         table.normalized_json_path = ""
         table.cell_evidence_path = ""
         table.cell_evidence_counts = {}
+        table.reader_disagreements = []
         table.cell_resolution_counts = {}
         table.glyph_grid_path = ""
         table.printed_lines_path = ""
@@ -119,6 +122,7 @@ def write_table_artifacts(
         table_ocr_executable,
         table_reference_path,
         progress,
+        TableReader(table_reader_url) if table_reader_url else None,
     )
     enrich_normalized_datasets(doc.tables, version_dir)
 

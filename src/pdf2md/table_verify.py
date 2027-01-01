@@ -19,6 +19,7 @@ from collections import Counter
 from decimal import Decimal, InvalidOperation
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from PIL import Image
 
@@ -36,6 +37,9 @@ from pdf2md.table_reference import (
 )
 from pdf2md.table_resolution import NUMERIC_STATUSES, panel_key_column, resolve_cell_records
 from pdf2md.tables import RepeatedPanelLayout, html_header_depth, split_repeated_panels
+
+if TYPE_CHECKING:
+    from pdf2md.table_reader import TableReader
 
 # A numeric grid whose mapped tokens are mostly nonnumeric is structurally misaligned.
 # This gate does not compare values with the engine, so real disagreements remain visible.
@@ -178,8 +182,10 @@ def write_cell_evidence(
     tesseract_executable: str | None = None,
     reference_path: str | None = None,
     progress: Progress | None = None,
+    table_reader: TableReader | None = None,
 ) -> dict[str, int]:
     """Write one evidence JSONL per source table and return aggregate outcome counts."""
+    has_reader = bool(tesseract_executable or table_reader)
     executable = shutil.which(tesseract_executable) if tesseract_executable else None
     references = _load_external_reference(Path(reference_path)) if reference_path else {}
     semantics = _normalized_semantics(tables, version_dir)
@@ -190,7 +196,7 @@ def write_cell_evidence(
         if rows_by_block.get(table.block_id, []) and table.json_path
     ]
     progress = progress or Progress(log)
-    if candidates and tesseract_executable:
+    if candidates and has_reader:
         progress.count(
             "verifying tables", 0, len(candidates), unit="tables", force=True
         )
@@ -205,7 +211,13 @@ def write_cell_evidence(
         layout = _table_layout(rows, page_layouts.get(table.page))
         if layout is not None:
             page_layouts[table.page] = layout
-        if tesseract_executable and executable is None:
+        if table_reader:
+            crop_path = version_dir / str(block.extra.get("crop_path", "")) if block else None
+            if crop_path is None or not crop_path.is_file():
+                refusal = "crop_unavailable"
+            else:
+                mapped, refusal = table_reader.read(rows, crop_path)
+        elif tesseract_executable and executable is None:
             refusal = "tesseract_not_found"
         elif executable:
             crop_path = version_dir / str(block.extra.get("crop_path", "")) if block else None
@@ -239,7 +251,7 @@ def write_cell_evidence(
                     value_status,
                     # Words with no number in them are not a reading of the value.
                     (reading[0] if reading else None) if annotation else reader_value,
-                    bool(tesseract_executable),
+                    has_reader,
                     refusal,
                 )
                 reader_marker = reading[1] if reading else None
@@ -283,7 +295,10 @@ def write_cell_evidence(
                     "marker": annotation["marker"] if annotation else None,
                     "uncertainty": annotation["uncertainty"] if annotation else None,
                     "parenthesized": annotation["parenthesized"] if annotation else None,
-                    "reader": "tesseract" if tesseract_executable else None,
+                    "reader": (
+                        table_reader.name if table_reader
+                        else "tesseract" if tesseract_executable else None
+                    ),
                     "reader_rotation": reader_rotation,
                     "reader_deskew_degrees": reader_deskew_degrees,
                     "reader_value": reader_value,
@@ -301,6 +316,11 @@ def write_cell_evidence(
                     "semantic_key": semantic or None,
                 })
         resolve_cell_records(records, rows, layout)
+        if table_reader:
+            table.reader_disagreements = [
+                _disagreement(record) for record in records
+                if record["reader_outcome"] == "disagree"
+            ]
         with evidence_path.open("w") as stream:
             for record in records:
                 record["value_for_calculation"] = _calculation_value(record, table)
@@ -312,7 +332,7 @@ def write_cell_evidence(
         table.cell_resolution_counts = dict(Counter(
             str(record["confidence"]) for record in records
         ))
-        if tesseract_executable:
+        if has_reader:
             progress.count(
                 "verifying tables",
                 completed,
@@ -357,6 +377,12 @@ def _table_layout(
             for column in range(width)
         ]
     return RepeatedPanelLayout((0,), width, ("",), (tuple(header),))
+
+
+def _disagreement(record: dict[str, object]) -> str:
+    row = f"`{record['row_label']}`" if record["row_label"] else str(int(record["source_row"]) + 1)
+    return (f"row {row}, column {int(record['source_column']) + 1}: "
+            f"`{record['raw_value']}` or `{record['reader_value']}`")
 
 
 def _reader_outcome(

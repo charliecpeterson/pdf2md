@@ -207,8 +207,10 @@ src/pdf2md/
                 source observations kept separate from parser and registry evidence.
   doi_metadata.py optional DOI registry enrichment via CSL-JSON content negotiation; the raw
                 response stays in the bundle and conflicts are recorded, not resolved.
+  table_reader.py re-reads a table image with PaddleOCR-VL on a server and places each value by
+                the rest of its row (`--table-reader-url`). Flags cells, never rewrites one.
   table_verify.py attaches independent-reader and external-reference evidence to extracted table
-                cells. The independent reader is Tesseract (`--table-ocr`), run over the
+                cells. The independent reader is `table_reader.py` or Tesseract, run over the
                 table's crop and aligned to the engine's rows. The OCR candidate is never
                 rewritten; each JSONL record keeps the raw engine value beside the second
                 reading.

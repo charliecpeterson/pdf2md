@@ -98,6 +98,9 @@ class Config:
     # Optional independent table reader. Its cells are compared to the engine's OCR
     # without changing either reading; agreement is evidence, not ground truth.
     table_ocr_executable: str | None = None
+    # The same comparison against PaddleOCR-VL on an OpenAI-compatible server, in place of
+    # Tesseract: see `table_reader` for how the two measured.
+    table_reader_url: str | None = None
     # Optional semantic CSV reference: atomic_number,row_key,column,value. The file
     # content hash joins the run fingerprint so cached outputs cannot outlive it.
     table_reference_path: str | None = None
@@ -189,6 +192,8 @@ class Config:
             raise ValueError(
                 "marker_mode must be 'auto', 'no_ocr', 'fast', 'balanced' or 'vllm'"
             )
+        if self.table_ocr_executable and self.table_reader_url:
+            raise ValueError("choose one table reader: table_ocr_executable or table_reader_url")
         if self.engine in {"mineru", "marker"} and self.ocr_page_vlm:
             raise ValueError(
                 "--ocr-page-vlm cannot be combined with the MinerU engine; "

@@ -535,7 +535,7 @@ def _render_assets(run: _Run) -> None:
     table_blocks, authoritative_tables = _table_crops(
         result.blocks,
         result.tables,
-        include_structured=bool(config.table_ocr_executable),
+        include_structured=bool(config.table_ocr_executable or config.table_reader_url),
     )
     crop_blocks = _eq_crops(result.blocks) + table_blocks
     crop_count = sum(figure.bbox is not None for figure in result.figures) + len(crop_blocks)
@@ -752,6 +752,7 @@ def _emit_bundle(run: _Run) -> None:
         page_rasters=run.page_rasters,
         table_ocr_executable=config.table_ocr_executable,
         table_reference_path=config.table_reference_path,
+        table_reader_url=config.table_reader_url,
         progress=run.progress,
         formula_enrichment_enabled=config.do_formula_enrichment,
         emission_index=run.emission_index,

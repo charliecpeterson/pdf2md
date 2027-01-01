@@ -17,7 +17,7 @@ from pdf2md.pipeline import convert_file
 from pdf2md.schema import BlockType, ConvertResult
 from pdf2md.transcribe import get_transcriber
 
-_STAGES = {"equations", "charts", "descriptions", "metadata"}
+_STAGES = {"equations", "charts", "descriptions", "metadata", "tables"}
 
 
 @dataclass(frozen=True)
@@ -36,6 +36,7 @@ class EnrichmentPreflight:
     descriptions_present: int
     doi: str | None = None
     registry_metadata_present: bool = False
+    tables: int = 0
 
 
 def resolve_version(path: Path, *, output_root: Path | None = None) -> Path:
@@ -72,7 +73,8 @@ def preflight(version_dir: Path, stages: tuple[str, ...]) -> EnrichmentPreflight
     unknown = set(stages) - _STAGES
     if unknown or not stages:
         raise ValueError(
-            "choose at least one enrichment stage: equations, charts, descriptions, or metadata"
+            "choose at least one enrichment stage: equations, charts, descriptions, metadata, "
+            "or tables"
         )
     version_dir = Path(version_dir).resolve()
     state = load_engine_state(version_dir)
@@ -135,6 +137,7 @@ def preflight(version_dir: Path, stages: tuple[str, ...]) -> EnrichmentPreflight
         descriptions_present=descriptions_present,
         doi=doi,
         registry_metadata_present=(version_dir / "data" / "doi-metadata.csl.json").is_file(),
+        tables=sum(bool(table.get("json_path")) for table in provenance.get("tables", [])),
     )
 
 
@@ -157,6 +160,9 @@ def enrich_version(
         changes["describe_figures"] = True
     if "metadata" in plan.stages:
         changes["doi_metadata"] = True
+    if "tables" in plan.stages:
+        if not config.table_reader_url:
+            raise ValueError("the tables stage needs table_reader_url")
     config = replace(config, **changes)
 
     if config.transcribe_equations and transcriber is None:

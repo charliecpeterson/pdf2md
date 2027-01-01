@@ -264,6 +264,12 @@ out/<source-name>-<doc_id[:8]>/
   `best_value`, confidence, the resolution rule, validator preference, and refusal
   details. Continuity and format validators are diagnostic only; they do not rewrite
   the primary value. Reader agreement remains distinct from external verification.
+  In the cell evidence, `reader` names the second reader: `tesseract`, or the model behind
+  `--table-reader-url`. With the latter, `reader_disagreements` on the table in
+  `provenance.json` lists each cell it read differently, with both values. The same list
+  stands beside the table in `document.md`, and `review.md` carries the first four.
+- A page that has content and came back from the engine with no block at all is emitted as
+  a marker, with `lost_page` in the block's `extra` and a high-severity review item.
 - Each cell record can carry `row_label`, `column_path`, `source_crop` and
   `sign_conflicts`. Labels and headings give context, including units as printed.
   Confirm panel, scale and footnotes before reuse. An inspection `source_crop`

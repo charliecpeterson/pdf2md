@@ -102,8 +102,8 @@ the source crops make every uncertain claim inspectable.
 | Prose against the text layer | Per-block word recall on a script-split, hyphen-joined reading, with accent damage separated from missing words | Production. Missing words are an action beside the block; lost diacritics are recorded without burying a bibliography in markers. |
 | Symbols in prose | Greek letters and math operators present in the block's glyph region and absent from its emitted text; a dropped comparison (`≥ ≤ ≈ ∼ …`) is raised at high severity | Production, reported never repaired. Word recall cannot see this: a 200-word paragraph that loses one `χ` scores 0.995 and passes, so 40 blocks across a 28-paper corpus drop a symbol and 4 of them are low-recall as well. Measured at 0.97 precision against poppler, with 0.3% of loss going unraised. A lost comparison is separated because it is the only case that reads as ordinary text afterwards (`to be ≥1.6` → `to be 1.6`); 4 of 71 corpus findings carry one. |
 | Born-digital tables | Engine grid checked cell-by-cell against PDF glyphs, plus a row-level audit that projects the page's own ink into rows and accounts for every value in it | Production verification. A dropped, merged, or shifted row is named in the Markdown, in every derived artifact, and in `review.md`; the glyph-truth reading of the same region ships beside the engine's grid. |
-| Scanned numeric tables | Crop-authoritative table artifacts, normalized candidates, optional Tesseract comparison, exact external references, and deterministic review sheets | Production is evidence-first. Reader agreement, scientific relations, and validators never silently replace a value. |
-| Experimental table readers | PP-OCRv6/PaddleOCR-VL, projection-derived crops, fixed-font glyph atlases, and row/column recovery | Evaluation-only or separate non-mutating overlays. The measured corpus does not justify automatic OCR value promotion. |
+| Scanned numeric tables | Crop-authoritative table artifacts, normalized candidates, optional PaddleOCR-VL or Tesseract comparison, exact external references, and deterministic review sheets | Production is evidence-first. Reader agreement, scientific relations, and validators never silently replace a value. Over 26 scanned tables (4,032 numeric cells) PaddleOCR-VL 1.8 disagreed with MinerU on 83 cells; of the 77 in the six densest tables, checked against the page, MinerU was wrong in 69. Use `--table-reader-url` when the digits matter. |
+| Experimental table readers | PP-OCRv6, projection-derived crops, fixed-font glyph atlases, and row/column recovery | Evaluation-only or separate non-mutating overlays. The measured corpus does not justify automatic OCR value promotion. |
 | Born-digital charts | Vector-path geometry converted to CSV and deterministic Matplotlib code | Production for supported line/scatter charts; the source SVG or crop remains beside the data. |
 | Raster or scanned charts | Calibrated VLM estimates, optionally sampled to measure dispersion | Opt-in and approximate. Hard plots remain image-authoritative. |
 | Figures and diagrams | Source crop, optional lossless SVG, model-free printed-label OCR, and optional VLM description | The visual remains authoritative; labels and descriptions are search aids. |
@@ -166,6 +166,17 @@ export SURYA_INFERENCE_URL=http://127.0.0.1:8000/v1
 ```
 
 `pdf2md doctor --engine marker` reports the mode Marker will use and what it is missing.
+
+A second reader for scanned tables (`--table-reader-url`) is PaddleOCR-VL on the same
+vLLM image. It uses about 5 GB of GPU memory here; the last argument caps it at a share of
+the card, so raise it on a small one:
+
+```bash
+docker run -d --rm --name pdf2md-paddle --gpus all --ipc=host \
+  -p 127.0.0.1:8118:8000 -v "$HOME/.cache/huggingface:/root/.cache/huggingface" \
+  vllm/vllm-openai:v0.25.1 --model PaddlePaddle/PaddleOCR-VL-1.8 --trust-remote-code \
+  --max-model-len 16384 --limit-mm-per-prompt '{"image": 1}' --gpu-memory-utilization 0.35
+```
 
 CUDA formula enrichment also needs the development headers for the selected
 Python (`python3-devel` or the versioned equivalent on Linux) because PyTorch/Triton

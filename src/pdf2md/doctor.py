@@ -225,6 +225,16 @@ def _probe_vlm(config: Config, timeout: float) -> Check:
     return Check("vision endpoint", "ok", f"reachable at {endpoint}")
 
 
+def _probe_table_reader(url: str, timeout: float) -> Check:
+    from pdf2md.table_reader import served_model
+
+    try:
+        return Check("table reader", "ok", f"{served_model(url, timeout)} at {url}")
+    except (OSError, ValueError, LookupError) as exc:
+        return Check("table reader", "error", f"unreachable at {url}: {exc}",
+                     "Start the PaddleOCR-VL server or remove table_reader_url.")
+
+
 def inspect_environment(
     config: Config,
     *,
@@ -291,6 +301,8 @@ def inspect_environment(
         checks.append(_probe_vlm(config, endpoint_timeout))
         if config.grobid_url:
             checks.append(_probe_grobid(config, endpoint_timeout))
+        if config.table_reader_url:
+            checks.append(_probe_table_reader(config.table_reader_url, endpoint_timeout))
     else:
         checks.append(Check(
             "vision endpoint",
@@ -306,7 +318,7 @@ def inspect_environment(
             "formula_enrichment": config.do_formula_enrichment,
             "vision": vision_enabled,
             "figure_svg": config.figure_svg,
-            "table_reader": config.table_ocr_executable is not None,
+            "table_reader": bool(config.table_ocr_executable or config.table_reader_url),
             "external_table_reference": config.table_reference_path is not None,
         },
         "checks": [asdict(check) for check in checks],

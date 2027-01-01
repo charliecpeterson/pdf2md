@@ -192,3 +192,13 @@ The largest surface here, and the one the field reports care about most.
   so most breaks are read off the page; `_TOKEN_GAP_SHARE` covers the documents that
   position their word spaces instead, and 1.5 sits in the valley of a distribution massed
   below 0.5 and again at 2.0 character widths.
+- **A second reader is worth having only if its disagreements are usually right.** On 26
+  tables MinerU read from three scanned documents (4,032 numeric cells), Tesseract disagreed on
+  769 cells and could not place 1,355, and gave the printed value for 2 of 7 known digit
+  errors. PaddleOCR-VL 1.8 (`--table-reader-url`) disagreed on 83, could not place 71, and
+  got all 7. Checked against the page, 69 of its 77 disagreements in the six dense grids
+  were MinerU errors, 3 were its own, and 5 were too worn to call. Two consequences. MinerU
+  misread at least 2.2% of those 3,080 cells and 8% of the worst grid, almost always by one
+  digit (`2`/`7`, `9`/`4`, `0`/`3`), which the labelled cells had not shown. And 3 wrong in
+  77 still rules out replacing a value. `place_reading` finds the row by its *other* cells: a
+  match that used the cell in question would move away from the error it is there to find.

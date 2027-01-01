@@ -36,6 +36,11 @@ here.
 
 ### Added
 
+- `--table-reader-url` on `convert` and `enrich` compares every numeric cell of a scanned
+  table with PaddleOCR-VL on a server you run, and names each differing cell, with both
+  values, beside the table and in `review.md`. It never changes a value. Over 26 tables it
+  disagreed on 83 of 4,032 cells against Tesseract's 769, and found all 7 known digit
+  errors where Tesseract found 2.
 - `--marker-mode` chooses how much of each page Marker's model reads. Marker 2.2.1 scores
   80.4% on olmOCR-bench with `vllm` and 78.8% with `balanced`, against 74.7% for 2.0. The
   mode is part of the run's identity, and `doctor` no longer asks for a server in the modes

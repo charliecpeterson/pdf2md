@@ -75,7 +75,9 @@ Tables are under `data/tables/`. For each value:
    table's `.md` or `.html` file, which lists structural problems.
 2. Compare with `.glyph.md` when there is one. It is a separate reading of the
    same ink.
-3. Open the table's image in `assets/` and check the row, column, sign, exponent
+3. If `document.md` lists cells beside the table that a second reader read
+   differently, treat each one as unread until you have looked at the image.
+4. Open the table's image in `assets/` and check the row, column, sign, exponent
    and unit.
 
 Chart data is different. Points a vision model read off an image carry confidence

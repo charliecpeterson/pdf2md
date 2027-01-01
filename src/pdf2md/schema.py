@@ -124,6 +124,8 @@ class TableData:
     normalized_json_path: str = ""
     cell_evidence_path: str = ""
     cell_evidence_counts: dict[str, int] = field(default_factory=dict)
+    # Cells `table_reader` read differently, as text a reviewer can act on.
+    reader_disagreements: list[str] = field(default_factory=list)
     cell_resolution_counts: dict[str, int] = field(default_factory=dict)
     # Born-digital glyph verification (table_rebuild.check_table_cells): per-cell
     # verdict counts plus uncovered-ink and bounded mismatch samples. Read-only

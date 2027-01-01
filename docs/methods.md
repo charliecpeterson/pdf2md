@@ -73,8 +73,8 @@ uv run pdf2md review-tables out/<doc>/v<n> \
   --output out/reviews/paper.html
 ```
 
-When Tesseract 5 is installed, `--table-ocr-executable tesseract` writes a second
-reading for numeric cells across the document. Reader agreement is evidence, not
+`--table-reader-url` writes a second reading of each numeric cell from a PaddleOCR-VL
+server, and `--table-ocr-executable tesseract` from Tesseract 5. Reader agreement is evidence, not
 external verification, and disagreement never replaces the engine value. The
 development evaluator remains available as
 `uv run python scripts/eval_numeric_tables.py out --tesseract`.

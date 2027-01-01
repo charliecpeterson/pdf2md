@@ -82,6 +82,12 @@ def convert(
         help="Independently re-read table crops with Tesseract and emit cell-level comparisons.",
         rich_help_panel="Verification",
     ),
+    table_reader_url: str = typer.Option(
+        None, "--table-reader-url",
+        help="Independently re-read table crops with PaddleOCR-VL at this OpenAI-compatible "
+             "base URL. Finds far more digit errors than Tesseract, with fewer false ones.",
+        rich_help_panel="Verification",
+    ),
     table_reference: Path = typer.Option(
         None, "--table-reference", exists=True,
         help="Reference CSV with atomic_number,row_key,column,value for external checks.",
@@ -252,6 +258,8 @@ def convert(
         cfg = _replace_config(cfg, marker_mode=marker_mode)
     if table_ocr_executable:
         cfg = _replace_config(cfg, table_ocr_executable=table_ocr_executable)
+    if table_reader_url:
+        cfg = _replace_config(cfg, table_reader_url=table_reader_url)
     if table_reference:
         cfg = _replace_config(cfg, table_reference_path=str(table_reference))
     if grobid_url:
@@ -369,6 +377,12 @@ def enrich(
         "--metadata",
         help="Resolve the locally extracted DOI and retain its CSL-JSON metadata.",
     ),
+    table_reader_url: str = typer.Option(
+        None,
+        "--table-reader-url",
+        help="Re-read every table crop with PaddleOCR-VL at this OpenAI-compatible base URL "
+             "and compare it cell by cell.",
+    ),
     out: Path = typer.Option(
         None,
         "--out",
@@ -405,6 +419,7 @@ def enrich(
             ("charts", charts),
             ("descriptions", descriptions),
             ("metadata", metadata),
+            ("tables", table_reader_url),
         )
         if enabled
     )
@@ -412,6 +427,10 @@ def enrich(
         version_dir = resolve_version(document, output_root=out)
         plan = preflight(version_dir, stages)
         cfg = config_from_version(version_dir, config)
+        if table_reader_url:
+            cfg = _replace_config(
+                cfg, table_reader_url=table_reader_url, table_ocr_executable=None
+            )
     except (OSError, ValueError, json.JSONDecodeError) as exc:
         raise typer.BadParameter(str(exc), param_hint="document") from exc
 
@@ -445,6 +464,8 @@ def enrich(
             f"DOI {plan.doi or 'not yet identified'} "
             f"({registry_state})"
         )
+    if table_reader_url:
+        work.append(f"{plan.tables} tables")
     typer.echo(f"  regions: {', '.join(work)}")
     typer.echo("  output: new immutable version; completed region results use the document cache")
     if plan.pages >= 200:

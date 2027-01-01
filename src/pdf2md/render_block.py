@@ -300,8 +300,12 @@ def _render_block(
             pipes = [r for r in rendered.split("\n") if r.startswith("|")]
             if not pipes or len(pipes) >= 3:
                 grid = f"\n\n{rendered}"
+        suspect = table.reader_disagreements if table is not None else []
         out = (
-            f"> **[pdf2md: {reason}]**\n\n![table]({crop})"
+            f"> **[pdf2md: {reason}]**\n"
+            + (f">\n> A second reading differs in {_cells(suspect)}: {'; '.join(suspect)}\n"
+               if suspect else "")
+            + f"\n![table]({crop})"
             + grid
             + (_table_candidate_links(table) if table is not None else "")
             + _description(b.extra.get("description"))
@@ -311,6 +315,15 @@ def _render_block(
             if b.extra.get("cells_unverified") or b.extra.get("ocr")
             else "source_dependent"
         )
+        if suspect and disposition == "action_required":
+            shown = "; ".join(suspect[:_SUSPECTS_IN_REVIEW])
+            more = "; ..." if len(suspect) > _SUSPECTS_IN_REVIEW else ""
+            return out, CoverageStatus.CROPPED, _flag(
+                b,
+                f"table candidate unverified; a second reading differs in "
+                f"{_cells(suspect)}: {shown}{more}",
+                disposition=disposition, severity="high", content_impact="high",
+            )
         return out, CoverageStatus.CROPPED, _flag(
             b,
             "table candidate unverified" if disposition == "action_required"
@@ -540,6 +553,14 @@ def _marker(b: Block, reason: str) -> str:
 
 def _source_page(page: int) -> str:
     return f"[source page {page}](../source.pdf#page={page})"
+
+# The marker beside the table names every suspect cell; the queue only has to show why to look.
+_SUSPECTS_IN_REVIEW = 4
+
+
+def _cells(suspect: list[str]) -> str:
+    return f"{len(suspect)} cell{'s' if len(suspect) != 1 else ''}"
+
 
 def _table_candidate_links(table: TableData) -> str:
     links = [

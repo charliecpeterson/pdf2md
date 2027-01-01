@@ -37,7 +37,11 @@ Grouped by what they touch. All are flags to `convert`.
   (78.8%); `fast` and `no_ocr` need no server and read worst. `auto`, the default, leaves it
   to Marker: `balanced` with CUDA, `fast` without
 - `--mineru-executable PATH` — MinerU CLI in its separate environment
-- `--table-ocr-executable PATH` — compare numeric table cells with Tesseract; never replaces values
+- `--table-reader-url URL` — compare numeric table cells with PaddleOCR-VL on an
+  OpenAI-compatible server (see Installation); never replaces values. Worth running on any
+  scanned table whose digits matter: [what it found](gotchas/tables.md)
+- `--table-ocr-executable PATH` — the same comparison with Tesseract, which needs no GPU
+  but disagrees with nine times as many cells, most of them correctly read
 - `--table-reference CSV` — compare normalized cells with a semantic external reference
 - `--grobid-url URL` — enrich title/authors/abstract/DOI and parse all reference strings via a
   running GROBID service (e.g. `http://localhost:8070`); fills gaps in the heuristic metadata,
@@ -81,7 +85,7 @@ Grouped by what they touch. All are flags to `convert`.
 
 Other subcommands: `pdf2md doctor [--probe-vlm]`,
 `pdf2md list [--out DIR]`,
-`pdf2md enrich <document> [--equations] [--charts] [--descriptions] [--dry-run]`,
+`pdf2md enrich <document> [--equations] [--charts] [--descriptions] [--table-reader-url URL] [--dry-run]`,
 `pdf2md coverage <pdf> [--out DIR]`,
 `pdf2md compare-runs <before-version> <after-version> [--json]`,
 `pdf2md review-tables <version-dir>`,
@@ -209,6 +213,9 @@ pdf2md enrich book.pdf --equations --dry-run
 pdf2md enrich book.pdf --equations
 pdf2md enrich out/book-a1b2c3d4/v1 --charts --descriptions
 pdf2md enrich paper.pdf --metadata
+
+# Check the digits of scanned tables against a second reader; the table values stay as they are
+pdf2md enrich scan.pdf --table-reader-url http://127.0.0.1:8118/v1
 ```
 
 `enrich` accepts the original PDF, its document directory, or a completed `v<n>` directory.

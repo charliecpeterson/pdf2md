@@ -54,6 +54,7 @@ def emit_document(
     page_rasters: dict[int, str] | None = None,
     table_ocr_executable: str | None = None,
     table_reference_path: str | None = None,
+    table_reader_url: str | None = None,
     progress: Progress | None = None,
     formula_enrichment_enabled: bool = True,
     emission_index: dict[str, dict] | None = None,
@@ -69,7 +70,8 @@ def emit_document(
         emission_index=emission_index,
     )
     write_table_artifacts(
-        doc, version_dir, table_ocr_executable, table_reference_path, progress
+        doc, version_dir, table_ocr_executable, table_reference_path, progress,
+        table_reader_url,
     )
     base_front = _front_matter(doc, meta, structure.section_source, engine_versions)
 

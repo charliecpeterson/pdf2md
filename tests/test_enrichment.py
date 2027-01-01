@@ -320,3 +320,23 @@ def test_interrupted_equation_enrichment_reuses_completed_regions(tmp_path):
     assert resumed.calls == 1
     assert rerun_blocks[0].extra["transcribed"] == "first"
     assert rerun_blocks[1].extra["transcribed"] == "second"
+
+
+def test_a_second_table_reading_reuses_the_stored_parse(tmp_path, monkeypatch):
+    version = _bundle(tmp_path)
+    seen = {}
+
+    def convert(source, **kwargs):
+        seen.update(kwargs)
+        return ConvertResult(str(source), "doc", "v2", [], None, "")
+
+    monkeypatch.setattr("pdf2md.enrichment.convert_file", convert)
+    enrich_version(version, ("tables",), config=Config(table_reader_url="http://host/v1"))
+
+    assert isinstance(seen["engine"], StoredEngine)
+    assert seen["config"].table_reader_url == "http://host/v1"
+
+
+def test_the_tables_stage_needs_a_reader(tmp_path):
+    with pytest.raises(ValueError, match="needs table_reader_url"):
+        enrich_version(_bundle(tmp_path), ("tables",), config=Config())
