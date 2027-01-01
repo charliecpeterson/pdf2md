@@ -4,7 +4,7 @@ Development harnesses. None of this ships: `pyproject.toml` packages `src/pdf2md
 only, and nothing here is imported by the library.
 
 There are 83 of them, 24.2k lines — slightly more code than `src/` holds. That is
-not sprawl, it is the project's actual asset. Every claim in `CLAUDE.md` and
+not sprawl, it is the project's actual asset. Every claim in `docs/gotchas/` and
 `docs/` that carries a number was produced by something in here, and the 84 label
 and corpus files in `tests/` are what those numbers are measured against. A
 finding with no harness behind it is an opinion.
@@ -34,7 +34,7 @@ live code however long ago it last ran.
 baseline, and a regression in them is a bug.
 
 **Probes** answered a question once. Their finding is written down in `docs/` or
-in the `CLAUDE.md` gotchas, and the harness is kept so the finding can be
+in `docs/gotchas/`, and the harness is kept so the finding can be
 re-derived rather than re-argued. A probe is not expected to be re-run, and it may
 need a corpus that no longer exists on this machine.
 
@@ -44,7 +44,7 @@ finding is nowhere written down is the one thing here with no reason to exist.
 
 ## Before deleting
 
-Check `git log --oneline -- docs/ CLAUDE.md` for the commit that cites it. If the
+Check `git log --oneline -- docs/` for the commit that cites it. If the
 number it produced is still quoted anywhere, keep the harness: a quoted number
 whose derivation has been deleted is worse than no number.
 

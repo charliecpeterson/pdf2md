@@ -19,7 +19,7 @@ welcome, but there's no response-time guarantee and some may sit.
 - After retrieval, chunking, prompt, or bundle-format changes, run the paired
   command in `docs/archive/agent-benchmark.md`. Its `--check` gate requires bundle
   accuracy to meet PDF-page accuracy and at least 20 percent fewer input tokens.
-- Match the conventions in `CLAUDE.md` (dataclasses, no Pydantic, stdlib logging,
+- Match the conventions in `AGENTS.md` (dataclasses, no Pydantic, stdlib logging,
   the engine seam stays the only place that imports docling).
 - `README.md` records current product decisions, methods, and deferred boundaries.
   Candidate accuracy work lives in `docs/accuracy-improvement-notes.md`; the completed

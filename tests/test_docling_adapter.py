@@ -2,7 +2,7 @@
 bbox, and label→BlockType map — is the highest-churn code and the only load-bearing
 logic the fast suite didn't cover. These helpers don't import docling at module level,
 so they're testable with duck-typed fakes, no real Docling. They pin the contracts
-documented in CLAUDE.md's gotchas (table-cell bboxes are TOPLEFT and must flip)."""
+documented in docs/gotchas/engines-and-scans.md (table-cell bboxes are TOPLEFT and must flip)."""
 
 from __future__ import annotations
 

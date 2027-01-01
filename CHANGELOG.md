@@ -9,6 +9,8 @@ here.
 
 ### Changed
 
+- `AGENTS.md` is 7 KB instead of 90 KB. Its rules moved unchanged to `docs/gotchas/`, one file
+  per area, and its module map to `docs/module-map.md`.
 - `pdf2md find --json` prints a compact record per hit: text, citation, crops and open
   findings. Twenty hits with one neighbor on a 23-page paper went from 140 KB to 25 KB.
   `--full` prints the complete record as before.
@@ -32,6 +34,7 @@ here.
 
 ### Added
 
+- An agent skill, `skills/pdf2md/SKILL.md`: convert, check, find, quote, take a number.
 - A MinerU bundle keeps MinerU's own middle JSON, gzipped under `engine-native/`, with a
   `mineru-run.json` recording the MinerU version, its arguments, the hash of the PDF it
   read and any deskew angles. `base-state.json` is written after the adapter translated

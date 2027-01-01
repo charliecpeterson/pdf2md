@@ -7,7 +7,7 @@ corrections written into it afterwards.
 
 They are here because several design decisions in this project exist only
 because of them, and a decision is easier to judge next to the evidence that
-prompted it. `CLAUDE.md` records what was changed; these say why anyone looked.
+prompted it. `docs/gotchas/` records what was changed; these say why anyone looked.
 
 - `2026-08-28-field-report-claim-checking.md` — checking citations in papers
   under review. About prose and whether a claim survives a second reading.

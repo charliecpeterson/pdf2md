@@ -40,7 +40,9 @@ For an agent, use `find ... --json --neighbors 1` to include the adjacent passag
 or `find VERSION PASSAGE_ID --id --json` to inspect one result again. Add
 `--quote "systematic convergence"` to require that exact wording in the cited
 passage. This check preserves case and collapses whitespace. Check
-`location` and `matched_sources` before attributing a quote. A block can span pages.
+`location` and `matched_roles` before attributing a quote. A block can span pages.
+`--full` prints every region and finding. [skills/pdf2md](skills/pdf2md/SKILL.md)
+teaches an agent this workflow.
 For question answering, [number excerpts and check the returned citation](docs/answer-support.md).
 For a two-part question, [search each part separately](docs/visual-and-paired.md)
 and check that any attached image shows the intended equation or figure.
@@ -215,6 +217,8 @@ conversion prints cached, converted, and failed totals when the batch completes.
 | [docs/known-limits.md](docs/known-limits.md) | what this does not do well |
 | [docs/qa-corpus.md](docs/qa-corpus.md) | the labelled corpus and where to keep it |
 | [docs/](docs/) | everything else, including the archived workstreams |
+| [AGENTS.md](AGENTS.md) | working on the code: conventions, and which [rules](docs/gotchas/) to read first |
+| [skills/pdf2md](skills/pdf2md/SKILL.md) | the agent skill for using it; link the folder into your agent's skills directory |
 | [scripts/README.md](scripts/README.md) | the 83 evaluation harnesses |
 | [notes/](notes/) | field reports from people who used it for real work |
 | [CHANGELOG.md](CHANGELOG.md) | what changed, by release |

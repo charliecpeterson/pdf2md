@@ -15,6 +15,8 @@
 | [caption-retrieval.md](caption-retrieval.md) | recovering detached figure captions and testing which discussion passages a reserved result displaces |
 | [integer-equation-labels.md](integer-equation-labels.md) | locating integer equation numbers when the same digits occur in the formula |
 | [reader-study.md](reader-study.md) | timed reader comparison, task orders, offline recorder and scoring key |
+| [module-map.md](module-map.md) | what each module owns and why |
+| [gotchas/](gotchas/) | rules learned the hard way, one file per area, each with its measurement |
 | [methods.md](methods.md) | how each behaviour is measured, and against what |
 | [known-limits.md](known-limits.md) | what this does not do well |
 | [qa-corpus.md](qa-corpus.md) | the labelled corpus and where to keep it |
@@ -51,5 +53,5 @@ the conclusion is still cited and the method is how it was reached.
 | [archive/agent-benchmark.md](archive/agent-benchmark.md) | whether an agent can answer questions from a bundle |
 
 Nothing here is deleted when it is finished. A rejected approach is the most
-expensive kind of knowledge this project has, and `CLAUDE.md` is full of rules
+expensive kind of knowledge this project has, and `docs/gotchas/` is full of rules
 that only make sense next to the measurement that produced them.

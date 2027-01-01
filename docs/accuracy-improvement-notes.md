@@ -1112,7 +1112,7 @@ systematic error affecting 168 values.
 ## MinerU on the 1972 compilation, and what a finding count is not, 2026-09-04
 
 The 1972 atomic data compilation carries 197 of the 315 structural findings across
-28 reviewed papers. CLAUDE.md records MinerU recovering 99% of its printed grid
+28 reviewed papers. docs/gotchas/engines-and-scans.md records MinerU recovering 99% of its printed grid
 against Docling's 21%, and the audit agreeing independently: "1 of MinerU's 145
 tables carries a structural finding against 79 of Docling's 82". Re-ran both with
 the audit as it stands today.
