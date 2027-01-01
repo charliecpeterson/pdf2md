@@ -54,6 +54,7 @@ from pdf2md.figure_passes import (
     _ocr_scanned_figures,
 )
 from pdf2md.logging import Progress, collapse_repeated_warnings, get_logger
+from pdf2md.lost_pages import mark_lost_pages, page_errors
 from pdf2md.metadata import extract_metadata
 from pdf2md.passage_tokenizer import load_passage_tokenizer
 from pdf2md.passages import check_passage_budget
@@ -374,6 +375,16 @@ def _open_run(
         # A stored engine replays state that was normalized before it was written
         # (a pre-0.13 bundle predates the shift; reconvert those, don't re-shift).
         normalize_page_origin(result, pdf_path)
+    try:
+        lost = mark_lost_pages(result, pdf_path, engine_name)
+    except RuntimeError as exc:
+        log.error("engine failed on %s: %s", pdf_path.name, exc)
+        return ConvertResult(doc_id, 0, dd, [], failed=True, error=str(exc))
+    # Pages lost to an error may come back on another try; this parse must not stand in for one.
+    failed_pages = len(set(lost) & set(page_errors(result)))
+    if lost:
+        log.warning("%s returned nothing for %d page(s): %s", engine_name, len(lost),
+                    ", ".join(map(str, lost[:20])) + (", ..." if len(lost) > 20 else ""))
     progress.stage(
         "source read complete: %d pages, %d blocks, %d tables, %d figures",
         len(result.page_sizes), len(result.blocks), len(result.tables), len(result.figures),
@@ -384,6 +395,7 @@ def _open_run(
         blocks=len(result.blocks),
         tables=len(result.tables),
         figures=len(result.figures),
+        failed_pages=failed_pages,
         third_party_warning_types=len(engine_warnings.counts),
         third_party_warning_repeats=engine_warnings.repeat_count,
     )
@@ -391,7 +403,7 @@ def _open_run(
     # Creating the directory is the allocation, so a second convert of this document
     # running right now takes the next number instead of writing into this one.
     version, vdir = claim_version(dd, {
-        "parse_fingerprint": parse_id,
+        "parse_fingerprint": None if failed_pages else parse_id,
         "implementation_sha256": run_inputs["implementation_sha256"],
     })
     write_engine_state(vdir, doc_id, result)

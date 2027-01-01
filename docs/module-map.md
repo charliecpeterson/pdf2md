@@ -80,6 +80,8 @@ src/pdf2md/
                 layer). Reads pypdfium2 glyph geometry; any engine inherits it. resegment_ocr_prose
                 re-splits RapidOCR's run-together words in scanned prose (wordninja; OCR blocks only).
                 Repairs only; the read-only measuring moved to recall.py.
+  lost_pages.py pages with content that came back without a single block: a marker and a
+                high-severity review item each, or a failed run when half are gone. Any engine.
   recall.py     token-level signals, run after every repair so they measure the finished text.
                 Per-block word recall vs the glyph layer (record_recall, a pass after
                 enrich_tables so a block that renders from cells is measured against its markup

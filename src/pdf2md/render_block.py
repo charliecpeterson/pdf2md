@@ -395,6 +395,12 @@ def _render_block(
             footnotes.append((b, txt))
         return None, CoverageStatus.EMITTED, None
 
+    if b.extra.get("lost_page"):
+        reason = b.extra["lost_page"]
+        return _marker(b, reason), CoverageStatus.FLAGGED, _flag(
+            b, reason, severity="high", content_impact="high"
+        )
+
     if not txt and not b.extra.get("crop_path"):
         return _marker(b, f"empty {b.type.value} block"), CoverageStatus.DROPPED, _flag(b, "empty block")
 

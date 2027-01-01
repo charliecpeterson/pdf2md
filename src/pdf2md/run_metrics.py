@@ -77,6 +77,12 @@ def load_run_metrics(version_dir: Path) -> dict[str, Any]:
     return metrics
 
 
+def failed_pages(metrics: dict[str, Any] | None) -> int:
+    """Pages the engine lost to an error, which reading the source again may recover."""
+    parse = ((metrics or {}).get("stages") or {}).get("parse") or {}
+    return int((parse.get("counts") or {}).get("failed_pages", 0))
+
+
 def failed_optional_calls(metrics: dict[str, Any] | None) -> int:
     """Model calls that failed after retries and left optional evidence incomplete."""
     if not metrics:

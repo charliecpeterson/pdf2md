@@ -18,7 +18,7 @@ import socket
 from datetime import UTC, datetime
 from pathlib import Path
 
-from pdf2md.run_metrics import failed_optional_calls
+from pdf2md.run_metrics import failed_optional_calls, failed_pages
 
 _DOCUMENT_HASH_LENGTHS = {8, 12, 16, 64}
 # Written into a version directory at allocation and removed when it completes.
@@ -261,6 +261,7 @@ def matching_version(
         provenance = document.get("provenance") or {}
         if (
             provenance.get("run_fingerprint") == fingerprint
+            and not failed_pages(provenance.get("run_metrics"))
             and (
                 include_partial
                 or failed_optional_calls(provenance.get("run_metrics")) == 0

@@ -67,6 +67,13 @@ Which parser reads what, and the one page shape that inverts every check.
   `RawCell.bbox` are all absolute from there on), and `render.py` subtracts the
   origin again when mapping into the rendered raster, which covers the visible
   box. A (0, 0)-origin document is untouched by both.
+- **The accounting invariant covers detected blocks, so a page lost whole escapes it.**
+  Docling carries on past a page a model failed on and returns `partial_success`, which the
+  adapter did not read. A GPU out of memory cost a 545-page book all but one block, and the
+  bundle said "complete", no action required. `lost_pages.py` now compares pages with
+  blocks against pages with content, for every engine. Across 61 sound conversions (1,025
+  pages) none came back empty, so the check has no false alarm to trade against there. A
+  parse that lost pages to an error is never reused or resumed.
 - Docling block/prov bboxes are bottom-left origin (`y0 > y1`); `render.py` flips Y.
   Don't re-flip elsewhere. **Exception: table-cell bboxes are TOPLEFT** — the docling
   adapter (`_cell_bbox`) flips them to bottom-left so enrich's glyph lookups (script

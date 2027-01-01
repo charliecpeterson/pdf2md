@@ -99,9 +99,17 @@ _FIGURE_TEXT_NOTE = (
     "text the engine read inside the figure (caption, axis titles, tick labels) — "
     "verify against the image; the crop is authoritative"
 )
+# Longest body paragraph inside a figure's box that is still plot text. Over 29 papers
+# all 30 blocks this short were ticks, legends and markers; the other three were two
+# author lists and a caption.
+_PLOT_TEXT_WORDS = 6
+# Enough of an engine error to say what happened; a CUDA one runs to a paragraph.
+_ERROR_CHARS = 90
 
 
-def _quality_evidence(report, bitmap_crash_page: int | None = None) -> dict[str, object]:
+def _quality_evidence(
+    report, bitmap_crash_page: int | None = None, errors=()
+) -> dict[str, object]:
     """Retain Docling's document grades without treating its scores as probabilities."""
     grades: dict[str, str] = {}
     scores: dict[str, float] = {}
@@ -143,6 +151,15 @@ def _quality_evidence(report, bitmap_crash_page: int | None = None) -> dict[str,
             f"docling-parse crashes decoding page {bitmap_crash_page}, so bitmap content "
             "was skipped for the whole document and embedded raster images were not OCR'd"
         )
+    # Docling carries on past a page a model failed on and returns the rest.
+    page_errors: dict[str, str] = {}
+    for error in errors:
+        page = getattr(error, "page_no", None)
+        if page is not None:
+            message = " ".join(str(error.error_message).split())
+            page_errors.setdefault(str(page), message[:_ERROR_CHARS])
+    if page_errors:
+        evidence["page_errors"] = page_errors
     return evidence
 
 
@@ -358,7 +375,7 @@ class DoclingEngine:
             figures=figures,
             page_sizes=page_sizes,
             engine_versions={"docling": version("docling"), "pdf2md": version("pdf2md")},
-            quality_evidence=_quality_evidence(conversion.confidence, bad_page),
+            quality_evidence=_quality_evidence(conversion.confidence, bad_page, conversion.errors),
             raw_tables=raw_tables,
         )
 
