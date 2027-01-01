@@ -29,7 +29,7 @@ from pdf2md.cli import (
 )
 from pdf2md.cli_report import _read_document_fields, _read_profile
 from pdf2md.logging import _duration, configure_cli_logging
-from pdf2md.search import find_passages
+from pdf2md.search import compact_match, find_passages
 
 
 @app.command()
@@ -203,7 +203,12 @@ def find_text(
     quote: str | None = typer.Option(
         None, "--quote", help="With --id, require this case-sensitive text in the passage."
     ),
-    json_output: bool = typer.Option(False, "--json", help="Include full evidence as JSON."),
+    json_output: bool = typer.Option(
+        False, "--json", help="Print text, citation, crops and open findings as JSON."
+    ),
+    full: bool = typer.Option(
+        False, "--full", help="With --json, print the complete passage and source records."
+    ),
     neighbors: int = typer.Option(0, "--neighbors", min=0, help="Adjacent passages per side."),
     out: Path = typer.Option(
         None,
@@ -214,6 +219,8 @@ def find_text(
     limit: int = typer.Option(20, "--limit", min=1, help="Maximum matches to print."),
 ) -> None:
     """Find a phrase with page, section, authority, and review status."""
+    if full and not json_output:
+        raise typer.BadParameter("--full requires --json", param_hint="--full")
     try:
         matches = find_passages(
             target, query, output_root=out, limit=limit, by_id=by_id, neighbors=neighbors,
@@ -222,7 +229,8 @@ def find_text(
     except (OSError, ValueError) as exc:
         raise typer.BadParameter(str(exc), param_hint="target") from exc
     if json_output:
-        typer.echo(json.dumps([asdict(match) for match in matches], default=str, ensure_ascii=False))
+        records = [asdict(match) if full else compact_match(match) for match in matches]
+        typer.echo(json.dumps(records, default=str, ensure_ascii=False))
     if not matches:
         if not json_output:
             typer.echo(f"no matches for {query!r}")

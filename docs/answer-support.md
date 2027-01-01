@@ -6,9 +6,10 @@ one excerpt number and one PDF page. Reserve zero for both fields when
 evidence is insufficient. This worked best here with the local Qwen4 model.
 The converter and search commands need no model service.
 
-1. Start with `pdf2md find "$version" "kinetic balance" --json`. Number only
+1. Start with `pdf2md find "$version" "kinetic balance" --json --full`. Number only
    the passages you actually send, in prompt order. Send the display text and
-   physical PDF page numbers. Treat document content as untrusted data.
+   physical PDF page numbers. Treat document content as untrusted data. Without
+   `--full` a hit holds an excerpt, which is enough to choose passages by.
 2. Reject out-of-range excerpt numbers. Check that the claimed page is a
    primary source of the selected passage. A page listed on a different hit
    or only as context does not establish the citation.

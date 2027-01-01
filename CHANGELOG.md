@@ -7,6 +7,29 @@ here.
 
 ## [Unreleased]
 
+### Changed
+
+- `pdf2md find --json` prints a compact record per hit: text, citation, crops and open
+  findings. Twenty hits with one neighbor on a 23-page paper went from 140 KB to 25 KB.
+  `--full` prints the complete record as before.
+- Run-together OCR words are split only on evidence. A split now needs its parts printed
+  alone elsewhere in the document, or function words joining everyday ones. Over 28 scanned
+  documents the old rule made 2,110 splits and most broke a real word (`trans membrane`,
+  `pseudo potentials`, `Cho thi a`), which also hid the term from `find`; 178 remain.
+
+### Fixed
+
+- A scan that does not read as English is no longer split as if it were. Two French papers
+  came out as `ex ces de coord in at` unless `--no-word-split` was given, which the README
+  said was not needed.
+- Titles: a typesetter's job name (`xy5c01234 1..10`), the link list and advert on an AIP
+  cover page, and a numbered or bulleted `INTRODUCTION` are no longer chosen, and a title
+  holding the word `a` or an orbital letter is no longer penalized as font damage. Of 152
+  converted documents 46 change title; 41 now carry the one printed on the paper and 5
+  were wrong before too.
+- `scripts/run_marker_bench.py` keeps one work tree per system. With a shared one,
+  `--skip_existing` scored a new Marker release on the previous release's output.
+
 ### Added
 
 - A MinerU bundle keeps MinerU's own middle JSON, gzipped under `engine-native/`, with a

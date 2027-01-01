@@ -47,6 +47,39 @@ class SearchMatch:
     neighbors: list[dict]
 
 
+def compact_match(match: SearchMatch) -> dict:
+    """What an agent needs to read, cite and check a hit, without the full record.
+
+    The full form repeats the passage three ways (excerpt, display text, retrieval
+    text) beside every region and finding. Twenty hits with one neighbor on a
+    23-page paper were 140 KB that way and are 25 KB here."""
+    record = {
+        "passage_id": match.passage_id,
+        "version_dir": str(match.version_dir),
+        "title": match.title,
+        "section": match.section,
+        "pages": list(match.pages),
+        "links": list(match.links),
+        "location": match.location,
+        "matched_roles": list(match.matched_roles),
+        "authority": match.authority,
+        "excerpt": match.excerpt,
+    }
+    if assets := [a["path"] for a in match.passage.get("assets") or [] if a.get("path")]:
+        record["assets"] = assets
+    if checks := [
+        {"page": item["page"], "reason": item["reason"]}
+        for item in match.findings if item["disposition"] == "action_required"
+    ]:
+        record["findings"] = checks
+    if match.neighbors:
+        record["neighbors"] = [
+            {"passage_id": n["id"], "authority": n["authority"], "excerpt": n["display_text"]}
+            for n in match.neighbors
+        ]
+    return record
+
+
 def _latest_bundle(document: Path) -> Path:
     version = latest_version(document)
     if version is None:

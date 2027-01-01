@@ -176,14 +176,47 @@ def test_json_id_lookup_includes_adjacent_evidence(tmp_path):
     bundle = _bundle(tmp_path, "paper", b"paper", 1, passages)
     finding = dict(block_id="another", page=2, disposition="action_required", reason="check")
     (bundle / "review.json").write_text(json.dumps({"items": [finding]}))
-    result = CliRunner().invoke(app, ["find", str(bundle), "main", "--id", "--neighbors", "1", "--json"])
+    args = ["find", str(bundle), "main", "--id", "--neighbors", "1"]
+    result = CliRunner().invoke(app, [*args, "--json", "--full"])
     assert result.exit_code == 0
     match, = json.loads(result.stdout)
     assert match["passage"] == passages[1]
     assert match["neighbors"] == [passages[0], passages[2]]
     assert match["findings"] == [finding]
+    assert CliRunner().invoke(app, [*args, "--full"]).exit_code == 2
     result = CliRunner().invoke(app, ["find", str(bundle), "missing", "--json"])
     assert result.exit_code == 1 and json.loads(result.stdout) == []
+
+
+def test_json_hits_carry_what_a_citation_needs_and_nothing_twice(tmp_path):
+    passages = [
+        _passage("Table 2") | {"id": "table", "authority": "source_image",
+                               "assets": [{"path": "assets/table.png", "type": "table_image"}]},
+        _passage("after") | {"id": "after"},
+    ]
+    bundle = _bundle(tmp_path, "paper", b"paper", 1, passages)
+    items = [
+        dict(block_id="#/texts/4", page=2, disposition="action_required", reason="merged rows"),
+        dict(block_id="#/texts/4", page=2, disposition="informational", reason="image-backed"),
+    ]
+    (bundle / "review.json").write_text(json.dumps({"items": items}))
+    args = ["find", str(bundle), "table", "--neighbors", "1", "--json"]
+    match, = json.loads(CliRunner().invoke(app, args).stdout)
+    assert match == {
+        "passage_id": "table",
+        "version_dir": str(bundle.resolve()),
+        "title": "Correlation-consistent basis sets",
+        "section": "II. Basis sets",
+        "pages": [2],
+        "links": [f"{(bundle.parent / 'source.pdf').resolve()}#page=2"],
+        "location": "block",
+        "matched_roles": ["primary"],
+        "authority": "source_image",
+        "excerpt": "Table 2",
+        "assets": ["assets/table.png"],
+        "findings": [{"page": 2, "reason": "merged rows"}],
+        "neighbors": [{"passage_id": "after", "authority": "text", "excerpt": "after"}],
+    }
 
 
 def test_quote_check_is_confined_to_the_cited_passage(tmp_path):

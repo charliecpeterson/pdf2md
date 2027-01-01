@@ -164,15 +164,20 @@ out/<source-name>-<doc_id[:8]>/
   link per entry. Use that list for complete source attribution; never union
   coordinates from different pages into one box.
 - `pdf2md find VERSION "phrase" --json --neighbors 1` returns an array. A miss
-  returns `[]` and exit status 1. The full `passage`, adjacent `neighbors`, local
-  `findings` and `matched_sources` retain paths and source roles. `links` contains
-  absolute PDF links. Singular `page` and `source` are null for multiple pages.
+  returns `[]` and exit status 1. Each hit carries what a citation needs:
+  `passage_id`, `version_dir`, `title`, `section`, `pages`, absolute PDF `links`,
+  `location`, `matched_roles`, `authority` and an `excerpt` of up to 360 characters
+  (the whole passage with `--id`). `assets` lists crops, `findings` the open review
+  items on the hit's pages and `neighbors` the adjacent passages; each is absent
+  when empty. Add `--full` for the complete `passage`, every finding,
+  `matched_sources` with regions and the `run_fingerprint`. There the singular
+  `page` and `source` are null for multiple pages.
   `location` is `block` for candidate regions, `text_layer` for a case-folded,
   whitespace-normalized regional match or `text_layer_spacing` when ignoring
   spaces also found support. These checks locate evidence, with no claim of
   exact glyph offsets. Only multi-region hits with every region readable on a
   hash-matched PDF can narrow. Scope `--id` lookups to the same document and
-  version. The result also carries `run_fingerprint` when the manifest supplies it.
+  version.
 - `pdf2md find VERSION PASSAGE_ID --id --quote "quoted text" --json` requires a
   case-sensitive substring of that passage's `display_text`, collapsing whitespace.
   Adjacent passages, metadata and section titles outside the passage cannot
