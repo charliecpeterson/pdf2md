@@ -29,7 +29,9 @@ def main():
 
     pdf_root = args.bench_dir / "bench_data" / "pdfs"
     target = args.bench_dir / "bench_data" / args.system
-    work = args.bench_dir / "bench_data" / "_marker_work"
+    # One work tree per system: Marker runs with --skip_existing, so a shared tree
+    # hands a new release the previous one's output and scores it as its own.
+    work = args.bench_dir / "bench_data" / f"_{args.system}_work"
 
     subsets = sorted(d for d in pdf_root.iterdir()
                      if d.is_dir() and (not args.only or d.name == args.only))
