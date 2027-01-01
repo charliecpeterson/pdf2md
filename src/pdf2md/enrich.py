@@ -34,10 +34,12 @@ from pdf2md.normalize import (
     has_split_ligature,
     has_split_word,
     normalize_text,
+    reads_as_english,
     rejoin_split_word,
     religature,
     resegment_words,
     space_after_punct,
+    standalone_words,
     vocabulary,
 )
 from pdf2md.plus_minus import record_block, repair_plus_minus, unplaced_in_table
@@ -360,14 +362,20 @@ def enrich_blocks(blocks: list[Block], glyphs) -> None:
 def resegment_ocr_prose(blocks: list[Block], word_split: bool = True) -> None:
     """Clean up OCR'd scanned prose. The comma/semicolon spacing RapidOCR drops ('ramp,toward'
     -> 'ramp, toward') is fixed always — a missing space after a comma is wrong in any language.
-    Run-together words ('Lookunderthecab' -> 'Look under the cab') are re-split only when
-    `word_split` is on, since that read uses English frequencies. Born-digital text has a real
-    layer and is left alone; the `ocr` flag (set in enrich_blocks) is the gate."""
-    for b in blocks:
-        if b.extra.get("ocr") and b.type in PROSE_TYPES and b.text.strip():
-            b.text = space_after_punct(b.text)
-            if word_split:
-                b.text = resegment_words(b.text)
+    Run-together words ('wherethefirst' -> 'where the first') are re-split only when
+    `word_split` is on and the scan reads as English, since that read uses English
+    frequencies. Born-digital text has a real layer and is left alone; the `ocr` flag
+    (set in enrich_blocks) is the gate."""
+    prose = [b for b in blocks
+             if b.extra.get("ocr") and b.type in PROSE_TYPES and b.text.strip()]
+    for b in prose:
+        b.text = space_after_punct(b.text)
+    texts = [b.text for b in prose]
+    if not word_split or not reads_as_english(texts):
+        return
+    words = standalone_words(texts)
+    for b in prose:
+        b.text = resegment_words(b.text, words)
 
 
 def enrich_tables(tables: list[TableData], raw_tables: dict[str, RawTable], glyphs) -> None:

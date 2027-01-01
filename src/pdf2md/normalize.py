@@ -13,6 +13,8 @@ nothing to combine onto it renders as a stray slash. We strip those.
 
 from __future__ import annotations
 
+import functools
+import itertools
 import re
 import unicodedata
 
@@ -203,38 +205,106 @@ def space_after_punct(text: str) -> str:
     return _SPACE_AFTER_STOP.sub(r"\1 ", _SPACE_AFTER_COMMA.sub(r"\1 ", text))
 
 
-_ALPHA_RUN = re.compile(r"[A-Za-z]{2,}")
-# One- and two-letter words a real split may legitimately produce. Anything shorter
-# than three letters and not in here is a fragment, not a word.
-_SHORT_WORDS = frozenset(
-    "a i o "
-    "am an as at be by do go he if in is it me my no of on or so to up us we "
-    "ah ax ex ha hi id lo ma ok ox pa re ti un ye yo".split()
+# A whole alphabetic run: not the tail of an accented word, and not a URL or an
+# address ('onlinelibrary.wiley.com'), whose parts are joined on purpose.
+_ALPHA_RUN = re.compile(
+    r"(?<![^\W\d_])(?<![A-Za-z][./@_])[A-Za-z]{4,}(?![^\W\d_])(?![./@_][A-Za-z])"
 )
+# Words that carry a sentence in English and are rare or absent in its neighbours.
+_ENGLISH_MARKERS = frozenset(
+    "the of and to is that for with are was were by which this from be been have has".split()
+)
+# Scans measured 0.18 to 0.32 in English, run-together lines included, and at most
+# 0.003 in French, so the floor sits in an empty band.
+_ENGLISH_SHARE = 0.05
+_LANGUAGE_MIN_WORDS = 50
+
+_FUNCTION_WORDS = frozenset(
+    "a an and are as at be by can for from has have if in is it not of on or that the this "
+    "to was we were which with".split()
+)
+# Words made of function words, and one abbreviation (`Theor. Chim. Acta`).
+_CLOSED_COMPOUNDS = frozenset(
+    "hereafter hereby herein nevertheless onto theor thereafter thereby therein thereof "
+    "whereby wherein".split()
+)
+_COMBINING_FORMS = frozenset(
+    "anti electro hydro hyper inter intra iso macro micro mono multi non ortho over poly post "
+    "pre pseudo quasi semi spectro stereo sub super thermo trans ultra under".split()
+)
+_STANDALONE_WORD = re.compile(
+    r"(?<![^\W\d_])(?<![-\u2010-\u2015])[A-Za-z]{4,}(?![^\W\d_])(?![-\u2010-\u2015])"
+)
+# Rank in wordninja's frequency list below which a piece counts as an everyday word.
+_COMMON_RANK = 20_000
 
 
-def resegment_words(text: str) -> str:
+def reads_as_english(texts: list[str]) -> bool:
+    """Whether scanned prose is English, from its function words. Too little text to
+    judge counts as English, which is what the caller assumed before it could ask."""
+    words = [w.casefold() for text in texts for w in re.findall(r"[^\W\d_]+", text)]
+    if len(words) < _LANGUAGE_MIN_WORDS:
+        return True
+    return sum(w in _ENGLISH_MARKERS for w in words) / len(words) >= _ENGLISH_SHARE
+
+
+def standalone_words(texts: list[str]) -> set[str]:
+    """Words the document prints with a space on each side. A hyphenated part does not
+    count: `trans-membrane` is no evidence that `trans` is a word here."""
+    return {w.casefold() for text in texts for w in _STANDALONE_WORD.findall(text)}
+
+
+@functools.cache
+def _common_words() -> frozenset[str]:
+    import wordninja
+
+    ranked = wordninja.DEFAULT_LANGUAGE_MODEL._wordcost
+    return frozenset(itertools.islice(ranked, _COMMON_RANK))
+
+
+def _split_run(run: str, words: set[str]) -> str:
+    """`run` with its dropped spaces restored, or unchanged without evidence for them.
+
+    wordninja splits any alphabetic run, a real word it has not met included. Over 28
+    scanned documents a guard on piece length alone made 2,110 splits and most were
+    damage: `trans membrane`, `pseudo potentials`, `Cho thi a`. So a split needs its
+    content words printed on their own elsewhere in this document, or, on a page too
+    glued for that, function words between everyday ones. That leaves 178.
+    """
+    import wordninja
+
+    pieces = wordninja.split(run)
+    lowered = [p.casefold() for p in pieces]
+    if len(pieces) < 2 or run.casefold() in _CLOSED_COMPOUNDS or "a" in (lowered[0], lowered[-1]):
+        return run
+    content = [p for p in lowered if p not in _FUNCTION_WORDS]
+    if len(content) == len(lowered) and (lowered[0] in _COMBINING_FORMS or lowered[-1] == "less"):
+        return run
+    # `inhomogeneity` and `similarity` with one bad character: a short word on the
+    # edge of one content word is an affix far more often than a dropped space.
+    if len(lowered) == 2 and len(content) == 1 and lowered[0] in {
+        "an", "as", "at", "be", "in", "is", "it", "on", "or"
+    }:
+        return run
+    if lowered[-1] in {"an", "as", "at", "in", "it", "on", "or"} and lowered[-2] in content:
+        return run
+    if all(p in words for p in content):
+        return " ".join(pieces)
+    if len(pieces) >= 3 and len(content) < len(pieces) and all(
+        len(p) >= 4 and p in _common_words() for p in content
+    ):
+        return " ".join(pieces)
+    return run
+
+
+def resegment_words(text: str, words: set[str] = frozenset()) -> str:
     """Re-insert the spaces RapidOCR drops inside a scanned line ('wherethefirst' ->
-    'where the first'). Only alphabetic runs are touched, so numbers and tokens like 'swim+8'
-    survive; wordninja keeps real words and proper nouns whole (Sonic, Reynolds, configuration
-    all stay), so an already-spaced line is a no-op. English word frequencies, so the caller
-    gates this for non-English scans. Returns the text unchanged if wordninja isn't importable."""
+    'where the first'). `words` is what the document prints standing alone
+    (`standalone_words`), and is the evidence a split is checked against. Only whole
+    alphabetic runs are touched, so numbers and tokens like 'swim+8' survive. English
+    only; the caller gates the language. Unchanged if wordninja isn't importable."""
     try:
-        import wordninja
+        import wordninja  # noqa: F401
     except ImportError:
         return text
-    def keep_if_words(match: re.Match[str]) -> str:
-        """A split is kept only when every piece looks like a word.
-
-        wordninja splits *any* alphabetic run, so on a garbled scan it manufactures
-        fragments rather than recovering words: a 1971 paper whose OCR layer reads
-        `dlolecukzr Biochmistry` came out as `d lol ecu kz r  Bio ch mis try`, worse
-        than the garble it started from. `wherethefirst` still splits, because
-        `where`, `the` and `first` are all words.
-        """
-        pieces = wordninja.split(match.group())
-        if any(len(p) < 3 and p.lower() not in _SHORT_WORDS for p in pieces):
-            return match.group()
-        return " ".join(pieces)
-
-    return _ALPHA_RUN.sub(keep_if_words, text)
+    return _ALPHA_RUN.sub(lambda match: _split_run(match.group(), words), text)

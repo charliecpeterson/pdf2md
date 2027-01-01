@@ -1705,12 +1705,46 @@ def test_eq_crops_selects_low_confidence_and_untranscribed():
 def test_resegment_words_splits_runons_keeps_tokens_and_real_words():
     from pdf2md.normalize import resegment_words
 
-    # RapidOCR ran words together in a scanned line -> re-split from English frequencies
-    assert resegment_words("Lookunderthecab at the topofthehill") == "Look under the cab at the top of the hill"
+    # Function words between everyday ones are evidence enough on a page with no spaces.
+    assert resegment_words("wherethefirst atom") == "where the first atom"
+    assert resegment_words("giventhesamelevel of theory") == "given the same level of theory"
+    # Two content words need the document to print each of them alone.
+    assert resegment_words("modelpotentials") == "modelpotentials"
+    assert resegment_words("modelpotentials", {"model", "potentials"}) == "model potentials"
     # numbers and stat tokens are left intact (only alphabetic runs are touched)
     assert resegment_words("swim+8 fly-16 power+16") == "swim+8 fly-16 power+16"
     # a correctly-spaced line is a no-op; proper nouns and real words stay whole
     assert resegment_words("Sonic runs the configuration") == "Sonic runs the configuration"
+
+
+def test_resegment_words_leaves_words_wordninja_has_not_met():
+    """Each of these was split in a real scan, which also hid the term from `find`."""
+    from pdf2md.normalize import resegment_words
+
+    words = {"trans", "membrane", "wolfe", "model", "online", "library", "over", "estimation"}
+    for text in (
+        "transmembrane pseudopotentials", "Chothia and Wolfenden", "Theor. Chim. Acta",
+        "orthogonalized", "inhomogeneity", "overestimation", "wherein",
+        "onlinelibrary.wiley.com",
+    ):
+        assert resegment_words(text, words) == text
+
+
+def test_standalone_words_ignores_parts_of_hyphenated_and_accented_words():
+    from pdf2md.normalize import standalone_words
+
+    assert standalone_words(["Trans-membrane helix, pré\u00e9valu\u00e9 of model"]) == {"helix", "model"}
+
+
+def test_reads_as_english_from_function_words():
+    from pdf2md.normalize import reads_as_english
+
+    english = "the energy of the atom is given by the sum of its parts and the field " * 5
+    french = "les complexes de l'or sont donnés par la somme des constantes dans une solution " * 5
+    german = "die Energie des Atoms ist durch die Summe der Teile und das Feld gegeben " * 5
+    assert reads_as_english([english]) and not reads_as_english([french])
+    assert not reads_as_english([german])
+    assert reads_as_english(["solution aqueuse"])  # too little to judge
 
 
 def test_space_after_punct_only_before_letters():
@@ -1729,12 +1763,18 @@ def test_resegment_ocr_prose_only_touches_ocr_blocks():
     from pdf2md.enrich import resegment_ocr_prose
     from pdf2md.schema import Block, BlockType
 
-    ocr = Block(id="#/t1", type=BlockType.PARAGRAPH, text="Lookunderthecab,then whistle", page=1,
+    ocr = Block(id="#/t1", type=BlockType.PARAGRAPH, text="Lookunderthebridge,then whistle", page=1,
                 extra={"ocr": True})
-    born = Block(id="#/t2", type=BlockType.PARAGRAPH, text="Lookunderthecab,then whistle", page=1)
+    born = Block(id="#/t2", type=BlockType.PARAGRAPH, text="Lookunderthebridge,then whistle", page=1)
     resegment_ocr_prose([ocr, born])
-    assert ocr.text == "Look under the cab, then whistle"  # OCR'd scan -> punct spaced + words split
-    assert born.text == "Lookunderthecab,then whistle"     # born-digital -> untouched
+    assert ocr.text == "Look under the bridge, then whistle"  # OCR'd -> punct spaced + words split
+    assert born.text == "Lookunderthebridge,then whistle"     # born-digital -> untouched
+
+    # A scan that does not read as English keeps its words without being told to.
+    line = "S'ils ne sont pas stabilises par un exces de coordinat en solution aqueuse "
+    fr = Block(id="#/t4", type=BlockType.PARAGRAPH, text=line * 5, page=1, extra={"ocr": True})
+    resegment_ocr_prose([fr])
+    assert fr.text == line * 5
 
     # word_split off (non-English scan): comma spacing still applies, words are left as-is
     de = Block(id="#/t3", type=BlockType.PARAGRAPH, text="Wahrheit,und Wille", page=1, extra={"ocr": True})
@@ -2151,6 +2191,7 @@ def test_a_real_short_word_does_not_block_a_good_split():
     from pdf2md.normalize import resegment_words
 
     assert resegment_words("thisisatest") == "this is a test"
+    assert resegment_words("dlolecukzr") == "dlolecukzr"
 
 
 def test_a_printed_equation_number_stays_with_its_equation():

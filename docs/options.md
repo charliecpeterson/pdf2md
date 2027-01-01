@@ -13,7 +13,8 @@ Grouped by what they touch. All are flags to `convert`.
 - `--no-scripts` — skip inline sub/superscript recovery
 - `--no-digitize` — skip born-digital vector-chart data recovery
 - `--no-figure-ocr` — skip the model-free upright re-OCR of scanned figures
-- `--no-word-split` — skip English word-resplit of OCR'd prose (use for non-English scans)
+- `--no-word-split` — skip the English word-resplit of OCR'd prose. A scan that does not read
+  as English skips it already; use this for one too short to tell (under 50 words)
 - `--no-page-images` — skip per-page verification rasters for scanned pages (saves disk)
 - `--page-images-all` — capture a full-page image for every page (page-faithful capture: any
   answer can be checked against the source image; ~100–300 KB disk per page)
@@ -99,7 +100,7 @@ validation rejects using both together.
 | Scanned document (whole-page Markdown) | `convert scan.pdf --ocr-page-vlm --vlm-ocr-model glm-ocr:q8_0` | Reads prose and equations accurately through an endpoint, but stores each page as one Markdown block rather than separate table/equation elements. |
 | Scanned document (no endpoint / offline) | `convert scan.pdf` | Falls back to built-in RapidOCR + word-resplit. Good enough for clean scans. |
 | PDF whose own text layer is bad OCR (`?3astman`) | `convert old.pdf --force-ocr --ocr-page-vlm --vlm-ocr-model glm-ocr:q8_0` | Ignores the poisoned text layer and re-OCRs the page images. |
-| Scanned **non-English** doc | add `--no-word-split` | The English word-resplitter is wrong for other languages. |
+| Scanned **non-English** doc | `convert scan.pdf` | The English word-resplitter detects this and stays out of it. Add `--no-word-split` only for a scan under 50 words. |
 | Charts you want as data (born-digital) | `convert paper.pdf` (already on) | Vector charts ship a CSV + matplotlib repro script. Add `--digitize-vlm` to also estimate raster/scanned plots (approximate). |
 | Figures whose printed labels matter | add `--figure-labels` | Vision read of axis titles, legends, peak labels. Needs endpoint. |
 | Vector diagrams/schemes you want lossless | add `--figure-svg` | Exports SVG beside each born-digital figure's PNG. Needs poppler. |
