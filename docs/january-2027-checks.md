@@ -25,6 +25,11 @@ Datalab reports 83.7 for `vllm`; this run did not reach it. `vllm` took 0.6 to 1
 Old scans did not improve, and header and footer removal got slightly worse. Decision: offer
 the mode as `--marker-mode`, and keep Docling as the default, which needs no server.
 
+Through pdf2md's adapter the modes were compared on 424 hand-labelled table cells from seven
+papers. `fast` gave 389 as printed and 2 wrong values, `vllm` gave 392 and none wrong, and both
+versions of Docling gave 413 and none wrong. `vllm` lost 6 cells with rows it did not find, and
+the other 26 kept the value but not its printed form.
+
 ## Docling 2.108 to 2.159
 
 29 documents, 504 pages, formulas off, both versions on the same machine.
