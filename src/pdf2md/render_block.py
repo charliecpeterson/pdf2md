@@ -269,7 +269,10 @@ def _render_block(
     crop = b.extra.get("crop_path")
     table = ctx.tables.get(b.id)
     if crop and b.type is not BlockType.EQUATION:
-        if (b.extra.get("cells_unverified") and table is not None
+        if table is not None and table.structure_lost:
+            reason = ("table without rows or columns — the engine could not work them out; "
+                      "the image is authoritative and the lines below are its text alone")
+        elif (b.extra.get("cells_unverified") and table is not None
                 and table_has_content(table)):
             reason = (
                 "table read from the image by the engine — no embedded text backs "
@@ -292,7 +295,9 @@ def _render_block(
         # sitting directly above, and the marker keeps it from being read as
         # unquestioned. A grid with nothing but a header is not worth the space.
         grid = ""
-        if table is not None and table_has_content(table):
+        if table is not None and table.preformatted:
+            grid = f"\n\n```\n{table.preformatted}\n```"
+        elif table is not None and table_has_content(table):
             rendered = panel_tables(table) or render_table(table)
             # A spanning table renders as HTML, which has no pipe rows; the
             # header-only test applies to GFM only, or it silently drops every
@@ -324,6 +329,11 @@ def _render_block(
                 f"{_cells(suspect)}: {shown}{more}",
                 disposition=disposition, severity="high", content_impact="high",
             )
+        if table is not None and table.structure_lost:
+            return out, CoverageStatus.CROPPED, _flag(
+                b, "table without rows or columns; read it from the image",
+                severity="high", content_impact="high",
+            )
         return out, CoverageStatus.CROPPED, _flag(
             b,
             "table candidate unverified" if disposition == "action_required"
@@ -332,6 +342,11 @@ def _render_block(
             severity="medium" if disposition == "action_required" else "none",
             content_impact="high" if disposition == "action_required" else "low",
         )
+
+    if table is not None and table.structure_lost:
+        flag = _table_audit_flag(b, table)
+        return (f"{flag.marker_text}\n\n```\n{table.preformatted}\n```",
+                CoverageStatus.FLAGGED, flag)
 
     if b.extra.get("cells_unverified") and table is not None and table_has_content(table):
         reason = ("glyph-unbacked table crop unavailable; verify the engine's cells "

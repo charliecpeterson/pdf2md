@@ -9,6 +9,12 @@ here.
 
 ### Changed
 
+- Docling 2.108 to 2.159. Over 29 documents (504 pages, formulas off) pages with low recall
+  fell from 37 to 12, table cells that match the page exactly rose from 7,867 to 9,315, and
+  cells that do not fell from 1,265 to 478. Parsing took 19% longer.
+  Scans are now read with PP-OCRv6, which RapidOCR 3.10 brings.
+- The formula model runs at float32 where Docling puts it on the CPU, which includes every
+  Mac. One equation takes 7 s instead of 36 on a busy M2 Ultra, and reads as well.
 - `scripts/start_surya_vllm.sh` serves Surya 2.5 on vLLM 0.25.1, which Marker 2.2 requires.
   `SURYA_MODEL` and `SURYA_IMAGE` select the older pair for Marker 2.0.
 - `AGENTS.md` is 7 KB instead of 90 KB. Its rules moved unchanged to `docs/gotchas/`, one file
@@ -23,6 +29,16 @@ here.
 
 ### Fixed
 
+- A page the engine lost whole is now marked and reviewed. Docling returns what it has when a
+  model fails on a page, and a book that lost 544 of 545 pages to a full GPU was reported
+  complete with nothing to review. Losing at least half the pages is a failed conversion, and a
+  parse that lost pages to an error is read again next time.
+- A table of more than about 1,000 cells, which Docling cannot give rows and columns, is shown
+  as its image with its text in printed lines below, and raised at high severity. Docling 2.108
+  returned such a table cut short without saying so.
+- Signs set in the MathematicalPi and GreekwithMathPi fonts of older AIP papers are read as
+  printed. Checks that read the text layer saw `-0.14` as `2 0.14` and flagged correct tables.
+- Short stray plot text that Docling now emits outside a figure is folded back into it.
 - A scan that does not read as English is no longer split as if it were. Two French papers
   came out as `ex ces de coord in at` unless `--no-word-split` was given, which the README
   said was not needed.

@@ -8,6 +8,11 @@ What the LaTeX claims, and when the page cannot judge it.
   (`_eq_crops` crops any equation with no text, not just low-confidence ones) and
   emitted as `![equation](...)`, never a bare "empty equation block". `--no-formula`
   is the CLI lever.
+- **Time a Docling upgrade with formulas on.** 2.159 read the same LaTeX five times slower
+  (33 equations, 157 s against 30 on an RTX 4090), because its request for the token cache
+  was dropped on the way to transformers 4. A 504-page comparison with formulas off showed
+  nothing. `_use_formula_cache` sets it on the loaded model, warns when the model is not
+  where it looks, and an integration test loads the real one.
 - **A recovered equation number is the page's own, and read as an invented value.**
   `emit` renders it as `\tag{N}` but it lives in `Block.extra`, not in the block's text, so
   the comparison saw a number in the output with no source. 12 of the 17 conservation

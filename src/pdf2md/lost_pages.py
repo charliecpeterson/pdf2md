@@ -2,8 +2,8 @@
 
 The accounting check covers the blocks an engine detected, so a page it lost whole is
 outside it. A GPU that ran out of memory cost a 545-page book all but one block, and the
-bundle said complete, nothing to review. Over 61 sound conversions (1,025 pages) no page
-came back without a block, so one that does and is not blank was lost.
+bundle said complete, nothing to review. Over 68 sound conversions (4,016 pages) no page
+with content came back empty, so one that does was lost.
 """
 
 from __future__ import annotations
@@ -26,7 +26,8 @@ def mark_lost_pages(result: EngineResult, pdf_path: Path, engine_name: str) -> l
     """Add a block for every lost page, so each is emitted as a marker and reviewed.
 
     Raises when at least half the pages with content are gone: that is a failed run."""
-    found = {block.page for block in result.blocks}
+    # A paragraph continued overleaf is one block, and can be all the next page holds.
+    found = {span.page for block in result.blocks for span in block.source_regions()}
     lost: dict[int, str] = {}
     pdf = pdfium.PdfDocument(str(pdf_path))
     try:

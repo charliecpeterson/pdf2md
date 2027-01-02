@@ -73,6 +73,38 @@ def _source_spans(item) -> list[SourceSpan]:
             for p in getattr(item, "prov", None) or []]
 
 
+def _discarded_cell_text(doc, table) -> list:
+    """The text items of a table Docling found no rows in, or nothing for any other table.
+
+    Its table model stops after 1,024 cells. Up to 2.108 the grid cut off there was
+    returned as if whole (a printed 1,150 values came back as 918, 276 of the cells
+    holding several). 2.159 discards it and hangs the text under one cell, where it is
+    both the table and, item by item, part of the body."""
+    data = getattr(table, "data", None)
+    cells = getattr(data, "table_cells", None) or []
+    ref = getattr(cells[0], "ref", None) if len(cells) == 1 else None
+    if ref is None:
+        return []
+    return [item for item, _ in doc.iterate_items(root=ref.resolve(doc))
+            if (getattr(item, "text", None) or "").strip()]
+
+
+def _printed_lines(items: list) -> str:
+    """Text items set out as the lines they were printed on, left to right."""
+    lines: list[list[tuple[BBox, str]]] = []
+    placed = [(_prov(item)[1], normalize_text(item.text).strip()) for item in items]
+    for bbox, text in sorted((p for p in placed if p[0]), key=lambda p: -(p[0].y0 + p[0].y1)):
+        if lines:
+            last = lines[-1][0][0]
+            middle = (bbox.y0 + bbox.y1) / 2
+            if min(last.y0, last.y1) <= middle <= max(last.y0, last.y1):
+                lines[-1].append((bbox, text))
+                continue
+        lines.append([(bbox, text)])
+    printed = ["  ".join(t for _, t in sorted(line, key=lambda p: p[0].x0)) for line in lines]
+    return "\n".join(printed + [text for bbox, text in placed if bbox is None])
+
+
 def _list_text(item, text: str, marker: str) -> str:
     """Retain explicit item identity in the text every downstream consumer reads."""
     if not text.strip() or not any(char.isalnum() for char in marker):
@@ -270,6 +302,42 @@ def _bitmap_content_skipped():
         backend._make_docling_parse_page_content_config = original
 
 
+def _use_formula_cache(converter) -> None:
+    """Let the formula model keep what it computed for the tokens it already wrote.
+
+    Docling 2.159 asks for that in a generation config, where transformers 4 takes the
+    value for an unset default and uses the model's own, which is off. Each token then
+    recomputes the whole sequence: 33 equations took 150 s instead of 23 on an RTX 4090."""
+    from docling.datamodel.base_models import InputFormat
+
+    converter.initialize_pipeline(InputFormat.PDF)
+    found = False
+    for pipeline in converter.initialized_pipelines.values():
+        for stage in pipeline.enrichment_pipe:
+            engine = getattr(stage, "engine", None)
+            model = getattr(getattr(engine, "actual_engine", engine), "vlm_model", None)
+            if model is not None:
+                model.generation_config.use_cache = True
+                found = True
+    if not found:
+        log.warning("Docling's formula model is not where it was; equations may read slowly")
+
+
+def _formula_options_for_cpu():
+    """Docling's formula model at float32.
+
+    Docling runs it on the CPU on every machine without CUDA, Apple's included, and asks
+    for bfloat16, which most CPUs have no fast multiply for. One equation took 7 s at
+    float32 and 36 s at bfloat16 on a busy M2 Ultra. Over 131 equations of six papers the
+    text layer left 56 needing their image at float32 and 58 at bfloat16."""
+    from docling.datamodel.pipeline_options import CodeFormulaVlmOptions
+    from docling.datamodel.vlm_engine_options import TransformersVlmEngineOptions
+
+    return CodeFormulaVlmOptions.from_preset(
+        "codeformulav2", engine_options=TransformersVlmEngineOptions(torch_dtype="float32")
+    )
+
+
 class DoclingEngine:
     name = "docling"
 
@@ -296,6 +364,8 @@ class DoclingEngine:
 
         opts = PdfPipelineOptions()
         opts.do_formula_enrichment = formula_enrichment
+        if formula_enrichment and resolved_device(device).split(":")[0] in {"cpu", "mps"}:
+            opts.code_formula_options = _formula_options_for_cpu()
         # RapidOCR installs its own INFO handler and otherwise prints three model-path
         # messages per converter initialization. Warnings still surface; routine model
         # selection belongs behind pdf2md's concise progress output.
@@ -316,6 +386,7 @@ class DoclingEngine:
         self._converter = DocumentConverter(
             format_options={InputFormat.PDF: PdfFormatOption(pipeline_options=opts)}
         )
+        self._formula_enrichment = formula_enrichment
 
     def pages_seen(self) -> int | None:
         """Pages docling has read off the PDF and fed into its pipeline, or None.
@@ -341,6 +412,8 @@ class DoclingEngine:
 
     def convert(self, pdf_path: Path) -> EngineResult:
         log.info("docling converting %s", pdf_path)
+        if self._formula_enrichment:
+            _use_formula_cache(self._converter)
         bad_page = crashing_page(pdf_path)
         if bad_page is None:
             conversion = self._converter.convert(str(pdf_path))
@@ -366,7 +439,7 @@ class DoclingEngine:
         raw_tables: dict[str, RawTable] = {}
         tables = [self._table(doc, t, raw_tables) for t in doc.tables]
         figures = [self._figure(doc, p) for p in doc.pictures]
-        self._recover_figure_text(doc, figures)
+        blocks = self._recover_figure_text(doc, figures, blocks)
         page_sizes = {no: (pg.size.width, pg.size.height) for no, pg in doc.pages.items()}
 
         return EngineResult(
@@ -384,7 +457,10 @@ class DoclingEngine:
         ligatures, equation cross-check, OCR detection) runs afterwards in
         `enrich.enrich_blocks`, off the engine, so any engine inherits it."""
         blocks: list[Block] = []
+        in_tables = {t.self_ref for table in doc.tables for t in _discarded_cell_text(doc, table)}
         for item, _level in doc.iterate_items():
+            if item.self_ref in in_tables:
+                continue
             btype = _LABEL_MAP.get(_label_value(item), BlockType.OTHER)
             page, bbox = _prov(item)
             if page is None:
@@ -416,6 +492,11 @@ class DoclingEngine:
         """Translate a table: Docling's own rendering as the fallback markup, plus
         the structured cells for `enrich` to rebuild with recovered scripts."""
         page, bbox = _prov(t)
+        if printed := _discarded_cell_text(doc, t):
+            return TableData(
+                block_id=t.self_ref, page=page or 0, bbox=bbox, gfm="",
+                preformatted=_printed_lines(printed), structure_lost=True,
+            )
         ph = doc.pages[page].size.height if page is not None and page in doc.pages else None
         data = getattr(t, "data", None)
         cells = getattr(data, "table_cells", None) if data else None
@@ -441,15 +522,27 @@ class DoclingEngine:
             caption_bbox=_caption_bbox(doc, p),
         )
 
-    def _recover_figure_text(self, doc, figures: list[FigureRef]) -> None:
+    def _recover_figure_text(
+        self, doc, figures: list[FigureRef], blocks: list[Block]
+    ) -> list[Block]:
         """Recover a figure's own printed text (caption, axis titles, tick labels) that Docling
         attaches to the Picture instead of the body reading order, so `iterate_items` never
         yields it and it would be silently dropped — the caption included. Collect those text
         items into the figure whose bbox they sit inside, as labels. Runs for every figure:
         born-digital gives exact text-layer characters, a scan gives Docling's OCR; either way
         model-free and the crop stays authoritative. `--figure-labels` supersedes this with a
-        dedicated text-layer or vision read when the user asks for it."""
-        body = {item.self_ref for item, _ in doc.iterate_items()}
+        dedicated text-layer or vision read when the user asks for it.
+
+        Docling 2.159 leaves some of that text in the body instead: a tick, a legend entry, a
+        data marker drawn from a symbol font. Returns the blocks without those."""
+        stray = {
+            b.id for b in blocks
+            if b.type is BlockType.PARAGRAPH and b.bbox is not None
+            and len(b.text.split()) <= _PLOT_TEXT_WORDS
+            and any(f.bbox is not None and f.page == b.page and _bbox_center_inside(f.bbox, b.bbox)
+                    for f in figures)
+        }
+        body = {item.self_ref for item, _ in doc.iterate_items()} - stray
         orphans: list[tuple[int, BBox, str]] = []
         for t in doc.texts:  # doc order puts the caption first
             if t.self_ref in body:
@@ -458,8 +551,6 @@ class DoclingEngine:
             text = normalize_text(getattr(t, "text", "") or "")
             if page is not None and bbox is not None and text:
                 orphans.append((page, bbox, text))
-        if not orphans:
-            return
         for fig in figures:
             if fig.bbox is None:
                 continue
@@ -471,3 +562,4 @@ class DoclingEngine:
                     confidence=_FIGURE_TEXT_CONFIDENCE,
                     note=_FIGURE_TEXT_NOTE,
                 )
+        return [b for b in blocks if b.id not in stray]

@@ -22,7 +22,7 @@ def _translated():
             SimpleNamespace(page_no=2, bbox=SimpleNamespace(l=60, t=300, r=90, b=280)),
         ],
     )
-    doc = SimpleNamespace(iterate_items=lambda: [(item, 0)])
+    doc = SimpleNamespace(tables=[], iterate_items=lambda: [(item, 0)])
     engine = DoclingEngine.__new__(DoclingEngine)
     return engine._blocks(doc)[0]
 

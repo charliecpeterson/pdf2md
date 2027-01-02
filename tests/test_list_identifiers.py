@@ -26,7 +26,7 @@ def _item(marker, text, *, orig=None, label="list_item", ref="#/texts/1"):
 
 
 def _translate(items):
-    doc = SimpleNamespace(iterate_items=lambda: [(item, 0) for item in items])
+    doc = SimpleNamespace(tables=[], iterate_items=lambda: [(item, 0) for item in items])
     return DoclingEngine.__new__(DoclingEngine)._blocks(doc)
 
 

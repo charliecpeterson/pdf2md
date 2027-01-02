@@ -44,6 +44,21 @@ def test_real_convert_accounts_for_every_block(pdf, tmp_path, monkeypatch):
 
 
 @pytest.mark.integration
+def test_the_formula_model_writes_with_its_token_cache(caplog):
+    """The conversions above have formulas off, so they cannot see this."""
+    from pdf2md.engines.docling import DoclingEngine, _use_formula_cache
+
+    converter = DoclingEngine(device="cpu")._converter
+    _use_formula_cache(converter)
+
+    assert "may read slowly" not in caplog.text
+    (pipeline,) = converter.initialized_pipelines.values()
+    engines = [getattr(stage, "engine", None) for stage in pipeline.enrichment_pipe]
+    models = [getattr(e, "actual_engine", e).vlm_model for e in engines if e is not None]
+    assert [model.generation_config.use_cache for model in models] == [True]
+
+
+@pytest.mark.integration
 def test_built_wheel_installs_in_a_clean_environment(tmp_path):
     uv = shutil.which("uv")
     if uv is None:

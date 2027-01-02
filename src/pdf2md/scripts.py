@@ -17,8 +17,10 @@ data.
 from __future__ import annotations
 
 import statistics as st
+from difflib import SequenceMatcher
 from typing import TYPE_CHECKING
 
+from pdf2md.pi_fonts import decoded
 from pdf2md.plus_minus import underlined_plus
 
 if TYPE_CHECKING:
@@ -222,10 +224,12 @@ class PageChars:
         full = tp.get_text_bounded()  # default get_text_range() redirects here anyway
         if len(full) != n:
             full = None
+        layer = full if full is not None else [tp.get_text_range(i, 1) for i in range(n)]
         self._chars: list[Char] = [
-            (full[i] if full is not None else tp.get_text_range(i, 1), *tp.get_charbox(i))
-            for i in range(n)
+            (decoded(tp, i, layer[i]), *tp.get_charbox(i)) for i in range(n)
         ]
+        # What the layer says where that differs, for `text_lines`, which asks pdfium.
+        self._undecoded = {c: layer[i] for i, c in enumerate(self._chars) if c[0] != layer[i]}
         # The `+` glyphs drawn with a rule beneath them: a `±` the text layer
         # cannot say, because its minus is a path. Read here because this is the
         # only place the page and its characters are in hand together.
@@ -287,7 +291,15 @@ class PageChars:
         the script grouping both destroy."""
         left, right = min(bbox.x0, bbox.x1), max(bbox.x0, bbox.x1)
         bottom, top = min(bbox.y0, bbox.y1), max(bbox.y0, bbox.y1)
-        return self._tp.get_text_bounded(left=left, bottom=bottom, right=right, top=top)
+        text = self._tp.get_text_bounded(left=left, bottom=bottom, right=right, top=top)
+        if not self._undecoded:
+            return text
+        # pdfium answers with its own reading, so carry the decoded signs into it.
+        region, out = self._region(bbox), list(text)
+        layer = [self._undecoded.get(c, c[0]) for c in region]
+        for i, j, size in SequenceMatcher(None, layer, out, autojunk=False).get_matching_blocks():
+            out[j:j + size] = [c[0] for c in region[i:i + size]]
+        return "".join(out)
 
     def reading_disorder(self, bbox) -> float:
         """How far the text layer's draw order departs from geometric reading order

@@ -114,6 +114,9 @@ class TableData:
     # Set when the "table" is really an ASCII-art / console block the engine can't
     # grid: the line-preserved text, emitted as a code fence instead of a GFM table.
     preformatted: str | None = None
+    # The engine found the table and gave up on its rows and columns, so `preformatted`
+    # holds the text alone and the image is the authority.
+    structure_lost: bool = False
     # Structured artifacts written during emission. Scanned-page values remain OCR
     # candidates; these paths make them searchable and inspectable without promoting
     # them over the authoritative source crop.

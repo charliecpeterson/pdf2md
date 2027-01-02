@@ -268,6 +268,9 @@ out/<source-name>-<doc_id[:8]>/
   `--table-reader-url`. With the latter, `reader_disagreements` on the table in
   `provenance.json` lists each cell it read differently, with both values. The same list
   stands beside the table in `document.md`, and `review.md` carries the first four.
+- A table too large for Docling's structure model has no rows or columns. Its image is
+  the authority, the text under it is the region's printed lines in a code fence, and
+  `structure_lost` is true in `provenance.json`. There is no CSV or JSON for it.
 - A page that has content and came back from the engine with no block at all is emitted as
   a marker, with `lost_page` in the block's `extra` and a high-severity review item.
 - Each cell record can carry `row_label`, `column_path`, `source_crop` and

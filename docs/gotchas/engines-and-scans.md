@@ -71,9 +71,11 @@ Which parser reads what, and the one page shape that inverts every check.
   Docling carries on past a page a model failed on and returns `partial_success`, which the
   adapter did not read. A GPU out of memory cost a 545-page book all but one block, and the
   bundle said "complete", no action required. `lost_pages.py` now compares pages with
-  blocks against pages with content, for every engine. Across 61 sound conversions (1,025
-  pages) none came back empty, so the check has no false alarm to trade against there. A
-  parse that lost pages to an error is never reused or resumed.
+  blocks against pages with content, for every engine, and a parse that lost pages to an
+  error is never reused or resumed. Count `source_regions`, not `block.page`: a paragraph
+  continued overleaf is one block filed under its first page, and by `page` alone the last
+  lines of a chapter read as lost in two of the three textbooks tried. Counted that way, no
+  page with content came back empty across 68 sound conversions (4,016 pages).
 - Docling block/prov bboxes are bottom-left origin (`y0 > y1`); `render.py` flips Y.
   Don't re-flip elsewhere. **Exception: table-cell bboxes are TOPLEFT** — the docling
   adapter (`_cell_bbox`) flips them to bottom-left so enrich's glyph lookups (script

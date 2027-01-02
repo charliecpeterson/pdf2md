@@ -31,4 +31,4 @@ jobs:
           key: docling-models-${{ hashFiles('uv.lock') }}
           restore-keys: docling-models-
       - run: uv sync
-      - run: uv run --no-sync pytest -m integration -k real_convert -q
+      - run: uv run --no-sync pytest -m integration -k "real_convert or token_cache" -q

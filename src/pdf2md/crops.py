@@ -19,6 +19,7 @@ from pdf2md.logging import get_logger
 from pdf2md.render import CropRenderer, dpi_for_region
 from pdf2md.schema import Block, BlockType
 from pdf2md.table_rebuild import glyph_unbacked_tables
+from pdf2md.tables import table_has_content
 
 log = get_logger("crops")
 
@@ -58,7 +59,8 @@ def _table_crops(blocks, tables, *, include_structured: bool = False) -> tuple[l
     found unbacked (a vision model read a raster table — no embedded text exists
     behind the cells). `include_structured` adds every table to that set for
     --table-ocr, whose independent reader reads the crop."""
-    rendered = {t.block_id for t in tables if (t.gfm or "").strip() or t.html}
+    rendered = {t.block_id for t in tables if table_has_content(t) and not t.structure_lost}
+    lost = {t.block_id for t in tables if t.structure_lost}
     unbacked = glyph_unbacked_tables(tables)
     selected, authoritative = [], set()
     for b in blocks:
@@ -67,7 +69,10 @@ def _table_crops(blocks, tables, *, include_structured: bool = False) -> tuple[l
         if b.bbox is None or b.type is not BlockType.TABLE:
             continue
         selected.append(b)
-        if include_structured or b.id not in rendered or b.extra.get("ocr"):
+        if b.id in lost:
+            b.extra["cells_unverified"] = True
+            authoritative.add(b.id)
+        elif include_structured or b.id not in rendered or b.extra.get("ocr"):
             authoritative.add(b.id)
         elif b.id in unbacked:
             b.extra["cells_unverified"] = True

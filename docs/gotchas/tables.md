@@ -202,3 +202,11 @@ The largest surface here, and the one the field reports care about most.
   digit (`2`/`7`, `9`/`4`, `0`/`3`), which the labelled cells had not shown. And 3 wrong in
   77 still rules out replacing a value. `place_reading` finds the row by its *other* cells: a
   match that used the cell in question would move away from the error it is there to find.
+- **Docling reads no more than 1,024 cells of a table, and says so only by what is missing.**
+  Its structure model stops there. Up to 2.108 the grid cut off at that point came back as
+  if whole: one scanned page of about 1,150 printed values gave 918, with 276 cells holding
+  several. 2.159 throws such a grid away and hangs the text under a single cell, where
+  `iterate_items` also yields it as body text. Read as an ordinary table that was worse: 41,000
+  one-number paragraphs from one 99-page scan, and born-digital tables emitted as one cell
+  with no finding. The adapter now sets `structure_lost`: the image is the authority, the
+  text is kept once as printed lines, and the finding is high. 54 tables in 7 of 37 documents.

@@ -67,3 +67,13 @@ Characters the engine loses, and what is worth repairing versus reporting.
   function words, run-together lines included, and French at most 0.003, so the 0.05 floor in
   `reads_as_english` sits in an empty band. Only French was available to measure; German is
   covered by a unit test on invented text.
+- **A Mathematical Pi font says which key was typed, not which sign it printed.** AIP papers
+  of about 2000 set `−`, `=`, `±`, parentheses and Greek from MathematicalPi and
+  Universal-GreekwithMathPi, and give neither a Unicode map. PDFium reads `-0.14` as
+  `2 0.14` and `(6)` as `~6!`. Docling 2.108 read them the same way, so the cell check agreed
+  with it; 2.159 decodes them, and one paper went from 14 to 208 "mismatches", all of them
+  the check's own. `pi_fonts.decoded` maps the codes by font name inside `PageChars`, which
+  took that paper to 0 and a second from 19 to 0. Only codes compared with the rendered page
+  are in the table. Do not add one by guessing from context, and do not decode a font that
+  renumbers its codes from 1 in each file (one paper here does): the same code is a
+  different sign in the next document.

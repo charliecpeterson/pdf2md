@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from types import SimpleNamespace
 
 import pypdfium2 as pdfium
 import pypdfium2.raw as raw
@@ -13,7 +14,7 @@ from pdf2md.config import Config
 from pdf2md.engines.base import EngineResult
 from pdf2md.lost_pages import mark_lost_pages
 from pdf2md.pipeline import convert_file
-from pdf2md.schema import Block, BlockType
+from pdf2md.schema import Block, BlockType, SourceSpan
 
 _WORDS = "one two three four five six seven eight nine ten eleven twelve"
 _CONFIG = Config(
@@ -84,6 +85,13 @@ def test_blank_pages_and_notices_are_not_lost_but_a_printed_image_is(tmp_path):
     )
 
 
+def test_a_paragraph_continued_overleaf_reaches_the_next_page(tmp_path):
+    pdf = _pdf(tmp_path / "a.pdf", [_WORDS] * 3)
+    result = _result([1, 2], 3)
+    result.blocks[1].source_spans = [SourceSpan(2, None), SourceSpan(3, None)]
+    assert mark_lost_pages(result, pdf, "docling") == []
+
+
 def test_losing_half_the_pages_is_a_failed_run(tmp_path):
     pdf = _pdf(tmp_path / "a.pdf", [_WORDS] * 4)
     with pytest.raises(RuntimeError, match="nothing for 2 of 4 pages with content: no memory"):
@@ -135,16 +143,14 @@ def test_a_run_that_lost_most_pages_writes_no_bundle(tmp_path, monkeypatch):
 
 
 def test_docling_page_errors_reach_the_evidence():
-    from docling.datamodel.base_models import ConfidenceReport, DoclingComponentType, ErrorItem
-
     from pdf2md.engines.docling import _quality_evidence
 
-    def error(message, page):
-        return ErrorItem(component_type=DoclingComponentType.MODEL, module_name="layout",
-                         error_message=message, page_no=page)
-
-    evidence = _quality_evidence(ConfidenceReport(), errors=[
-        error("CUDA out of memory.\n" + "x" * 200, 2), error("later", 2), error("whole file", None),
+    nan = float("nan")
+    report = SimpleNamespace(parse_score=nan, layout_score=nan, ocr_score=nan, pages={})
+    evidence = _quality_evidence(report, errors=[
+        SimpleNamespace(error_message="CUDA out of memory.\n" + "x" * 200, page_no=2),
+        SimpleNamespace(error_message="later", page_no=2),
+        SimpleNamespace(error_message="whole file", page_no=None),
     ])
     assert evidence["page_errors"] == {"2": "CUDA out of memory. " + "x" * 70}
-    assert "page_errors" not in _quality_evidence(ConfidenceReport())
+    assert "page_errors" not in _quality_evidence(report)

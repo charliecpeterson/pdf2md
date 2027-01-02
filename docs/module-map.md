@@ -278,6 +278,8 @@ src/pdf2md/
                 and expected-normalization categories kept separate from unexplained drift.
   run_readme.py the run summary a person reads, `README.md` inside the bundle. `profile.py`
                 builds the numbers; this says what each one does and does not mean.
+  pi_fonts.py   the signs AIP's Mathematical Pi fonts print, decoded from the font name
+                because those fonts carry no Unicode map (`2` is a minus).
   plus_minus.py a `±` typeset as an underlined `+`: finds the `+` glyphs with a drawn rule
                 of their own beneath them, and writes `±` only where every `+` in the
                 region has one. The one repair here that reads a path instead of a glyph.

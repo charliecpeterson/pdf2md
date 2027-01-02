@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
+from dataclasses import asdict
 from pathlib import Path
 
 import pypdfium2 as pdfium
@@ -56,6 +57,7 @@ from pdf2md.schema import (
 )
 from pdf2md.scripts import PageChars, apply_scripts
 from pdf2md.table_audit import audit_table
+from pdf2md.table_grid import TableFinding
 from pdf2md.table_rebuild import (
     check_table_cells,
     engine_lane_bounds,
@@ -392,7 +394,17 @@ def enrich_tables(tables: list[TableData], raw_tables: dict[str, RawTable], glyp
             lines = pc.text_lines(t.bbox)
             if is_preformatted(lines, pipes=True):
                 t.preformatted = clean_preformatted(lines)
+                t.structure_lost = False  # a listing never had columns to lose
                 continue
+        if t.structure_lost:
+            if pc is not None and t.bbox is not None:
+                t.preformatted = _printed_region(pc, t.bbox) or t.preformatted
+            t.grid_audit = {"corroborated": False, "findings": [asdict(TableFinding(
+                "structure_lost", "high",
+                "the engine could not work out the rows and columns; the text is kept as "
+                "printed lines",
+            ))]}
+            continue
         raw = raw_tables.get(t.block_id)
         rebuilt = (
             _rebuilt_table(raw, pc, glyphs.vocab, t.has_spanning_cells)

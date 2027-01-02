@@ -49,3 +49,10 @@ Reading data off drawn geometry, and refusing to when it cannot be calibrated.
   `_promote_figure_captions` lifts a 'Fig N.' line out of those labels into `caption`
   (`extract_caption`), so a scan's caption renders as the figure's visible caption; a figure
   with a Docling-supplied caption already is left alone.
+- **Docling 2.159 leaves some of a plot's text in the body.** 2.108 attached it to the
+  Picture. Over 29 papers, body blocks inside a figure's box went from 5 to 33: ticks (`70`),
+  legend entries (`BLYP`) and data markers from a symbol font (`■`), one of which made a
+  clean paper report an illegible block. `_recover_figure_text` now takes a paragraph of up
+  to six words whose centre is inside a figure back into that figure's labels. All 30 blocks
+  that short were plot text. The other three were two author lists and a caption, under a
+  figure box the layout model had drawn too large, which is why the length limit is there.

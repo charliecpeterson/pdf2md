@@ -7,16 +7,24 @@ documented in docs/gotchas/engines-and-scans.md (table-cell bboxes are TOPLEFT a
 from __future__ import annotations
 
 import sys
+from types import SimpleNamespace
 
+import pytest
+
+from pdf2md.crops import _table_crops
+from pdf2md.engines import docling as docling_adapter
 from pdf2md.engines.docling import (
     _LABEL_MAP,
+    DoclingEngine,
     _caption_bbox,
     _cell_bbox,
     _label_value,
     _quality_evidence,
     missing_cuda_python_headers,
 )
-from pdf2md.schema import BlockType
+from pdf2md.enrich import enrich_tables
+from pdf2md.render_block import _render_block
+from pdf2md.schema import BBox, Block, BlockType, CoverageStatus, FigureRef, TableData
 
 
 class _Origin:
@@ -153,3 +161,140 @@ def test_caption_bbox_resolves_and_passes_through():
 
     bb = _caption_bbox(doc=None, pic=_Pic())
     assert (bb.x0, bb.y0, bb.x1, bb.y1) == (5, 80, 60, 70)
+
+
+def _text_item(ref, text, bbox):
+    box = SimpleNamespace(l=bbox[0], t=bbox[1], r=bbox[2], b=bbox[3])
+    return SimpleNamespace(self_ref=ref, text=text, prov=[SimpleNamespace(page_no=1, bbox=box)])
+
+
+def _fold(texts, in_body):
+    """Run figure-text recovery over a page whose one figure spans 100..300 both ways."""
+    items = [_text_item(f"#/texts/{i}", text, bbox) for i, (text, bbox) in enumerate(texts)]
+    body = [items[i] for i in in_body]
+    doc = SimpleNamespace(texts=items, iterate_items=lambda: [(item, 0) for item in body])
+    figure = FigureRef(block_id="#/pictures/0", page=1, bbox=BBox(100, 300, 300, 100))
+    blocks = [
+        Block(id=item.self_ref, type=BlockType.PARAGRAPH, text=item.text, page=1,
+              bbox=BBox(item.prov[0].bbox.l, item.prov[0].bbox.t,
+                        item.prov[0].bbox.r, item.prov[0].bbox.b))
+        for item in body
+    ]
+    kept = DoclingEngine._recover_figure_text(None, doc, [figure], blocks)
+    return figure.labels.text if figure.labels else None, [b.text for b in kept]
+
+
+def test_plot_text_left_in_the_body_goes_to_its_figure():
+    labels, body = _fold(
+        [("Energy (eV)", (150, 120, 220, 110)),  # attached to the picture, as Docling 2.108 did
+         ("■", (200, 210, 200, 202)),            # left in the body by 2.159
+         ("The gap closes.", (100, 90, 300, 80))],
+        in_body=[1, 2],
+    )
+    assert labels == "Energy (eV)\n■"
+    assert body == ["The gap closes."]
+
+
+def test_a_sentence_inside_a_figure_box_stays_in_the_body():
+    sentence = "A paragraph the layout model drew a figure box around by mistake"
+    assert _fold([(sentence, (120, 250, 280, 240))], in_body=[0]) == (None, [sentence])
+
+
+@pytest.mark.parametrize("device, dtype", [("cpu", "float32"), ("mps", "float32"), ("cuda", None)])
+def test_formula_precision_follows_the_device_the_model_gets(monkeypatch, device, dtype):
+    InputFormat = pytest.importorskip("docling.datamodel.base_models").InputFormat
+
+    monkeypatch.setattr(docling_adapter, "resolved_device", lambda _: device)
+    monkeypatch.setattr(docling_adapter, "missing_cuda_python_headers", lambda _: None)
+    options = DoclingEngine(device="cpu")._converter.format_to_options[InputFormat.PDF]
+    engine = options.pipeline_options.code_formula_options.engine_options
+    assert getattr(engine, "torch_dtype", None) == dtype
+
+
+def _converter_with(stage, calls):
+    pipeline = SimpleNamespace(enrichment_pipe=[SimpleNamespace(), stage])
+    return SimpleNamespace(
+        initialize_pipeline=calls.append, initialized_pipelines={"pdf": pipeline}
+    )
+
+
+@pytest.mark.parametrize("wrapped", [True, False])
+def test_formula_model_keeps_its_token_cache(wrapped):
+    pytest.importorskip("docling.datamodel.base_models")
+    model = SimpleNamespace(generation_config=SimpleNamespace(use_cache=False))
+    engine = SimpleNamespace(vlm_model=model)
+    stage = SimpleNamespace(engine=SimpleNamespace(actual_engine=engine) if wrapped else engine)
+    calls = []
+    docling_adapter._use_formula_cache(_converter_with(stage, calls))
+    assert model.generation_config.use_cache is True
+    assert [c.value for c in calls] == ["pdf"]
+
+
+def test_a_formula_model_that_moved_is_reported(caplog):
+    pytest.importorskip("docling.datamodel.base_models")
+    docling_adapter._use_formula_cache(_converter_with(SimpleNamespace(engine=None), []))
+    assert "equations may read slowly" in caplog.text
+
+
+class _Ref:
+    def __init__(self, item):
+        self.item = item
+
+    def resolve(self, doc):
+        return self.item
+
+
+def _doc_with_discarded_table():
+    """What Docling 2.159 returns for a table past its decoder's limit: one cell, and the
+    text under it item by item, which `iterate_items` also yields as body."""
+    group = SimpleNamespace(self_ref="#/groups/0")
+    inside = [
+        _text_item("#/texts/1", "0.0188", (40, 690, 60, 680)),
+        _text_item("#/texts/2", "0.0002", (10, 678, 30, 668)),
+        _text_item("#/texts/3", "0.0001", (10, 689, 30, 679)),
+        _text_item("#/texts/4", "0.0375", (40, 679, 60, 669)),
+    ]
+    prov = [SimpleNamespace(page_no=1, bbox=SimpleNamespace(l=5, t=700, r=70, b=660))]
+    table = SimpleNamespace(
+        self_ref="#/tables/0", label="table", prov=prov, text="",
+        data=SimpleNamespace(table_cells=[SimpleNamespace(ref=_Ref(group))]),
+    )
+    after = _text_item("#/texts/5", "Body text.", (5, 600, 70, 590))
+
+    def iterate_items(root=None):
+        items = inside if root is group else [table, *inside, after]
+        return [(item, 1) for item in items]
+
+    return SimpleNamespace(tables=[table], iterate_items=iterate_items), table
+
+
+def test_a_discarded_table_keeps_its_lines_once():
+    doc, table = _doc_with_discarded_table()
+    engine = DoclingEngine.__new__(DoclingEngine)
+    raw = {}
+    data = engine._table(doc, table, raw)
+    assert (data.structure_lost, data.gfm, raw) == (True, "", {})
+    assert data.preformatted == "0.0001  0.0188\n0.0002  0.0375"
+    assert [b.id for b in engine._blocks(doc)] == ["#/tables/0", "#/texts/5"]
+
+
+def test_a_discarded_table_is_an_image_with_its_text_and_a_high_finding(tmp_path):
+    block = Block("#/tables/0", BlockType.TABLE, "", 1, BBox(5, 700, 70, 660))
+    data = TableData("#/tables/0", 1, block.bbox, gfm="", preformatted="0.0001  0.0188",
+                     structure_lost=True)
+    enrich_tables([data], {}, SimpleNamespace(page_chars=lambda _: None, vocab=frozenset()))
+    assert [f["kind"] for f in data.grid_audit["findings"]] == ["structure_lost"]
+    _, authoritative = _table_crops([block], [data])
+    assert authoritative == {"#/tables/0"}
+
+    ctx = SimpleNamespace(tables={data.block_id: data}, figures={})
+    block.extra["crop_path"] = "assets/t.png"
+    text, status, flag = _render_block(block, ctx, [])
+    assert "![table](assets/t.png)\n\n```\n0.0001  0.0188\n```" in text
+    assert (status, flag.severity) == (CoverageStatus.CROPPED, "high")
+    assert flag.reason == "table without rows or columns; read it from the image"
+
+    del block.extra["crop_path"]
+    text, status, flag = _render_block(block, ctx, [])
+    assert text.endswith("```\n0.0001  0.0188\n```")
+    assert (status, flag.severity) == (CoverageStatus.FLAGGED, "high")

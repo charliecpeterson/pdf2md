@@ -8,6 +8,7 @@
 | [output-format.md](output-format.md) | what a bundle contains — the `FORMAT_VERSION` contract |
 | [reader-and-scan-checks.md](reader-and-scan-checks.md) | citation checks, table passage fidelity and a controlled three-model scan comparison |
 | [book-and-ocr-probes.md](book-and-ocr-probes.md) | visual and text retrieval, cited answers, book warning placement, PaddleOCR-VL 1.8 and MinerU 4.5.6 |
+| [january-2027-checks.md](january-2027-checks.md) | Marker 2.2, Docling 2.159 and PaddleOCR-VL as a second table reader, each against what it would replace |
 | [answer-support.md](answer-support.md) | how to check quoted text and numbered excerpts, with two local models compared on identical passages |
 | [visual-and-paired.md](visual-and-paired.md) | when source images help, how to retrieve evidence for two claims and what happens when a passage is missing |
 | [linked-evidence.md](linked-evidence.md) | retrieving a figure or equation and its discussion together on six new papers |
