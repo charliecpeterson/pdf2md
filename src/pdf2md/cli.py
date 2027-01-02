@@ -201,7 +201,7 @@ def convert(
     figure_svg: bool = typer.Option(
         False, "--figure-svg",
         help="Also export each born-digital figure as SVG (lossless vector text form; "
-             "needs pdftocairo from poppler on PATH). Scanned pages stay PNG-only.",
+             "needs pdftocairo from poppler on PATH). Scanned pages keep the image only.",
         rich_help_panel="Figures and data",
     ),
     ocr_consensus: int = typer.Option(

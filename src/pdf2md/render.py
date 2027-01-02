@@ -1,4 +1,4 @@
-"""Crop bbox regions to PNG via pypdfium2 (permissive; replaces the old PyMuPDF
+"""Crop bbox regions to images via pypdfium2 (permissive; replaces the old PyMuPDF
 path). pypdfium2 has no clip-render, so we render the page once, cache it, and
 crop in pixel space. Bboxes are PDF points with a bottom-left origin (y0 > y1),
 so the Y axis is flipped into the image's top-left pixel space.
@@ -6,6 +6,7 @@ so the Y axis is flipped into the image's top-left pixel space.
 
 from __future__ import annotations
 
+import io
 import shutil
 import subprocess
 import tempfile
@@ -88,6 +89,38 @@ def svg_crop(pdf_path: Path, page: int, bbox: BBox, out_path: Path,
     return True
 
 
+_WEBP_MAX_SIDE = 16383  # the format's own limit
+
+
+def save_image(image, out_path: Path) -> Path:
+    """Write an image and return where it went.
+
+    A `.webp` path is written losslessly, which Pillow does not do unless asked. Over
+    120 crops and 14 page images it was 34% and 41% of the PNG size with every pixel
+    equal. An image too large for WebP is written as PNG beside the path asked for."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    if out_path.suffix != ".webp":
+        image.save(out_path)
+    elif max(image.size) > _WEBP_MAX_SIDE:
+        out_path = out_path.with_suffix(".png")
+        image.save(out_path)
+    else:
+        image.save(out_path, lossless=True, quality=75, method=2)
+    return out_path
+
+
+def png_bytes(image_path: Path) -> bytes:
+    """An image as PNG, for a model server: not every one decodes WebP."""
+    if image_path.suffix == ".png":
+        return image_path.read_bytes()
+    from PIL import Image
+
+    encoded = io.BytesIO()
+    with Image.open(image_path) as image:
+        image.save(encoded, "PNG")
+    return encoded.getvalue()
+
+
 class CropRenderer:
     def __init__(self, pdf_path: Path, *, dpi: int = 220, padding_pts: float = 6.0) -> None:
         self._pdf = pdfium.PdfDocument(str(pdf_path))
@@ -113,14 +146,13 @@ class CropRenderer:
             )
         return self._page_cache[page]
 
-    def full_page(self, page: int, out_path: Path) -> None:
+    def full_page(self, page: int, out_path: Path) -> Path:
         """Render the whole page (1-based) to `out_path` — the verification raster for a
         scanned page, where the OCR text isn't authoritative and the image is."""
         _, _, full = self._page_image(page)
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        full.save(out_path)
+        return save_image(full, out_path)
 
-    def crop(self, page: int, bbox: BBox, out_path: Path, *, dpi: int | None = None) -> None:
+    def crop(self, page: int, bbox: BBox, out_path: Path, *, dpi: int | None = None) -> Path:
         """Crop `bbox` on `page` (1-based) to `out_path`. Falls back to the full
         page if the bbox is malformed, so a visual is never silently lost.
 
@@ -157,5 +189,4 @@ class CropRenderer:
             s = self._scale
             img = full.crop((int(left * s), int(top * s), int(right * s), int(bottom * s)))
 
-        out_path.parent.mkdir(parents=True, exist_ok=True)
-        img.save(out_path)
+        return save_image(img, out_path)

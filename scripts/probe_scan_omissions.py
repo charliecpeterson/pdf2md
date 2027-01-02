@@ -59,7 +59,7 @@ def write_review(report: dict, bundle: Path, output: Path, source: Path) -> None
 
 def content_crop(block: dict, bundle: Path, markdown: str) -> bool:
     crop = block.get("extra", {}).get("crop_path")
-    if not crop or re.fullmatch(r"page_\d+\.png", Path(crop).name):
+    if not crop or re.fullmatch(r"page_\d+\.(?:png|webp)", Path(crop).name):
         return False
     path = (bundle / crop).resolve()
     return (path.is_relative_to(bundle.resolve()) and path.is_file()

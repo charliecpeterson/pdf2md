@@ -143,9 +143,9 @@ class Config:
     # before). Extra votes sample at digitize_consensus_temperature.
     digitize_consensus_votes: int = 1
     digitize_consensus_temperature: float = 0.4
-    # Export each born-digital figure's region as SVG beside the PNG crop (render.svg_crop):
+    # Export each born-digital figure's region as SVG beside the image crop (render.svg_crop):
     # the lossless text form of a vector figure (diagrams/schemes, not just charts). Needs
-    # pdftocairo (poppler) on PATH; degrades to PNG-only with a log line when absent.
+    # pdftocairo (poppler) on PATH; degrades to the crop alone with a log line when absent.
     # Scanned pages are skipped — their SVG would just wrap the raster. Off by default.
     figure_svg: bool = False
     # Read the printed labels off each figure (axis titles, peak/data labels, legend) with

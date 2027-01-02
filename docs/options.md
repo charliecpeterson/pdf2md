@@ -111,7 +111,7 @@ validation rejects using both together.
 | Scanned **non-English** doc | `convert scan.pdf` | The English word-resplitter detects this and stays out of it. Add `--no-word-split` only for a scan under 50 words. |
 | Charts you want as data (born-digital) | `convert paper.pdf` (already on) | Vector charts ship a CSV + matplotlib repro script. Add `--digitize-vlm` to also estimate raster/scanned plots (approximate). |
 | Figures whose printed labels matter | add `--figure-labels` | Vision read of axis titles, legends, peak labels. Needs endpoint. |
-| Vector diagrams/schemes you want lossless | add `--figure-svg` | Exports SVG beside each born-digital figure's PNG. Needs poppler. |
+| Vector diagrams/schemes you want lossless | add `--figure-svg` | Exports SVG beside each born-digital figure's image. Needs poppler. |
 | Want AI descriptions under each crop | add `--describe` | Labelled vision description; the crop stays authoritative. A bigger model (`--vlm-model qwen3-vl:32b`) reads embedded text better. |
 
 Model tips for the vision paths: use an **OCR-tuned** model (`glm-ocr`) for

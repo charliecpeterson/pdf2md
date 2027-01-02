@@ -157,8 +157,8 @@ def _digitize_figures(
                                     **digitize_kwargs,
                                 )
                         if fig.digitization is not None and fig.digitization.series:
-                            name = f"{fig.block_id.strip('#/').replace('/', '_')}_verify.png"
-                            write_estimate_composite(
+                            name = f"{fig.block_id.strip('#/').replace('/', '_')}_verify.webp"
+                            saved = write_estimate_composite(
                                 crop, fig.digitization.series, vdir / "assets" / name
                             )
                             agree = pixel_fit(crop, fig.digitization.series)
@@ -166,7 +166,7 @@ def _digitize_figures(
                                 fig.digitization.confidence * agree, 2
                             )
                             fig.digitization.note += f"; pixel fit {agree:.2f}"
-                            fig.digitization.verify_asset = f"assets/{name}"
+                            fig.digitization.verify_asset = f"assets/{saved.name}"
                     except Exception as exc:  # noqa: BLE001 - figure-level isolate-and-skip
                         had_error = True
                         error_note = str(exc)

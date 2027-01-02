@@ -56,3 +56,8 @@ Reading data off drawn geometry, and refusing to when it cannot be calibrated.
   to six words whose centre is inside a figure back into that figure's labels. All 30 blocks
   that short were plot text. The other three were two author lists and a caption, under a
   figure box the layout model had drawn too large, which is why the length limit is there.
+- **Write bundle images through `render.save_image`, and send them to a model through
+  `render.png_bytes`.** Pillow saves WebP lossily unless told otherwise, and WebP has no image
+  over 16,383 pixels on a side, so a direct `.save("x.webp")` either alters the evidence or
+  fails. Model servers differ in which formats they decode, so they get PNG, and the vision
+  cache hashes those PNG bytes, which keeps answers cached before the change valid.

@@ -21,6 +21,7 @@ from pathlib import Path
 
 import numpy as np
 
+from pdf2md.render import save_image
 from pdf2md.schema import Digitization
 
 _VLM_CONFIDENCE = 0.3  # a raster read is a rough estimate, not a measurement
@@ -359,11 +360,10 @@ def _composite(crop_path, recon):
     return out
 
 
-def write_estimate_composite(crop_path: Path, series, out_path: Path) -> None:
+def write_estimate_composite(crop_path: Path, series, out_path: Path) -> Path:
     """Save the original beside a reconstruction of the estimate so a human can eyeball the
     round-trip. The trust score comes from `pixel_fit`, not from this image."""
-    out_path.parent.mkdir(parents=True, exist_ok=True)
-    _composite(crop_path, _render_estimate(series)).save(out_path)
+    return save_image(_composite(crop_path, _render_estimate(series)), out_path)
 
 
 _FIT_TOL = 0.06  # a point within ~6% of the plot box of drawn ink counts as sitting on a curve

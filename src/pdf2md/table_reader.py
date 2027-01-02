@@ -17,6 +17,7 @@ import urllib.request
 from pathlib import Path
 
 from pdf2md.logging import get_logger
+from pdf2md.render import png_bytes
 from pdf2md.table_verify import typed_value
 from pdf2md.tables import html_rows
 
@@ -46,7 +47,7 @@ class TableReader:
 
     def read(self, rows: list[list[str]], crop: Path) -> tuple[Cells | None, str | None]:
         """The crop's reading at the engine's cell positions, or why there is none."""
-        image = base64.b64encode(crop.read_bytes()).decode()
+        image = base64.b64encode(png_bytes(crop)).decode()
         try:
             reply = _request(f"{self._url}/chat/completions", {
                 "model": self.name,

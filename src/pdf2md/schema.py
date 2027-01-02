@@ -21,7 +21,8 @@ from typing import Any
 # coordinates; normalize_page_origin shifts them at the seam). Identical for the
 # common (0, 0)-origin page; a reader mapping bboxes on an offset-origin
 # document must not re-add the origin.
-FORMAT_VERSION = "0.13"
+# 0.14: crops and page images are lossless WebP (`.webp`), PNG only past its size limit.
+FORMAT_VERSION = "0.14"
 
 
 class BlockType(str, Enum):

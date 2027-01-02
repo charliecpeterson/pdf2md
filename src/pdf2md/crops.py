@@ -1,6 +1,6 @@
 """Deciding what gets a crop, and what a crop means once it has one.
 
-`render.py` turns a box into a PNG; this decides which boxes deserve one and what
+`render.py` turns a box into an image; this decides which boxes deserve one and what
 the resulting image claims. The distinction that matters is `crop_path` versus
 `TableData.source_crop`: every table gets a `source_crop` so a reader can check
 the printed region, and only the tables whose image is *authoritative* get a
@@ -95,19 +95,18 @@ def _attach_table_crops(blocks, tables, authoritative: set) -> None:
             b.extra.pop("crop_path", None)
 
 def _render_pages(pdf_path: Path, pages: set[int], assets: Path, config: Config) -> dict[int, str]:
-    """Render each scanned page to assets/page_NNN.png; returns page -> asset relpath."""
+    """Render each scanned page to assets/page_NNN.webp; returns page -> asset relpath."""
     if not pages:
         return {}
     rasters: dict[int, str] = {}
     with CropRenderer(pdf_path, dpi=config.page_image_dpi) as cr:
         for p in sorted(pages):
-            name = f"page_{p:03d}.png"
             try:
-                cr.full_page(p, assets / name)
+                saved = cr.full_page(p, assets / f"page_{p:03d}.webp")
             except Exception as exc:  # noqa: BLE001 - one bad page shouldn't abort the run
                 log.warning("page raster failed for page %d: %s", p, exc)
                 continue
-            rasters[p] = f"assets/{name}"
+            rasters[p] = f"assets/{saved.name}"
     return rasters
 
 def _render_crops(pdf_path: Path, figures, eq_blocks, assets: Path, config: Config) -> None:
@@ -117,19 +116,20 @@ def _render_crops(pdf_path: Path, figures, eq_blocks, assets: Path, config: Conf
         for fig in figures:
             if fig.bbox is None:
                 continue
-            name = f"{fig.block_id.strip('#/').replace('/', '_')}_p{fig.page}.png"
+            name = f"{fig.block_id.strip('#/').replace('/', '_')}_p{fig.page}.webp"
             try:
-                cr.crop(fig.page, fig.bbox, assets / name,
-                        dpi=dpi_for_region(fig.bbox, config.figure_crop_target_px, config.crop_dpi))
-                fig.asset_path = f"assets/{name}"
+                saved = cr.crop(
+                    fig.page, fig.bbox, assets / name,
+                    dpi=dpi_for_region(fig.bbox, config.figure_crop_target_px, config.crop_dpi),
+                )
+                fig.asset_path = f"assets/{saved.name}"
             except Exception as exc:  # noqa: BLE001 - page-level isolate-and-flag
                 log.warning("crop failed for %s: %s", fig.block_id, exc)
         for b in eq_blocks:
-            name = f"{b.id.strip('#/').replace('/', '_')}_p{b.page}.png"
+            name = f"{b.id.strip('#/').replace('/', '_')}_p{b.page}.webp"
             try:
-                cr.crop(b.page, b.bbox, assets / name,
-                        dpi=_block_crop_dpi(b, config))
-                b.extra["crop_path"] = f"assets/{name}"
+                saved = cr.crop(b.page, b.bbox, assets / name, dpi=_block_crop_dpi(b, config))
+                b.extra["crop_path"] = f"assets/{saved.name}"
             except Exception as exc:  # noqa: BLE001 - page-level isolate-and-flag
                 log.warning("equation crop failed for %s: %s", b.id, exc)
 

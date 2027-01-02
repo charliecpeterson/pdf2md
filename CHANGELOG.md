@@ -9,6 +9,9 @@ here.
 
 ### Changed
 
+- **Output format 0.14.** Crops and page images are lossless WebP instead of PNG, at 34% and
+  41% of the size with the same pixels. Models are still sent PNG, and older bundles read as
+  before.
 - Docling 2.108 to 2.159. Over 29 documents (504 pages, formulas off) pages with low recall
   fell from 37 to 12, table cells that match the page exactly rose from 7,867 to 9,315, and
   cells that do not fell from 1,265 to 478. Parsing took 19% longer.

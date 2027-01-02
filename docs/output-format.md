@@ -29,7 +29,7 @@ out/<source-name>-<doc_id[:8]>/
     review.md           # human queue: likely defects before valid image dependence
     review.json         # the same queue as structured records and exact counts
     base-state.json     # engine-neutral parse state for parser-free enrichment
-    assets/<id>_p<n>.png
+    assets/<id>_p<n>.webp
     data/<id>_p<n>.csv  # accepted chart series
     data/doi-metadata.csl.json # optional raw DOI registry response
     data/tables/<block>.md   # table transcription candidate, with its own audit header
@@ -43,10 +43,14 @@ out/<source-name>-<doc_id[:8]>/
     provenance.json     # full blocks, bboxes, coverage, and lineage
 ```
 
+- Crops and page images are lossless WebP since format 0.14, with the same pixels as the PNGs
+  of earlier bundles at 34% to 41% of their size. An image over 16,383 pixels on a side is
+  still a PNG, and `enrich` can leave both kinds in one bundle, so follow the recorded path
+  instead of building a name.
 - `manifest.json` lists the offline view under `read.reader`. Use `pdf2md reader VERSION`
   to rebuild just this derived file. This also works on older 0.13 bundles without
   editing their manifest. Keep the version directory beside its source PDF.
-  The view restricts embedded images to local PNG assets and retains the LaTeX
+  The view restricts embedded images to local WebP and PNG assets and retains the LaTeX
   with rendered display equations. Consult the crop for uncertain mathematics.
 - Every table artifact opens with its own provenance and audit header. A file under
   `data/tables/` is read away from `document.md`, and an unmarked grid there would

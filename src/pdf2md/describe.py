@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Protocol, runtime_checkable
 
 from pdf2md.logging import get_logger
+from pdf2md.render import png_bytes
 
 log = get_logger("describe")
 
@@ -93,7 +94,7 @@ def vision_cache_key(image_path: Path, describer, kind: str, *, context: str = "
         "model": describer.model_for(kind),
         "kind": kind,
         "prompt": _prompt(kind, context),
-        "image_sha256": hashlib.sha256(Path(image_path).read_bytes()).hexdigest(),
+        "image_sha256": hashlib.sha256(png_bytes(Path(image_path))).hexdigest(),
         "temperature": temperature,
         "max_tokens": max_tokens,
     }
@@ -123,7 +124,7 @@ class Describer(Protocol):
 
 
 def _data_uri(image_path: Path) -> str:
-    return f"data:image/png;base64,{base64.b64encode(image_path.read_bytes()).decode()}"
+    return f"data:image/png;base64,{base64.b64encode(png_bytes(image_path)).decode()}"
 
 
 _REPEAT_SIM = 0.97   # near-exact: a loop re-emits the SAME line; distinct table/TOC rows differ more

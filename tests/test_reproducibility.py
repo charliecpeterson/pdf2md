@@ -435,7 +435,7 @@ def test_forced_versions_share_unchanged_asset_bytes(tmp_path, monkeypatch):
     first = convert_file(pdf, engine=_FigureEngine(), config=config)
     second = convert_file(pdf, engine=_FigureEngine(), config=config, force=True)
 
-    first_asset = next((first.out_dir / "assets").glob("*.png"))
-    second_asset = next((second.out_dir / "assets").glob("*.png"))
+    first_asset = next((first.out_dir / "assets").glob("*.webp"))
+    second_asset = next((second.out_dir / "assets").glob("*.webp"))
     assert (first.version, second.version) == (1, 2)
     assert first_asset.samefile(second_asset)

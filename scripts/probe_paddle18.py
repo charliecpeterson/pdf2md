@@ -28,7 +28,7 @@ def crop_paths(crops, cells):
             yield i, path
     else:
         for page in PAGES:
-            path, = crops.glob(f"tables_*_p{page}.png")
+            path, = crops.glob(f"tables_*_p{page}.*")
             yield page, path
 
 

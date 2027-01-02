@@ -17,7 +17,7 @@ from pdf2md.logging import get_logger
 
 log = get_logger("reader")
 _PAGE = re.compile(r"^<!-- page (\d+) -->\s*$", re.M)
-_LOCAL_IMAGE = re.compile(r"assets/[\w.-]+\.png")
+_LOCAL_IMAGE = re.compile(r"assets/[\w.-]+\.(?:png|webp)")
 _INLINE = re.compile(r"</?(?:sub|sup|br|em|strong|i|b)\s*/?>", re.I)
 _TABLE_TAG = re.compile(
     r'</?(?:table|caption|thead|tbody|tfoot|tr|td|th|sub|sup|br|div)'
