@@ -19,7 +19,15 @@ from pathlib import Path
 import typer
 
 from pdf2md import __version__
-from pdf2md.cache import content_hash, doc_dir, document_dirs, latest_version, out_root
+from pdf2md.archive import packed_documents
+from pdf2md.cache import (
+    content_hash,
+    doc_dir,
+    document_dirs,
+    is_document_dir,
+    latest_version,
+    out_root,
+)
 from pdf2md.cli import (
     _load_config,
     _replace_config,
@@ -221,6 +229,9 @@ def find_text(
     """Find a phrase with page, section, authority, and review status."""
     if full and not json_output:
         raise typer.BadParameter("--full requires --json", param_hint="--full")
+    if target.is_dir() and (packed := packed_documents(target)):
+        typer.echo(f"not searched: {len(packed)} packed document(s); `pdf2md unpack` them first",
+                   err=True)
     try:
         matches = find_passages(
             target, query, output_root=out, limit=limit, by_id=by_id, neighbors=neighbors,
@@ -322,6 +333,50 @@ def prune(
     for p in removed:
         typer.echo(f"{verb}  {p}")
     typer.echo(f"{verb} {len(removed)} version dir(s)")
+
+@app.command()
+def pack(
+    path: Path = typer.Argument(
+        ..., exists=True, file_okay=False, help="A converted document, or a library of them."
+    ),
+    out: Path = typer.Option(None, "--out", "-o", help="Where to write (default: beside each document)."),
+    remove: bool = typer.Option(
+        False, "--remove", help="Delete each document directory once its archive is verified."
+    ),
+) -> None:
+    """Pack documents into one zip each, for network drives, backups and file quotas."""
+    from pdf2md.archive import pack as pack_document
+
+    documents = [path] if is_document_dir(path) else document_dirs(path)
+    if not documents:
+        raise typer.BadParameter(f"no converted documents in {path}", param_hint="path")
+    failed = 0
+    for document in documents:
+        try:
+            archive = pack_document(document, out, remove=remove)
+        except (OSError, ValueError) as exc:
+            failed += 1
+            typer.echo(f"not packed  {document.name}: {exc}", err=True)
+            continue
+        typer.echo(f"packed  {archive}  {archive.stat().st_size / 1e6:.1f} MB")
+    typer.echo(f"packed {len(documents) - failed} of {len(documents)} document(s)")
+    if failed:
+        raise typer.Exit(1)
+
+
+@app.command()
+def unpack(
+    archive: Path = typer.Argument(..., exists=True, dir_okay=False, help="A zip written by `pack`."),
+    out: Path = typer.Option(None, "--out", "-o", help="Where to restore it (default: beside the zip)."),
+) -> None:
+    """Restore a packed document directory. The zip is kept."""
+    from pdf2md.archive import unpack as unpack_document
+
+    try:
+        typer.echo(unpack_document(archive, out))
+    except (OSError, ValueError) as exc:
+        raise typer.BadParameter(str(exc), param_hint="archive") from exc
+
 
 @app.command()
 def version() -> None:

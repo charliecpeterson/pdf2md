@@ -89,7 +89,8 @@ Other subcommands: `pdf2md doctor [--probe-vlm]`,
 `pdf2md coverage <pdf> [--out DIR]`,
 `pdf2md compare-runs <before-version> <after-version> [--json]`,
 `pdf2md review-tables <version-dir>`,
-`pdf2md prune --keep N`,
+`pdf2md prune --keep N [--dry-run]`,
+`pdf2md pack <document-or-library> [--out DIR] [--remove]`, `pdf2md unpack <zip> [--out DIR]`,
 `pdf2md version`, `pdf2md models pull [--local-dir DIR]` (offline/reproducible
 model snapshot).
 
@@ -169,6 +170,19 @@ previous beat** — `docling is working through all 78 pages; 59s CPU in the las
 a working parse and a wedged one differ in the log rather than only in `top`. Past a
 hundred pages the counter starts tracking the work and the beat adds pages and an ETA.
 `--verbose` also includes the underlying engine diagnostics.
+
+### Libraries on a network drive
+
+Every crop is a file, and a network drive charges for each one: 135 crops took 5.8 s to read
+where the same bytes in one file took 0.3 s. `pdf2md prune --dry-run` lists the old versions,
+which held about half the space in the library measured. Check what it lists before running it
+for real: the newest version is kept whichever engine made it. `pdf2md pack` then writes one
+zip per document, which also suits backups and cluster file quotas.
+
+`pack` reads the finished zip back and compares it with the directory. `--remove` deletes the
+directory only after that. A packed document has to be unpacked before `find`, `reader` or
+`enrich` can use it: `find` on a library says how many it skipped, and `convert` starts over
+if it finds only the zip.
 
 ### Hardware, threads, and running more than one convert
 

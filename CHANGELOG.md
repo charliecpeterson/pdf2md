@@ -55,6 +55,10 @@ here.
 
 ### Added
 
+- `pdf2md pack` writes a document or a whole library as one zip per document, for network
+  drives, backups and file quotas, and `pdf2md unpack` restores one. Each zip is read back and
+  compared with its directory, and `--remove` deletes the directory only after that. `find` says
+  how many packed documents it did not search.
 - `--table-reader-url` on `convert` and `enrich` compares every numeric cell of a scanned
   table with PaddleOCR-VL on a server you run, and names each differing cell, with both
   values, beside the table and in `review.md`. It never changes a value. Over 26 tables it

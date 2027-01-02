@@ -50,7 +50,7 @@ def test_skill_uses_only_commands_and_flags_that_exist():
         if line
         for flag in re.findall(r"--[a-z-]+", line) or [None]
     }
-    assert {command for command, _ in used} == {"convert", "coverage", "doctor", "find"}
+    assert {command for command, _ in used} == {"convert", "coverage", "doctor", "find", "unpack"}
     for command, flag in used:
         options = {o for p in group.commands[command].params for o in p.opts}
         assert flag is None or flag in options, f"pdf2md {command} {flag}"

@@ -125,6 +125,9 @@ out/<source-name>-<doc_id[:8]>/
   The root `index.md` lists files only; each content file links its own detailed headings.
 - `pdf2md prune` only treats a directory as a document when its name and stored
   `source.pdf` agree on the content identity. Unrelated `v1`/`v2` directories are ignored.
+- `pdf2md pack` writes `<document>.zip`. Its members are `<document>/source.pdf` and
+  `<document>/v<n>/...`, the paths they have on disk, so one image or JSON file can be read by
+  name without unpacking. Images and PDFs are stored and everything else is deflated.
 - `manifest.json` is the machine entry point. It points to the Markdown, source,
   assets, review targets, profile, base state, and full provenance without duplicating their
   contents.

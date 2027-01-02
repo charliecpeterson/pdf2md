@@ -199,6 +199,7 @@ uv run pdf2md find ~/lib "quoted phrase"      # page, section, review status, an
 uv run pdf2md coverage paper.pdf             # coverage report for an already-converted PDF (no re-run)
 uv run pdf2md compare-runs out/paper-a1b2c3d4/v1 out/paper-a1b2c3d4/v2 # compare runs
 uv run pdf2md review-tables out/paper-a1b2c3d4/v1 # local numeric-cell review sheet
+uv run pdf2md pack ~/lib --out /mnt/nas/lib  # one verified zip per document; `unpack` restores it
 ```
 
 `--out` names the library root, not the directory that directly receives

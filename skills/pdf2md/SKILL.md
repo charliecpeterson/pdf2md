@@ -56,6 +56,9 @@ Each hit has `pages`, `links` into the PDF, an `excerpt`, and:
   `pdf2md find BUNDLE PASSAGE_ID --id --json`, and add `--neighbors 1` for the
   passages around it.
 
+If it says `not searched: N packed document(s)`, those are zips that need
+`pdf2md unpack` first. Tell the user, and do not unpack a whole library unasked.
+
 No hit is not proof of absence. Try a shorter phrase, then look in `document.md`.
 
 ## 4. Quote
